@@ -185,6 +185,32 @@
   .uprow .st{width:18px;text-align:center;}
   .uprow.done{color:#166534;} .uprow.fail{color:#b91c1c;} .uprow.wait{color:#94a3b8;} .uprow.now{color:#0369a1;font-weight:600;}
   .upnote{font-size:11px;color:var(--muted);margin-top:6px;}
+  /* 取り込みの状況（11-16a・本部 PC の status.json の progress を段で出す）: 済んだ段＝緑の ✅・いまの段＝青い太字と動く印・まだの段＝灰色の ○・止まった段＝赤い ❌。
+     上げた所（アップロードの釦）のすぐ下と、データ管理のいちばん上の札に出す。字は 14px（年配の読み手・スマホの実寸）。色だけで分けない（印と字も変える） */
+  .ipbox{margin-top:8px;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;background:#f0f9ff;max-width:860px;}   /* 横に引き伸ばさない（字と時刻を近くに） */
+  .ipbox.ok{border-color:#bbf7d0;background:#f0fdf4;}
+  .ipbox.bad{border-color:#fecaca;background:#fef2f2;}
+  .ipbox .iphead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:700;color:#0f172a;}
+  .ipbox .iphead .ipsm{font-weight:400;font-size:12.5px;color:#475569;}
+  ol.ipsteps{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.55;}
+  ol.ipsteps li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;}
+  ol.ipsteps li .ic{flex:0 0 20px;text-align:center;}
+  ol.ipsteps li .ic .spin{margin:0;}
+  ol.ipsteps li .tx{flex:0 1 auto;min-width:0;}
+  ol.ipsteps li .tm{display:inline-block;margin-left:10px;font-variant-numeric:tabular-nums;color:#334155;white-space:nowrap;font-weight:600;}
+  ol.ipsteps li.done{color:#166534;} ol.ipsteps li.now{color:#0369a1;font-weight:700;} ol.ipsteps li.todo{color:#64748b;} ol.ipsteps li.err{color:#b91c1c;font-weight:700;}
+  ol.ipsteps li .sub{display:block;font-weight:400;font-size:12.5px;color:#475569;}
+  ol.ipsteps li.err .sub{color:#7f1d1d;}
+  ol.ipsteps li .btn{margin-top:4px;font-size:13px;padding:6px 12px;font-weight:600;}
+  .ipbox .ipwarn{margin-top:6px;font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;}
+  .ipbox .ipbad{margin-top:6px;font-size:13px;color:#7f1d1d;background:#fff;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;line-height:1.6;}
+  .ipbox .ipbad .btn,.ipbox .ipwarn .btn,.ipfoot .btn,.ipline .btn{font-size:12.5px;padding:4px 10px;margin-left:4px;}
+  .ipfoot{margin-top:6px;font-size:12px;color:#475569;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .ipfoot .ipslow{color:#92400e;font-weight:600;}
+  .ipline{font-size:13.5px;line-height:1.6;color:#0f172a;}
+  .ipline a{color:#0369a1;}
+  .ipsubhead{font-size:12px;color:var(--muted);margin:10px 0 2px;font-weight:600;}
+  @media print{ .ipfoot,.ipbox .btn{display:none !important;} }
   /* データの届き具合の知らせ（上の帯のすぐ下・2026-11-02 PO で決まりを替えた）:
      #noticeUp＝受払（月中）のアップロード忘れ（黄・本部用）／#noticeCopy＝本部 PC の取込・写しの止まり（赤・管理者だけ）。
      文の途中で改行しない。入る幅なら1行・入らなければ文の切れ目で折り返す（右が空いたまま2行にしない）。印刷には出さない */
@@ -606,7 +632,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-11-12a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-11-16a</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -744,6 +770,7 @@ function acceptSession_(r){
   const em=String(r.email).trim().toLowerCase();
   if(em!==authedEmail){   // アカウントが替わった: 前のアカウントで覚えた物・出した物を使わない（ガイドは役割で中身が違う・管理者だけの帯・前回の担当）
     JCACHE.clear(); PF.started=false; PF.p=null; PF.key=""; _guideCache=null; S._prefDone=false;
+    ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
     try{ fbarSet_("noticeCopy",""); fbarSet_("noticeUp",""); }catch(e){}
   }
   saveSession_({t:String(r.session), e:Date.now()+Math.max(60,Number(r.expiresIn)||0)*1000-60000, m:em});
@@ -2164,7 +2191,8 @@ async function checkFreshness_(){
   let f=null;
   if(IS_GAS){ try{ f=await capi("getDataFreshness"); }catch(e){ /* 取れなくても本体の利用は妨げない */ } }
   const now=(f&&f.now)||jstNow_();
-  renderUpBar_(String(now).slice(0,10).replace(/-/g,""),S.meta||{});   // 窓口を増やさない（読んだ meta.json だけ・エリアごとの一覧があればエリアごと）
+  UPBAR_T8=String(now).slice(0,10).replace(/-/g,"");   // 上げた分が画面に出たら、読み直した meta.json で出し直す（取り込みの状況）
+  renderUpBar_(UPBAR_T8,S.meta||{});   // 窓口を増やさない（読んだ meta.json だけ・エリアごとの一覧があればエリアごと）
   const j=liveJudge_(f,now);
   if(j){   // 止まっているときだけ、管理者かを聞く（ふだんは窓口を増やさない）
     try{ const r=await myRights_(); if(r&&r.admin) renderCopyBar_(j); }catch(e){}
@@ -2629,6 +2657,7 @@ async function refreshView(){
   const seq=NAV.seq, v=$("view");
   cxReset_();   // 前の表の中分類の名前で、札・帯を出さない（表を描いたあとで書き直す）
   if(S.mode==="データ管理"){ await renderDataManage(); land_(seq); return; }
+  ipStop_();   // データ管理を離れた: 取り込みの状況の読み直しを止める（追いかけている分は覚えておき、戻ったら続ける）
   if(wkFix_()){ await wkView_(seq); return; }   // 週間・気になる所（第5便）
   const areaSel=`<select onchange="onArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?'selected':''}>${esc(a)}</option>`).join("")+`</select>`;
   const ymSel=`<select onchange="onYm(this.value)">`+S.meta.year_months.map(y=>`<option value="${esc(y)}" ${y===S.ym?'selected':''}>${esc(y.slice(0,4))}年${Number(y.slice(4))}月</option>`).join("")+`</select>`;
@@ -3467,104 +3496,470 @@ function toast(msg,bad){
 async function renderDataManage(){
   const v=$("view");
   v.innerHTML=`<div class="chips"><span>\u2699\uFE0F</span><b>データ管理</b><span class="lb">受払CSV・年度予算の取込（アップロード後、HQ側が自動処理）</span></div>`+
-    `<div class="cmcard"><div class="cmsechead">\uD83D\uDCCA 取込状況（最終バッチ結果）</div><div id="dmStatus" class="lb">読み込み中\u2026</div></div>`+
+    `<div class="cmcard"><div class="cmsechead">\uD83D\uDCCA 取込状況</div><div id="dmIp" aria-live="polite"></div><div class="ipsubhead">前の回の結果（本部 PC の取り込み）</div><div id="dmStatus" class="lb">読み込み中\u2026</div></div>`+
     `<div class="cmcard"><div class="cmsechead">\uD83D\uDCE5 受払CSV 取込</div>`+
       `<div class="cmadd"><input type="file" id="dmUke" multiple accept=".csv"><button class="btn primary" id="dmUkeBtn" onclick="dmUpUke(this)">アップロード</button></div>`+
-      `<div class="lb" style="margin-top:6px">アップロード後、5分毎の自動処理で取込\u2192表示データ再生成。中身が同じファイルは自動で除外されます。同じ店・同じ時点のデータがすでにあるときは、送る前に「上書きしますか」と確かめます。</div>`+
-      `<div class="lb" style="margin-top:4px">旧分類の受払表（2026年8月以前の過去分など）は、新分類へ機械的に置き換えた<b>参考データ</b>として取り込みます。新分類のデータがあれば、そちらを入れてください（後から入れても自動で置き換わります）。</div><div id="dmUkeMsg"></div><div id="dmUkeTrack"></div></div>`+
+      `<div id="dmUkeTrack" aria-live="polite"></div><div id="dmUkeMsg"></div>`+
+      `<div class="lb" style="margin-top:6px">アップロードすると、本部 PC が上げた分を先に作って画面に出し、関係する前年比などはそのあと裏で作ります（すぐ下に段で出ます）。中身が同じファイルは自動で除外されます。同じ店・同じ時点のデータがすでにあるときは、送る前に「上書きしますか」と確かめます。</div>`+
+      `<div class="lb" style="margin-top:4px">旧分類の受払表（2026年8月以前の過去分など）は、新分類へ機械的に置き換えた<b>参考データ</b>として取り込みます。新分類のデータがあれば、そちらを入れてください（後から入れても自動で置き換わります）。</div></div>`+
     `<div class="cmcard"><div class="cmsechead">\uD83D\uDCE5 年度予算（xlsx・スプレッドシート）</div>`+
       `<div class="cmadd"><input type="file" id="dmBud" multiple accept=".xlsx" onchange="budAdd()"><button class="btn primary" id="dmBudBtn" onclick="dmUpBud(this)">まとめてアップロード</button></div>`+
+      `<div id="dmBudTrack" aria-live="polite"></div>`+
       `<div class="cmadd" style="margin-top:6px;display:none" id="dmDriveBtns"><button class="btn" onclick="budPickOpen('root')">\uD83D\uDCC2 マイドライブから選ぶ</button><button class="btn" onclick="budPickOpen('shared')">\uD83D\uDC65 共有アイテムから選ぶ</button><span class="lb">（管理者だけ）</span></div>`+
       `<div id="dmPick"></div>`+
       `<div class="lb" style="margin-top:6px">PCのファイルを選んで上げます（管理者は、ドライブからも選べます。スプレッドシートはxlsxへ自動変換）。ファイル名は自由\u2014\u2014名前から<b>年度・エリアを自動判定</b>し「{年度}_{エリア}.xlsx」へ正規化して取込みます。何度でも<b>積み上げ</b>OK、同じファイル・同じ 年度\u00D7エリア の<b>重複は自動排除</b>。<b>東北は3エリア（北東北・宮城・山形）が1冊のままでOK</b>（取込時に自動分割）。判定できなかった行（赤）だけ年度・エリアを選んでください。</div>`+
       `<div id="dmBudQ" style="margin-top:6px"></div><div id="dmBudMsg"></div></div>`;
-  await refreshDmStatus_();
+  await ipOpen0_();   // 取り込みの状況（前に読んだ物を先に出し、1回読む）
   try{ const r=await myRights_(); const b=$("dmDriveBtns"); if(b&&r&&r.admin) b.style.display=""; }catch(e){ /* 出さないまま（サーバーも通さない） */ }
 }
-/* 取込状況パネルの再取得。アップロード直後は「取込状況」が固まって見え、反映済みかどうか
-   分からなくなる誤認（2026-09-08 発生）を防ぐため、アップロード完了時にも呼ぶ。 */
-async function refreshDmStatus_(){
-  const el=$("dmStatus"); if(!el) return;
-  try{ const st=await loadJson("status.json","status.json"); el.innerHTML=dmStatusHtml(st); }
-  catch(e){ el.innerHTML=`status.json が未生成です（初回取込後に表示されます）`; }
+/* ══ 取り込みの状況（11-16a・PO 11/16「アップロードしたやつを常に優先し、先に表示してから裏でやってほしい」）══
+   本部 PC の取り込み（HQ の HISSURU_PRIORITY_V1・11/16 本番）は、status.json の progress に「いまの状態」を書く（回の始まりと段の区切りで、status.json だけを軽く送る）:
+     state＝receiving（受け取った）→ building_uploaded（上げた分を作っている）→ uploaded_shown（上げた分を画面へ送る）→ building_background（関係する前年比などを裏で）→ idle
+     files＝{count, units:[[エリア,年月,時点8桁]]}（受け取った直後は数だけ）・background＝[[エリア,年月]]・started_at・updated_at・eta・last_shown＝{units,at}・background_done_at・error
+   画面は読むだけ（書き手は HQ の台本だけ）。窓口は status.json をそのまま返す（getJson・変えない）。読む物は status.json と meta.json だけ（どちらも前から読める物）。変える操作は足さない。
+   ・見せる相手は、いまのデータ管理を見られる人のまま（本部の入口で、閲覧者でない担当）
+   ・時刻は status.json の中の字（本部 PC の時計）だけを出す。端末の時計は「経過」「最後に読んでから何秒」と、見込みを過ぎたか
+     （見込みまでの長さ＝eta − updated_at を、作っているのを最初に見た時から端末で数える）だけに使う。共有サーバーのファイルの時刻は使わない
+   ・読み直すのは、データ管理を開いている間だけ（ほかの画面へ移る・タブを隠すと止める・戻ると1回読んでから続ける）:
+     いまの状態が idle でない間＝20 秒ごと（裏の分は 30 秒ごと）／自分が上げて、本部 PC の受け取りを待つ間＝30 秒ごと（11-12a までと同じ）／
+     idle で、上げていない＝開いたときの1回だけ（11-12a までと同じ）。1回の読み直しが 8 秒を超えたら「時間がかかっています」・30 秒で見切ってやり直しの釦
+   ・自分が上げた分（送ったファイルの名前と、CSV の1行目のエリア・年月・時点）を追いかける（IP.T）。名前は取込結果（uke.details）と、時点は progress の units と突き合わせる。
+     名前が取込結果に出た＝その回は終わって画面へ送った（status.json は回の終わりにだけ details を書く）
+   ・画面に出たら: その エリア×年月 の覚えた表（JCACHE）を捨て、meta.json を読み直す（期間の一覧に上げた時点が入ったかも確かめる＝status.json が先に届くことがある）。
+     裏の分が済んだら、その エリア×年月 も捨てる。表を開く釦は、いつもの段（担当で決まる始まりの段）へ移るだけ
+   ・progress の無い status.json（HQ が台本を戻したとき）は、11-12a までと同じ形（名前が取込結果に出るまで待つ・20 分で打ち切り） */
+const IP_BUSY=20000, IP_SLOW=30000, IP_LATE=8000, IP_GIVE=30000, IP_MAX=60*60*1000, IP_LEGACY_MAX=20*60*1000;
+const IP_WAIT_LONG=6*60*1000, IP_OVER=3*60*1000, IP_NOETA_LONG=10*60*1000;
+const IP={st:null,at:0,seq:0,busy:false,late:false,rerr:"",timer:null,tick:null,next:0,wait:0,T:null,shown:"",build:{},sig:""};
+let UPBAR_T8="";   // 受払のアップロード忘れの帯を出した日（サーバーの日付）。上げた分が画面に出たら、読み直した meta.json で帯を出し直す
+const ipP_=st=>(st&&st.progress&&typeof st.progress==="object"&&!Array.isArray(st.progress))?st.progress:null;
+const ipU_=a=>Array.isArray(a)?a.filter(Array.isArray):[];
+const ipNorm_=s=>String(s==null?"":s).normalize("NFKC").replace(/[\s　]/g,"");
+const ipSame_=(a,b)=>ipNorm_(a[0])===ipNorm_(b[0])&&String(a[1])===String(b[1])&&String(a[2]==null?"":a[2])===String(b[2]==null?"":b[2]);
+const ipHit_=(list,mine)=>ipU_(list).some(u=>ipU_(mine).some(m=>ipSame_(u,m)));
+const ipYr_=st=>String((st&&(st.checked_at||(ipP_(st)||{}).updated_at))||"").slice(0,4);
+const ipErrTxt_=x=>x&&typeof x==="object"?([x.filename,x.error||x.message].filter(Boolean).join("：")||JSON.stringify(x)):String(x==null?"":x);
+/* 本部 PC の時計の字（"yyyy-MM-dd HH:mm:ss"）→ 出す字 "HH:MM"（基準の字と日付が違えば "M/D HH:MM"）。読めなければ "" */
+function ipHm_(s,base){
+  const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s||"")); if(!m) return "";
+  const b=/^(\d{4}-\d{2}-\d{2})/.exec(String(base||""));
+  return (b&&b[1]!==m[1]+"-"+m[2]+"-"+m[3]?(+m[2])+"/"+(+m[3])+" ":"")+m[4]+":"+m[5];
+}
+/* 本部 PC の時計の字どうしの差（ミリ秒）を出すためだけに使う。読めなければ NaN */
+function ipMs_(s){ const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s||"")); return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):NaN; }
+/* 時点の名前: [エリア, 年月, 時点8桁]（05-4＝日付・05-2＝年月＋"99"）→「北関東 11/15 の週」「北関東 10月の月末」。yr＝いまの年（違う年だけ年を付ける） */
+function ipUnitTxt_(u,yr){
+  const a=String(u[0]||""), ym=String(u[1]||""), s=String(u[2]||""), y=ym.slice(0,4), other=!!(yr&&y&&y!==yr);
+  if(/^\d{6}99$/.test(s)) return `${a} ${other?y+"年":""}${+ym.slice(4,6)}月の月末`;
+  if(/^\d{8}$/.test(s)) return `${a} ${other?s.slice(0,4)+"/":""}${+s.slice(4,6)}/${+s.slice(6,8)} の週`;
+  return `${a} ${other?y+"年":""}${+ym.slice(4,6)||""}月`;
+}
+const ipYmTxt_=(u,yr)=>{ const a=String(u[0]||""), ym=String(u[1]||""), y=ym.slice(0,4); return `${a} ${yr&&y&&y!==yr?y+"年":""}${+ym.slice(4,6)}月`; };
+/* 並べる字: 2つまでは全部・3つからは「A・B ほか n 件」 */
+function ipList_(arr,f,yr){ const L=[...new Set(ipU_(arr).map(u=>f(u,yr)))]; return L.length<=2?L.join("・"):L.slice(0,2).join("・")+` ほか ${L.length-2} 件`; }
+/* 送った受払表の時点（CSV の1行目から・ukeClassInfo_）→ [[エリア,年月,時点8桁]]。読めない物は入れない */
+function ipUnitsOf_(infos){
+  const out=[];
+  (infos||[]).forEach(x=>{ if(!x||!x.area||!x.ym||!x.kind) return; const u=[x.area,x.ym,x.kind==="05-4"?x.day:x.ym+"99"]; if(u[2]&&!out.some(o=>ipSame_(o,u))) out.push(u); });
+  return out;
 }
 
-/* ── 取込追跡（2026-09-08 新設）──
-   「取込状況」は直前に走ったバッチの結果しか出さないため、アップロード直後に見ると必ず
-   「検出0件」と表示され、利用者は自分の分が取り込まれたのか判断できなかった（実際に誤認が発生）。
-   そこで、送ったファイル名を画面側で覚えておき、取込結果の一覧に現れるまで自動で追いかける。
-   ・判定は status.json の uke.details[].filename との突き合わせ（確実に本人の分だけを見る）
-   ・追跡開始時の checked_at を基準にし、それより新しいバッチの結果だけを採用（前回分の誤検知を防ぐ）
-   ・28件が複数バッチに分かれて取り込まれる場合があるため、確認済みを累積して数える */
-const UKE_TRACK_POLL=30000, UKE_TRACK_MAX=20*60*1000;   // 30秒毎に確認・20分で打ち切り
-let UKE_TRACK=null;
-function ukeTrackStop_(){ if(UKE_TRACK){ clearInterval(UKE_TRACK.poll); clearInterval(UKE_TRACK.tick); UKE_TRACK=null; } }
-async function startUkeTrack_(names){
-  ukeTrackStop_();
-  if(!$("dmUkeTrack")||!names.length) return;
-  UKE_TRACK={ want:new Set(names), seen:new Set(), notes:{}, t0:Date.now(), since:"", at:"", errors:[], poll:null, tick:null };
-  try{
-    const st=await loadJson("status.json","status.json");
-    UKE_TRACK.since=String(st.checked_at||"");
-    const el=$("dmStatus"); if(el) el.innerHTML=dmStatusHtml(st);
-  }catch(e){ /* 取れなくても追跡は続ける */ }
-  if(!UKE_TRACK) return;
-  ukeTrackRender_();
-  UKE_TRACK.tick=setInterval(ukeTrackRender_,1000);       // 経過時間の表示だけ毎秒
-  UKE_TRACK.poll=setInterval(ukeTrackPoll_,UKE_TRACK_POLL);
+/* ── 自分が上げた分の追いかけ（IP.T） ── */
+/* kind＝uke|budget・names＝送れたファイルの名前・units＝[[エリア,年月,時点8桁]]（読めなければ空）・st＝送ったあとに読んだ status.json */
+function ipTrackNew_(kind,names,units,st){
+  const p=ipP_(st)||{}, busy=p.state==="receiving"||p.state==="building_uploaded", c=String((st&&st.checked_at)||"");
+  return {kind,names:names.slice(),N:names.length,units:ipU_(units),t0:Date.now(),max:0,
+    sinceC:c,   // 取込結果（details）は、これより後に書かれた物だけ（同じ名前の前の回を数えない）
+    sinceR:busy?String(p.started_at||""):[c,String(p.updated_at||""),String(p.started_at||"")].sort().pop(),   // 回は、これより後に始まった物
+    preBusy:busy,   // 送ったときに動いていた回は、時点が合うときだけ（送っている途中に始まった回に、一部が入ることがある）
+    seen:new Set(),notes:{},errs:[],round:"",roundFresh:false,stage:"wait",pos:"wait",other:[],otherBg:false,recvN:0,buildUnits:[],eta:null,upd:"",buildSeen:0,bg:[],
+    shown:false,shownAt:"",shownUnits:[],metaOk:null,metaTry:0,error:"",errAt:"",errStop:false,dup:0,doneAt:"",finished:false,legacy:false};
 }
-async function ukeTrackPoll_(){
-  if(!UKE_TRACK) return;
-  let st; try{ st=await loadJson("status.json","status.json"); }catch(e){ return; }
-  if(!UKE_TRACK) return;
-  const el=$("dmStatus"); if(el) el.innerHTML=dmStatusHtml(st);   // 上のパネルも一緒に最新化
+/* status.json 1つで追いかけを進める（同じ st で何回呼んでも同じ） */
+function ipTrackStep_(T,st){
+  if(!T||!st) return T;
   const at=String(st.checked_at||"");
-  if(!at||at<=UKE_TRACK.since) return;                            // まだ新しいバッチが走っていない
-  UKE_TRACK.since=at; UKE_TRACK.at=at;
-  (((st.uke||{}).details)||[]).forEach(d=>{
-    if(!UKE_TRACK.want.has(d.filename)) return;
-    UKE_TRACK.seen.add(d.filename);
-    if(d.note) UKE_TRACK.notes[d.filename]=d.note;   // 旧分類の機械変換・新分類優先で使わなかった 等（backend が付ける）
-  });
-  const errs=((st.uke||{}).errors)||[];
-  if(errs.length) UKE_TRACK.errors=errs;
-  ukeTrackRender_();
-}
-function ukeTrackRender_(){
-  const box=$("dmUkeTrack"), t=UKE_TRACK; if(!box||!t) return;
-  const sec=Math.floor((Date.now()-t.t0)/1000);
-  const time=Math.floor(sec/60)+"分"+String(sec%60).padStart(2,"0")+"秒";
-  const n=t.seen.size, N=t.want.size, pct=N?Math.round(n/N*100):0;
-  const done=n>=N, over=(Date.now()-t.t0)>UKE_TRACK_MAX;
-  let h=`<div class="upbox" style="margin-top:8px">`;
-  if(done){
-    h+=`<div class="uphead"><span>✅</span><span><b>${N} 件すべて取込完了</b>${t.at?`（${esc(t.at)}）`:""}</span></div>`+
-       `<div class="upbar"><i style="width:100%"></i></div>`+
-       `<div class="upnote">表示データも再生成されました。画面を再読み込みすると最新の数値が表示されます。</div>`;
-  }else if(over){
-    h+=`<div class="uphead"><span>⏱</span><span><b>${time}待っても ${N-n} 件が取込結果に現れませんでした</b></span></div>`+
-       `<div class="upbar"><i style="width:${pct}%"></i></div>`+
-       `<div class="upnote">お手数ですが本部（システム担当）へご連絡ください。アップロード自体は完了しています。</div>`;
-  }else{
-    h+=`<div class="uphead"><span class="spin dark"></span><span><b>自動処理を待っています</b>（経過 ${time}／取込は最大5分間隔）</span></div>`+
-       `<div class="upbar"><i style="width:${pct}%"></i></div>`+
-       `<div class="uplist"><div class="uprow ${n?"done":"wait"}"><span class="st">${n?"✅":"…"}</span><span>取込確認 <b>${n} / ${N}</b> 件</span></div></div>`+
-       `<div class="upnote">アップロードは完了しています。この画面のままお待ちください（自動で更新されます）。</div>`;
+  // ① 取込結果に、送った名前が出たか（回の終わりにだけ書かれる＝出たら、その回は終わって画面へ送った）
+  if(at&&at>T.sinceC){
+    const sec=(T.kind==="budget"?st.budget:st.uke)||{};
+    const rows=T.kind==="budget"
+      ?[].concat((sec.saved||[]).map(x=>({n:x&&(x.split_from||x.filename)})),(sec.skipped_already_ingested||[]).map(x=>({n:typeof x==="string"?x:x&&x.filename,note:"中身が前と同じため、取り込みませんでした"})))
+      :(sec.details||[]).map(d=>({n:d&&d.filename,note:d&&d.note}));
+    rows.forEach(r=>{ if(r.n&&T.names.includes(r.n)){ T.seen.add(r.n); if(r.note) T.notes[r.n]=String(r.note); } });
+    const errs=(sec.errors||[]).filter(x=>!(x&&typeof x==="object"&&x.filename)||T.names.includes(x.filename)).map(ipErrTxt_);
+    if(errs.length) T.errs=errs;
   }
-  const nk=Object.keys(t.notes);
-  if(nk.length) h+=`<div class="upnote" style="color:#92400e">${nk.map(k=>`・${esc(k)}：${esc(t.notes[k])}`).join("<br>")}</div>`;
-  if(t.errors.length) h+=`<div class="err">取込エラー: ${t.errors.map(x=>esc(String(x))).join(" / ")}</div>`;
-  box.innerHTML=h+`</div>`;
-  if(done||over) setTimeout(ukeTrackStop_,0);            // 描画してから止める
+  const p=ipP_(st), all=T.N>0&&T.seen.size>=T.N, age=Date.now()-T.t0, max=T.max||(p?IP_MAX:IP_LEGACY_MAX);
+  const fin=(g,t)=>{ T.stage=g; T.finished=true; if(t!=null) T.doneAt=String(t); };
+  T.legacy=!p;
+  if(!p){   // HQ が台本を戻した（progress なし）: 11-12a までと同じ（名前が取込結果に出るまで待つ）
+    if(all){ T.shown=true; fin("done",at); } else if(age>max) fin("late"); else T.stage=T.pos="wait";
+    return T;
+  }
+  const s=String(p.state||""), sa=String(p.started_at||""), units=ipU_((p.files||{}).units), known=T.units.length>0;
+  const hit=!known||!units.length||ipHit_(units,T.units);
+  // ② いまの回が、上げた分の回か（受け取った直後は数だけ＝送ったあとに始まった回なら）
+  //    全部出たあとは、同じ時点の回が来ても自分の分にしない（ほかの人が同じ週のほかの店を上げた回）
+  const fresh=!!sa&&sa>T.sinceR, same=!!sa&&T.preBusy&&sa===T.sinceR, rest0=T.shown&&T.kind==="uke"&&T.seen.size>0&&!all;
+  const mine=(!T.shown||rest0)&&((s==="receiving"&&fresh)||(s==="building_uploaded"&&(fresh||same)&&hit));
+  if(mine){
+    if(T.round!==sa) T.buildSeen=0;
+    T.round=sa; T.roundFresh=fresh; T.recvN=+((p.files||{}).count)||T.recvN;
+    if(s==="building_uploaded"){ T.buildUnits=units; T.eta=p.eta||null; T.upd=String(p.updated_at||""); if(!T.buildSeen) T.buildSeen=Date.now(); }
+    if(ipU_(p.background).length) T.bg=ipU_(p.background);
+  }
+  // ③ 画面に出たか: 名前が取込結果に出た／送ったあとに始まった回（追いかけた回）の時点が「最後に画面に出した物」に入った
+  //    送ったときに動いていた回は、名前が出たときだけ（同じ時点の、ほかの人の分の回のことがある）
+  const ls=p.last_shown||{}, lsAt=String(ls.at||""), lsHit=!known||!ipU_(ls.units).length||ipHit_(ls.units,T.units);
+  const byUnit=!!T.round&&!!T.roundFresh&&!!lsAt&&lsAt>=T.round&&lsHit;
+  if((T.seen.size>0||byUnit)&&!T.shown){ T.shown=true; T.shownAt=lsAt&&lsHit&&lsAt>T.sinceC?lsAt:at; T.shownUnits=known?T.units:ipU_(ls.units); }
+  if(T.shown&&lsAt&&lsHit&&lsAt>T.shownAt) T.shownAt=lsAt;   // 残りの分の回が、あとから画面に出た
+  if(T.shown&&(s==="uploaded_shown"||s==="building_background")&&ipU_(p.background).length) T.bg=ipU_(p.background);
+  // ④ 止まった（落ちた回）: 上げた分の回か、上げた分のあとの裏の分のとき。3 回続けて落ちると、そのあとの空の回は idle（自動では続けない）
+  if(p.error&&((s==="building_uploaded"&&(mine||(!!T.round&&sa===T.round)))||(s==="building_background"&&T.shown))){ T.error=String(p.error).slice(0,300); T.errAt=String(p.updated_at||""); }
+  else if(T.error&&s==="idle"&&!T.shown) T.errStop=true;
+  else if(!T.errStop&&(s!=="idle"||T.shown)) T.error="";
+  // ⑤ 段
+  const rest=T.shown&&T.kind==="uke"&&T.seen.size>0&&!all;   // 送った名前の一部だけが出た（残りの回を待つ）。名前が1つも出ずに時点で出た＝名前で数えない
+  const dupN=+((st.uke||{}).duplicates_or_skipped)||0;
+  if(T.errStop) fin("stop");
+  else if(mine&&(!T.shown||(rest&&sa>T.shownAt))) T.stage=s==="receiving"?"recv":"build";
+  else if(!T.shown){
+    T.other=(s!=="idle"&&s!=="uploaded_shown"&&units.length&&!hit)?units:[];
+    T.otherBg=s==="building_background";   // 前に上げた分の裏の分を作っている（10 分の区切りまで続けてから受け取る）
+    if(T.kind==="uke"&&s==="idle"&&!T.round&&at>T.sinceC&&String(p.updated_at||"")>T.sinceR&&dupN>0&&!(+((st.uke||{}).files_found)||0)){ T.dup=dupN; fin("done",at); }
+    else T.stage="wait";
+  }
+  else if(T.units.length&&T.metaOk!==true&&T.metaTry<3) T.stage="send";   // 画面の期間の一覧（meta.json）に、上げた時点が入るのを待つ（status.json が先に届くことがある）
+  else if(s==="building_background") T.stage="bg";
+  else if(s==="idle") fin("done",p.background_done_at||p.updated_at||at);
+  else if(s==="uploaded_shown"&&!ipU_(p.background).length&&!rest) fin("done",T.shownAt);
+  else T.stage=T.bg.length?(s==="uploaded_shown"?"bgwait":"bgdefer"):"shown";
+  if(!T.finished&&age>max) fin("late");
+  if(T.stage!=="late"&&T.stage!=="stop") T.pos=T.stage;
+  return T;
 }
+
+/* ── 描く ── */
+const IP_RANK={wait:1,recv:2,build:3,send:4,shown:5,bgwait:6,bgdefer:6,bg:7,done:9};
+function ipStepsHtml_(steps){
+  const ic={done:"✅",todo:"○",err:"❌"};
+  return `<ol class="ipsteps">`+steps.map(x=>`<li class="${x.c}" data-ip="${esc(x.k||"")}"><span class="ic">${x.c==="now"?'<span class="spin dark"></span>':ic[x.c]||"○"}</span>`+
+    `<span class="tx">${x.t}${x.tm?`<span class="tm">${esc(x.tm)}</span>`:""}${x.sub?`<span class="sub">${x.sub}</span>`:""}</span></li>`).join("")+`</ol>`;   // 時刻は段の字のすぐ右（離さない）
+}
+/* 表を開く釦（画面に出た時点ごと・2つまで）。押すと、いつもの段へ移るだけ（担当の始まりの段・エリア合計） */
+function ipOpenBtns_(units,yr){
+  if(!S.entered||!S.meta) return "";
+  return ipU_(units).filter(u=>(S.meta.areas||[]).includes(String(u[0]))&&/^\d{8}$/.test(String(u[2]||""))).slice(0,2)
+    .map(u=>`<button class="btn" data-ipopen="${esc(u[0]+"|"+u[1]+"|"+u[2])}" title="${esc((START_BY_ROLE[(S.asg||{}).role]||"商品部全体")+"の、この時点の表を開きます")}">▶ ${esc(ipUnitTxt_(u,yr))}を開く</button>`).join(" ");
+}
+/* 本部に知らせる案内（止まった・長すぎる）。字はコピーの釦でも渡せる */
+function ipTellHtml_(head,why,units,yr){
+  const u=ipU_(units).length?ipList_(units,ipUnitTxt_,yr):"";
+  const copy=`ヒッスルの取り込み：${head}${why?`　理由：${why}`:""}${u?`　対象：${u}`:""}`;   // 知らせる字は釦に持たせる（押した釦の字をコピー）
+  return `<div class="ipbad"><b>${esc(head)}</b>${why?`<br>理由：${esc(why)}`:""}${u?`<br>対象：${esc(u)}`:""}`+
+    `<br>本部（ヒッスルの担当）に、この字を知らせてください。<button class="btn" data-ipcopy="${esc(copy)}">📋 知らせる字をコピー</button></div>`;
+}
+function ipFootHtml_(){
+  return `<div class="ipfoot">${IP.busy?'<span class="spin dark"></span>':""}<span class="ipago${IP.late||IP.rerr?" ipslow":""}"></span>`+
+    `${IP.rerr&&!IP.busy?'<button class="btn" data-ipretry="1">もう一度読む</button>':""}<span>この画面を離れると読み直しを止めます（取り込みは本部 PC で続きます）</span></div>`;
+}
+function ipAgoTxt_(now){
+  if(IP.busy) return IP.late?"時間がかかっています（通信を確かめています）":"本部 PC の状況を読み直しています…";
+  if(IP.rerr) return "読み直せませんでした（通信）。次の読み直しで、もう一度読みます";
+  const ago=IP.at?Math.max(0,Math.floor((now-IP.at)/1000)):0;
+  return IP.next?`⟳ ${Math.round(IP.wait/1000)} 秒ごとに読み直しています（最後 ${ago} 秒前）`:(IP.at?`最後に読んだのは ${ago} 秒前`:"");
+}
+/* 受け取りを待つのが長いか（ふつう 2 分以内・前の裏の分を作っている間は 10 分の区切りまで） */
+const ipWaitLong_=(T,now)=>now-T.t0>(T.otherBg?2*IP_WAIT_LONG:IP_WAIT_LONG);
+/* いま作っている回が、見込みの時刻を過ぎたか（見込みまでの長さを、作っているのを最初に見た時から端末で数える） */
+function ipOver_(seen,eta,upd,now){
+  if(!seen) return false;
+  const exp=ipMs_(eta)-ipMs_(upd);
+  return isFinite(exp)?now-seen>Math.max(0,exp)+IP_OVER:now-seen>IP_NOETA_LONG;
+}
+/* 自分が上げた分の段（アップロードの釦のすぐ下） */
+function ipTrackHtml_(T){
+  const st=IP.st||{}, p=ipP_(st)||{}, yr=ipYr_(st), base=String(st.checked_at||p.updated_at||""), hm=s=>ipHm_(s,base), now=Date.now();
+  const el=`<span class="ipsm">（<span class="ipel" data-t0="${T.t0}"></span>）</span>`;
+  const notes=Object.keys(T.notes).length?`<div class="upnote" style="color:#92400e">${Object.keys(T.notes).map(k=>`・${esc(k)}：${esc(T.notes[k])}`).join("<br>")}</div>`:"";
+  const errs=T.errs.length?`<div class="err" style="padding:6px 0 0">取込エラー：${T.errs.map(x=>esc(x)).join(" / ")}</div>`:"";
+  const foot=T.finished?"":ipFootHtml_();
+  const what=T.kind==="budget"?"上げた年度予算":"上げた受払表";
+  if(T.legacy){   // progress の無い status.json（11-12a までと同じ形）
+    const n=T.seen.size, N=T.N;
+    if(T.stage==="done") return `<div class="ipbox ok"><div class="iphead"><span>✅</span><span>${N} 件すべて取り込みました${T.doneAt?`（${esc(hm(T.doneAt))}）`:""}</span></div><div class="upnote">表示データも作り直されました。この画面の表も新しくなります。</div>${notes}${errs}</div>`;
+    if(T.stage==="late") return `<div class="ipbox bad"><div class="iphead"><span>⏱</span><span>${Math.floor((now-T.t0)/60000)} 分待っても ${N-n} 件が取込結果に出ませんでした</span></div>${ipTellHtml_("取込結果に出ません",`${N-n} / ${N} 件`,T.units,yr)}<div class="upnote">アップロード自体は済んでいます。</div>${notes}${errs}</div>`;
+    return `<div class="ipbox"><div class="iphead"><span class="spin dark"></span><span>${what}：本部 PC の自動の取り込みを待っています</span>${el}</div>`+
+      ipStepsHtml_([{k:"sent",c:"done",t:`送りました（${N} 本）`},{k:"recv",c:"now",t:`取り込みの確かめ ${n} / ${N} 本`,sub:"取り込みは数分ごとです。この画面のままお待ちください（自動で読み直します）"}])+notes+errs+foot+`</div>`;
+  }
+  const pos=T.pos, r=IP_RANK[pos]||1, steps=[], rest=T.shown&&T.kind==="uke"&&T.seen.size>0&&T.seen.size<T.N;
+  const myUnits=T.buildUnits.length?T.buildUnits:T.units, uTxt=myUnits.length?ipList_(myUnits,ipUnitTxt_,yr):"上げた分";
+  steps.push({k:"sent",c:"done",t:`送りました（${T.N} 本）`});
+  if(T.dup){
+    steps.push({k:"done",c:"done",t:`中身が前と同じファイルだったため、取り込みませんでした（${T.dup} 本）`,sub:"画面の表は前のままです（同じ中身なので、作り直す物はありません）",tm:hm(T.doneAt)});
+    return `<div class="ipbox ok"><div class="iphead"><span>✅</span><span>${what}：取り込む物はありませんでした</span></div>${ipStepsHtml_(steps)}${notes}${errs}</div>`;
+  }
+  // 受け取り
+  if(pos==="wait"){
+    const longWait=ipWaitLong_(T,now);
+    steps.push({k:"recv",c:"now",t:T.other.length?`本部 PC は、ほかの上げた分を先に作っています（${esc(ipList_(T.other,ipUnitTxt_,yr))}）。そのあとに受け取ります`
+        :T.otherBg?"本部 PC は、前に上げた分の、関係する前年比などを作っています。区切りがつくと、先に受け取ります":"本部 PC が受け取るのを待っています",
+      sub:longWait?'<b style="color:#92400e">受け取りに時間がかかっています。この画面のままお待ちください（本部 PC は 2 分ごとに見に来ます）</b>'
+        :T.otherBg?"長くて 10 分ほどで受け取ります（裏の分は 10 分ごとに区切ります）":"ふつう 2 分以内に受け取ります（本部 PC は 2 分ごとに見に来ます）"});
+  }else steps.push({k:"recv",c:pos==="recv"?"now":"done",t:pos==="recv"?`受け取りました（${T.recvN||T.N} 本）・データに入れています`:`受け取りました（${T.recvN||T.N} 本）`,tm:T.round?hm(T.round):""});
+  // 作る
+  if(r<3) steps.push({k:"build",c:"todo",t:"上げた分を先に作ります"});
+  else if(pos==="build"){
+    const over=ipOver_(T.buildSeen,T.eta,T.upd,now);
+    steps.push({k:"build",c:"now",t:`作っています（${esc(uTxt)}）`,tm:T.eta?`見込み ${hm(T.eta)}`:"",
+      sub:T.error?"":over?'<b style="color:#92400e">見込みの時刻を過ぎています。本部 PC で作り続けています（この画面のままお待ちください）</b>':T.eta?"":"見込みの時刻は、まだ出せません（前の回の速さから出します）"});
+  }else steps.push({k:"build",c:"done",t:`作りました（${esc(uTxt)}）`});
+  // 画面に出す
+  if(r<4) steps.push({k:"shown",c:"todo",t:"画面に出します"});
+  else if(pos==="send") steps.push({k:"shown",c:"now",t:"画面に送っています（まもなく出ます）"});
+  else steps.push({k:"shown",c:"done",t:"画面に出ました",tm:hm(T.shownAt),
+    sub:(rest?(T.finished?`${T.N} 本のうち ${T.N-T.seen.size} 本は、取込結果に出ませんでした（中身が前と同じファイルは、取り込まずに除きます）`:`${T.N} 本のうち ${T.seen.size} 本の分です。残りの ${T.N-T.seen.size} 本を待っています`)+"<br>":"")+ipOpenBtns_(T.shownUnits.length?T.shownUnits:myUnits,yr)});
+  // 裏の分（あるときだけ）
+  if(T.bg.length){
+    const b=esc(ipList_(T.bg,ipYmTxt_,yr));
+    if(pos==="done") steps.push({k:"bg",c:"done",t:`関係する前年比なども作りました（${b}）`});
+    else if(pos==="bg") steps.push({k:"bg",c:"now",t:`関係する前年比などを裏で作っています（${b}）`,sub:"上げた分の表は、もう見られます。前年比などは、済むと新しくなります"});
+    else if(pos==="bgdefer") steps.push({k:"bg",c:"now",t:`ほかの上げた分を先に作っています。関係する前年比など（${b}）は、そのあと裏で作ります`});
+    else steps.push({k:"bg",c:pos==="bgwait"?"now":"todo",t:`関係する前年比などを、このあと裏で作ります（${b}）`});
+  }
+  steps.push({k:"done",c:pos==="done"?"done":"todo",t:"済み",tm:pos==="done"?hm(T.doneAt):""});
+  let tell="";
+  if(T.error||T.stage==="stop"){
+    const cur=steps.find(x=>x.c==="now")||steps[steps.length-2]; if(cur){ cur.c="err"; cur.sub=(cur.sub?cur.sub+"<br>":"")+`止まりました（${esc(hm(T.errAt))}）`; }
+    tell=ipTellHtml_(T.stage==="stop"?"作り直しが止まりました（自動では、もう作り直しません）":"作り直しの途中で止まりました（本部 PC が次の回で、もう一度作ります）",T.error,myUnits,yr);
+  }else if(T.stage==="late") tell=ipTellHtml_(`${Math.floor((now-T.t0)/60000)} 分たっても終わっていません`,"",myUnits,yr).replace(/<\/div>$/,'<button class="btn" data-ipretry="1">もう一度確かめる</button></div>');
+  const bad=!!tell, done=T.stage==="done";
+  const head=done?`<span>✅</span><span>${what}：済み（画面に出ました）</span>`:bad?`<span>⚠️</span><span>${what}：止まっています</span>${el}`:`<span class="spin dark"></span><span>${what}の取り込み</span>${el}`;
+  return `<div class="ipbox${done?" ok":bad?" bad":""}"><div class="iphead">${head}</div>${ipStepsHtml_(steps)}${tell}${notes}${errs}${foot}</div>`;
+}
+/* いまの回の段（だれが上げた分でも・データ管理のいちばん上） */
+function ipAllHtml_(st){
+  const p=ipP_(st)||{}, yr=ipYr_(st), base=String(st.checked_at||p.updated_at||""), hm=s=>ipHm_(s,base), now=Date.now();
+  const s=String(p.state||""), units=ipU_((p.files||{}).units), bg=ipU_(p.background), ls=p.last_shown||{}, n=+((p.files||{}).count)||0;
+  const uTxt=units.length?esc(ipList_(units,ipUnitTxt_,yr)):"上げた分", lsTxt=esc(ipList_(ls.units,ipUnitTxt_,yr)||"上げた分"), bTxt=esc(ipList_(bg,ipYmTxt_,yr));
+  const steps=[];
+  if(s==="receiving"){
+    steps.push({k:"recv",c:"now",t:`受け取りました（${n} 本）・データに入れています`,tm:hm(p.started_at)},{k:"build",c:"todo",t:"上げた分を先に作ります"},{k:"shown",c:"todo",t:"画面に出します"},{k:"done",c:"todo",t:"済み"});
+  }else if(s==="building_uploaded"){
+    const over=ipOver_(IP.build[p.started_at],p.eta,p.updated_at,now);
+    steps.push({k:"recv",c:"done",t:`受け取りました（${n} 本）`,tm:hm(p.started_at)},
+      {k:"build",c:"now",t:`作っています（${uTxt}）`,tm:p.eta?`見込み ${hm(p.eta)}`:"",sub:p.error?"":over?'<b style="color:#92400e">見込みの時刻を過ぎています。本部 PC で作り続けています</b>':p.eta?"":"見込みの時刻は、まだ出せません（前の回の速さから出します）"},
+      {k:"shown",c:"todo",t:"画面に出します"});
+    if(bg.length) steps.push({k:"bg",c:"todo",t:`関係する前年比などを、このあと裏で作ります（${bTxt}）`});
+    steps.push({k:"done",c:"todo",t:"済み"});
+  }else if(s==="uploaded_shown"){
+    steps.push({k:"build",c:"done",t:`作りました（${lsTxt}）`},{k:"shown",c:"done",t:"画面に出ました",tm:hm(ls.at),sub:ipOpenBtns_(ls.units,yr)});
+    if(bg.length) steps.push({k:"bg",c:"now",t:`関係する前年比などを、このあと裏で作ります（${bTxt}）`},{k:"done",c:"todo",t:"済み"});
+    else steps.push({k:"done",c:"done",t:"済み",tm:hm(ls.at)});
+  }else{   // building_background
+    steps.push({k:"shown",c:"done",t:`画面に出ました（${lsTxt}）`,tm:hm(ls.at),sub:ipOpenBtns_(ls.units,yr)},
+      {k:"bg",c:"now",t:`関係する前年比などを裏で作っています（${bTxt||"上げた分に関係する月"}）`,sub:"上げた分の表は、もう見られます。前年比などは、済むと新しくなります"},{k:"done",c:"todo",t:"済み"});
+  }
+  let tell="";
+  if(p.error){ const cur=steps.find(x=>x.c==="now"); if(cur){ cur.c="err"; cur.sub=(cur.sub?cur.sub+"<br>":"")+`止まりました（${esc(hm(p.updated_at))}）`; }
+    tell=ipTellHtml_("作り直しの途中で止まりました（本部 PC が次の回で、もう一度作ります）",String(p.error).slice(0,300),s==="building_background"?[]:units,yr); }
+  const done=s==="uploaded_shown"&&!bg.length&&!p.error;
+  const head=done?`<span>✅</span><span>上げた分が画面に出ました</span>`:p.error?`<span>⚠️</span><span>本部 PC の取り込みが止まっています</span>`:`<span class="spin dark"></span><span>本部 PC で取り込みをしています</span><span class="ipsm">（だれかが上げた分）</span>`;
+  return `<div class="ipbox${done?" ok":p.error?" bad":""}"><div class="iphead">${head}</div>${ipStepsHtml_(steps)}${tell}${ipFootHtml_()}</div>`;
+}
+/* いまの段をひとことで（データ管理のいちばん上・自分が上げた分を追いかけている間） */
+function ipNowTxt_(T){
+  const yr=ipYr_(IP.st), u=ipList_(T.buildUnits.length?T.buildUnits:T.units,ipUnitTxt_,yr)||"上げた分", hm=s=>ipHm_(s,(IP.st||{}).checked_at);
+  if(T.error) return "作り直しの途中で止まりました";
+  return {wait:"本部 PC が受け取るのを待っています",recv:"受け取りました・データに入れています",build:`作っています（${u}）${T.eta?"・見込み "+hm(T.eta):""}`,send:"画面に送っています（まもなく出ます）",
+    shown:"画面に出ました（残りを待っています）",bgwait:"画面に出ました。関係する前年比などを、このあと裏で作ります",bgdefer:"画面に出ました。関係する前年比などは、ほかの上げた分のあとに裏で作ります",
+    bg:"画面に出ました。関係する前年比などを裏で作っています"}[T.pos]||"";
+}
+function ipTopHtml_(){
+  const st=IP.st, T=IP.T;
+  if(!st){
+    if(IP.rerr&&!IP.busy) return `<div class="ipline">本部 PC の状況（status.json）を読めませんでした（${esc(IP.rerr)}）<button class="btn" data-ipretry="1">もう一度読む</button></div>`;
+    return `<div class="ipline"><span class="spin dark"></span>本部 PC の状況を読み込んでいます…${IP.late?' <span class="ipslow" style="color:#92400e;font-weight:600">時間がかかっています（通信を確かめています）</span>':""}</div>`;
+  }
+  const p=ipP_(st); if(!p) return "";   // HQ が台本を戻したとき: 前の回の結果だけ（11-12a までと同じ）
+  if(T&&!T.finished) return `<div class="ipline">${T.error?"⚠️":'<span class="spin dark"></span>'}<b>あなたが上げた分：</b>${esc(ipNowTxt_(T))}　<a href="#" data-jump="${T.kind==="budget"?"dmBudTrack":"dmUkeTrack"}">↓ くわしくは「${T.kind==="budget"?"年度予算":"受払CSV 取込"}」の下</a></div>`;
+  const s=String(p.state||"");
+  if(s&&s!=="idle") return ipAllHtml_(st);
+  const yr=ipYr_(st), base=String(st.checked_at||p.updated_at||""), ls=p.last_shown||{}, rp=st.regen_pending||{};
+  const last=ipU_(ls.units).length?` 最後に画面に出した物：${esc(ipList_(ls.units,ipUnitTxt_,yr))}（${esc(ipHm_(ls.at,base)||"—")}）`:"";
+  const bgd=p.background_done_at?`・関係する前年比なども済み（${esc(ipHm_(p.background_done_at,base))}）`:"";
+  const stop=rp.pending&&rp.auto_retry===false?`<div class="ipbox bad" style="margin-top:6px">${ipTellHtml_("作り直しが止まっています（自動では、もう作り直しません）",String(rp.last_error||"").slice(0,300),ipU_(rp.prio),yr)}</div>`:"";
+  return `<div class="ipline">✅ いまは取り込みをしていません。${last}${bgd}</div>${stop}`;
+}
+function ipPaint_(){
+  const top=$("dmIp"); if(top) top.innerHTML=ipTopHtml_();
+  const T=IP.T, box=T&&$(T.kind==="budget"?"dmBudTrack":"dmUkeTrack");
+  if(box) box.innerHTML=ipTrackHtml_(T);
+  IP.sig=ipSig_(Date.now()); ipTexts_(Date.now());
+}
+function ipFoot_(){ document.querySelectorAll("#view .ipfoot").forEach(e=>{ e.outerHTML=ipFootHtml_(); }); ipTexts_(Date.now()); }
+function ipTexts_(now){
+  document.querySelectorAll("#view .ipel").forEach(e=>{ const s=Math.max(0,Math.floor((now-(+e.dataset.t0||now))/1000)); e.textContent=`経過 ${Math.floor(s/60)}分${String(s%60).padStart(2,"0")}秒`; });
+  document.querySelectorAll("#view .ipago").forEach(e=>{ e.textContent=ipAgoTxt_(now); });
+}
+/* 時間で変わる字（待ちが長い・見込みを過ぎた）が変わったときだけ描き直す */
+function ipSig_(now){
+  const T=IP.T, p=ipP_(IP.st)||{};
+  return [T&&!T.finished?[T.pos,ipWaitLong_(T,now),ipOver_(T.buildSeen,T.eta,T.upd,now)].join(","):"",
+    p.state==="building_uploaded"?ipOver_(IP.build[p.started_at],p.eta,p.updated_at,now):""].join("|");
+}
+
+/* ── 読み直し（データ管理を開いている間だけ） ── */
+function ipOn_(){ return !!(S.entered&&S.mode==="データ管理"&&$("dmStatus")&&document.visibilityState!=="hidden"); }
+/* 次の読み直しまでのミリ秒（0＝読み直さない） */
+function ipWant_(){
+  const T=IP.T;
+  if(T&&!T.finished) return (T.legacy||T.stage==="wait"||T.stage==="bg"||T.stage==="bgwait"||T.stage==="bgdefer")?IP_SLOW:IP_BUSY;
+  const p=ipP_(IP.st)||{}, s=String(p.state||"");
+  if(!s||s==="idle") return 0;
+  if(s==="uploaded_shown") return ipU_(p.background).length?IP_SLOW:0;   // 画面に出た・裏の分なし＝あとは idle になるだけ（読み直さない）／裏の分あり＝次の回を 30 秒ごとに
+  return s==="building_background"?IP_SLOW:IP_BUSY;
+}
+function ipStop_(){ clearTimeout(IP.timer); IP.timer=null; clearInterval(IP.tick); IP.tick=null; IP.next=0; }
+function ipPlan_(){
+  clearTimeout(IP.timer); IP.timer=null;
+  if(!ipOn_()){ ipStop_(); return; }
+  const ms=ipWant_(); IP.wait=ms; IP.next=ms?Date.now()+ms:0;
+  if(ms) IP.timer=setTimeout(ipRead_,ms);
+  const live=ms>0||!!(IP.T&&!IP.T.finished);
+  if(live&&!IP.tick) IP.tick=setInterval(ipTick_,1000);
+  if(!live&&IP.tick){ clearInterval(IP.tick); IP.tick=null; }
+  ipTexts_(Date.now());
+}
+function ipTick_(){
+  if(!ipOn_()){ ipStop_(); return; }
+  const now=Date.now();
+  if(ipSig_(now)!==IP.sig) ipPaint_(); else ipTexts_(now);
+}
+async function ipRead_(){
+  if(IP.busy) return;
+  clearTimeout(IP.timer); IP.timer=null;
+  const my=++IP.seq; IP.busy=true; IP.late=false; IP.rerr="";
+  if(IP.st) ipFoot_(); else ipPaint_();
+  const late=setTimeout(()=>{ if(IP.seq===my&&IP.busy){ IP.late=true; if(IP.st) ipFoot_(); else ipPaint_(); } },IP_LATE);
+  const give=setTimeout(()=>{ if(IP.seq===my&&IP.busy){ IP.busy=false; IP.late=false; IP.rerr="通信"; ipPaint_(); ipPlan_(); } },IP_GIVE);
+  let st=null, err=null;
+  try{ st=await loadJson("status.json","status.json"); }catch(e){ err=e; }
+  clearTimeout(late); clearTimeout(give);
+  if(IP.seq!==my) return;
+  IP.busy=false; IP.late=false;
+  if(err){
+    if(err.sessionExpired){ ipStop_(); return; }   // ログインし直す画面を出してある
+    IP.rerr=String(err.message||err).slice(0,80);
+    if(!IP.st){ const el=$("dmStatus"); if(el) el.innerHTML="status.json が未生成です（初回取込後に表示されます）"; }
+    ipPaint_(); ipPlan_(); return;
+  }
+  await ipApply_(st);
+  ipPlan_();
+}
+/* 読んだ status.json を当てる: 前の回の結果・段・自分が上げた分の追いかけ・覚えた表を捨てる・meta.json の読み直し */
+async function ipApply_(st){
+  const prev=IP.st, pp=ipP_(prev), p=ipP_(st);
+  IP.st=st; IP.at=Date.now();
+  const el=$("dmStatus"); if(el) el.innerHTML=dmStatusHtml(st);
+  let reMeta=false;
+  if(p){
+    if(p.state==="building_uploaded"&&p.started_at&&!IP.build[p.started_at]) IP.build[p.started_at]=Date.now();
+    const lsAt=String((p.last_shown||{}).at||"");
+    if(lsAt&&IP.shown&&lsAt>IP.shown){ ipDrop_(p.last_shown.units); reMeta=true; }   // 見ている間に、上げた分が画面に出た（ほかの人の分も）
+    if(lsAt&&lsAt>IP.shown) IP.shown=lsAt;   // 開いて1回目は覚えるだけ
+    if(pp&&pp.state==="building_background"&&p.state!=="building_background") ipDrop_(pp.background);   // 裏の分が済んだ
+  }
+  const T=IP.T;
+  if(T&&!T.finished){
+    const was=T.shown; ipTrackStep_(T,st);
+    if(T.shown&&!was){ ipDrop_(T.units.length?T.units:T.shownUnits); reMeta=true; }
+    if(T.shown&&!T.finished&&T.units.length&&T.metaOk!==true) reMeta=true;
+    if(T.finished&&T.stage==="done") ipDrop_(T.bg);
+  }
+  if(reMeta){
+    const m=await ipMeta_();
+    if(T&&T.shown&&T.units.length&&T.metaOk!==true){ T.metaTry++; T.metaOk=!!m&&T.units.every(u=>ipMetaHas_(m,u)); if(!T.metaOk&&T.metaTry>=3) T.metaOk=true; T.finished=false; ipTrackStep_(T,st); }
+  }
+  ipPaint_();
+}
+/* 覚えた表（JCACHE・5分）のうち、その エリア×年月 の物を捨てる（次に開いたとき、取りに行く） */
+function ipDrop_(list){
+  const keys=ipU_(list).map(u=>[aslug(String(u[0]||"")),String(u[1]||"")]).filter(k=>k[0]&&k[1]);
+  if(!keys.length) return;
+  [...JCACHE.keys()].forEach(k=>{ if(keys.some(([a,ym])=>k.includes(a+"__")&&k.includes("__"+ym))) JCACHE.delete(k); });
+}
+/* meta.json を読み直す（期間の一覧・受払のアップロード忘れの帯）。読めなければ null（前のまま） */
+async function ipMeta_(){
+  JCACHE.delete("L|meta.json|meta.json");
+  try{
+    const m=await API.meta();
+    if(m&&Array.isArray(m.areas)&&Array.isArray(m.year_months)){
+      S.meta=m; if(m.slugs){ SLUG.area=m.slugs.areas||SLUG.area; SLUG.dept=m.slugs.departments||SLUG.dept; }
+      if(UPBAR_T8) renderUpBar_(UPBAR_T8,S.meta);
+    }
+    return m;
+  }catch(e){ return null; }
+}
+/* 上げた時点が、画面の期間の一覧（meta.json）にあるか。エリアごとの一覧があればそれで・無ければまとめた一覧で */
+function ipMetaHas_(m,u){
+  const id=String(u[2]||"")+"235959", ym=String(u[1]||""), by=m&&m.snapshots_by_area;
+  const k=by&&typeof by==="object"?Object.keys(by).find(x=>ipNorm_(x)===ipNorm_(u[0])):null;
+  if(k) return ((by[k]||{})[ym]||[]).includes(id);
+  return (((m&&m.snapshots)||{})[ym]||[]).includes(id);
+}
+/* 上げたら追いかけ始める（送ったあとに1回読む＝11-12a までと同じ1往復） */
+async function ipStart_(kind,names,units){
+  if(!names||!names.length) return;
+  let st=null;
+  try{ st=await loadJson("status.json","status.json"); }catch(e){ if(e&&e.sessionExpired) return; }
+  IP.T=ipTrackNew_(kind,names,units,st||IP.st||{});
+  if(st) await ipApply_(st); else ipPaint_();
+  ipPlan_();
+}
+/* データ管理を開いたとき: 前に読んだ状況があれば先に出し、1回読む（idle なら、そのあと読み直さない） */
+async function ipOpen0_(){
+  IP.sig=""; ipPaint_();
+  await ipRead_();
+}
+/* 表を開く釦: その時点の期間の札を探して、いつもの段（担当の始まりの段・エリア合計・累計）へ移る */
+async function ipOpen_(btn){
+  const [area,ym,sn]=String(btn.dataset.ipopen||"").split("|");
+  if(!S.entered||!(S.meta.areas||[]).includes(area)||!(S.meta.year_months||[]).includes(ym)){ toast("この時点は、まだ画面の一覧にありません（少し待ってから、もう一度押してください）",true); return; }
+  btnBusy_(btn,true,"開いています…");
+  let id="";
+  try{ const r=await API.snapshots(area,ym), L=(r&&r.snapshots)||[]; const h=L.find(o=>s8(o.snapshot)===sn)||(/99$/.test(sn)?L.find(o=>String(o.file_type||"")==="05-2"):null); id=h?h.snapshot:""; }
+  catch(e){ if(e&&e.sessionExpired) return; }
+  btnBusy_(btn,false);
+  if(!id){ toast("この時点は、まだ画面の一覧にありません（少し待ってから、もう一度押してください）",true); return; }
+  nav_({mode:START_BY_ROLE[(S.asg||{}).role]||"商品部全体",view:"cum",area,ym,snap:id,storeTab:"__total__",hist:false},{why:"取り込みの状況"});
+}
+function ipCopy_(btn){
+  const t=String((btn&&btn.dataset.ipcopy)||""); if(!t) return;
+  const ok=()=>toast("コピーしました（本部に知らせるときに貼ってください）"), ng=()=>toast("コピーできませんでした。字を選んでコピーしてください",true);
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,ng); return; } }catch(e){}
+  ng();
+}
+document.addEventListener("click",e=>{
+  const q=s=>e.target&&e.target.closest&&e.target.closest(s);
+  const o=q("[data-ipopen]"); if(o){ e.preventDefault(); ipOpen_(o); return; }
+  const r=q("[data-ipretry]"); if(r){ e.preventDefault(); const T=IP.T; if(T&&T.finished&&T.stage==="late"){ T.finished=false; T.max=Date.now()-T.t0+30*60*1000; } ipRead_(); return; }
+  const c=q("[data-ipcopy]"); if(c){ e.preventDefault(); ipCopy_(c); }
+});
+/* タブを隠したら止める・見えたら（読み直す状態なら）すぐ1回読んで続ける */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){ ipStop_(); return; }
+  if(ipOn_()&&ipWant_()>0) ipRead_();
+});
 function dmStatusHtml(st){
   const uke=st.uke||{}, bud=st.budget||{};
-  let h=`<div style="font-size:13px;line-height:1.8">確認時刻: <b>${esc(st.checked_at||"\u2014")}</b><br>`+
+  let h=`<div style="font-size:13px;line-height:1.8">確認時刻: <b>${esc(st.checked_at||"—")}</b><br>`+
     `受払CSV: 検出 ${uke.files_found||0} 件 ／ 取込 ${uke.imported||0} 件 ／ 重複・スキップ ${uke.duplicates_or_skipped||0} 件<br>`+
-    `予算: 検出 ${bud.files_found||0} 件${(bud.saved&&bud.saved.length)?`（保存: ${bud.saved.map(x=>esc(String(x))).join(", ")}）`:""}<br>`+
+    `予算: 検出 ${bud.files_found||0} 件${(bud.saved&&bud.saved.length)?`（保存: ${bud.saved.map(x=>esc(x&&typeof x==="object"?(x.filename||ipErrTxt_(x)):String(x))).join(", ")}）`:""}<br>`+
     `表示データ再生成: ${st.outbox_regenerated&&st.outbox_regenerated.ran?"実施":"なし（データ変化なし）"}</div>`;
   const errs=[].concat(uke.errors||[],bud.errors||[]);
-  if(errs.length) h+=`<div class="err">エラー: ${errs.map(x=>esc(String(x))).join(" / ")}</div>`;
+  if(errs.length) h+=`<div class="err">エラー: ${errs.map(x=>esc(ipErrTxt_(x))).join(" / ")}</div>`;
   return h;
 }
 function fileB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(f); }); }
@@ -3728,7 +4123,7 @@ function upProgress_(host, names, title){
       const sp=box.querySelector(".spin"); if(sp) sp.remove();
       const t=$("upTtl"); if(t) t.textContent = failCount? `完了（成功 ${okCount} / 失敗 ${failCount}）` : `完了（${okCount} 件すべて成功）`;
       const note=box.querySelector(".upnote");
-      if(note) note.textContent = failCount ? "失敗した行は内容をご確認のうえ再度お試しください。" : "取込は5分毎の自動処理で行われます。";
+      if(note) note.textContent = failCount ? "失敗した行は内容をご確認のうえ再度お試しください。" : "送ったファイルの一覧です。取り込みの状況は、すぐ上に段で出ます。";
     }
   };
 }
@@ -3829,9 +4224,9 @@ async function dmUpUke(btn){
   const fs=[...($("dmUke").files||[])];
   if(!fs.length){ toast("CSVファイルを選択してください",true); return; }
   UKECHK=true;
-  let go=true;
+  let go=true, infos=[];
   try{
-    const infos=await Promise.all(fs.map(f=>ukeClassInfo_(f).then(x=>({...x,name:f.name}))));
+    infos=await Promise.all(fs.map(f=>ukeClassInfo_(f).then(x=>({...x,name:f.name}))));
     const olds=infos.filter(x=>x.basis==="old");
     const dups=await ukeExisting_(infos);
     if(olds.length||dups.length) go=await ukeAsk_(olds, dups, fs.length);
@@ -3858,7 +4253,8 @@ async function dmUpUke(btn){
     pg.finish(ok,ng);
     $("dmUke").value="";
   }
-  if(ok){ toast(ok+" 件をアップロードしました（自動取込を待っています）"); startUkeTrack_(sent); }
+  // 11-16a: 上げた分の取り込みの状況を、アップロードの釦のすぐ下に段で出す（送った名前と、CSV の1行目のエリア・年月・時点で追いかける）
+  if(ok){ toast(ok+" 件をアップロードしました（取り込みの状況は、すぐ下に出ます）"); ipStart_("uke",sent,ipUnitsOf_(infos.filter(x=>sent.includes(x.name)))); }
 }
 /* \u2500\u2500 予算取込キュー: ファイル選択のたびに積み上げ、名前から年度・エリアを自動判定して
      「{年度}_{エリア}.xlsx」へ正規化。同一ファイル・同一 年度\u00D7エリア は自動排除。
@@ -3935,7 +4331,7 @@ async function dmUpBud(btn){
   BUP=true; btnBusy_(btn,true,"送信中…");
   busyOverlay_(true,"年度予算を送信中です",`0 / ${items.length} 件`);
   const pg=upProgress_($("dmBudMsg"), items.map(x=>x.name), "アップロード中");
-  const seen={}; let ok=0, ng=0;
+  const seen={}; let ok=0, ng=0; const sent=[];   // sent＝送れた正規化の名前（取り込みの状況で追いかける）
   try{
     for(let i=0;i<items.length;i++){
       const x=items[i];
@@ -3947,7 +4343,7 @@ async function dmUpBud(btn){
       try{
         if(x.driveId) await capi("uploadInboxFromDrive",x.driveId,dest);
         else await capi("uploadInbox","budget",dest,await fileB64(x.f),_XLSX_MIME);
-        ok++; x.done=true;
+        ok++; x.done=true; sent.push(dest);
         pg.step(i,"done",`→ ${dest}${x.area==="東北"?"（3エリアへ自動分割）":""}`);
       }catch(e){ ng++; pg.step(i,"fail",String(e&&e.message||e)); }
     }
@@ -3956,7 +4352,7 @@ async function dmUpBud(btn){
     pg.finish(ok,ng);
     BQ=BQ.filter(x=>!x.done); budRenderQ();
   }
-  if(ok){ toast(ok+" 件をアップロードしました（取込は5分毎の自動処理→上の「取込状況」で確認）"); refreshDmStatus_(); }
+  if(ok){ toast(ok+" 件をアップロードしました（取り込みの状況は、すぐ下に出ます）"); ipStart_("budget",sent,[]); }
 }
 
 /* \u2500\u2500 モード検出: getLocation で ?mode=viewer を判定。応答が無くても1.5秒で必ず確定（起動を止めない） \u2500\u2500 */
