@@ -7,6 +7,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://accounts.google.com https://apis.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
 <title>ヒッスル（PDCA）</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- 待ち・エラー・空の共通の部品（_共通\ミツバチ の写し・make_copies.py が置く。画面の css より先・使う台本より先） -->
+<link rel="stylesheet" href="mitsubachi.css?v=0.4.1">
+<script src="mitsubachi.js?v=0.4.1" defer></script>
 <style>
   /* 前回開発機（acoop-platform /pdca・c-section-table.tsx）の見た目を踏襲 */
   :root{
@@ -627,12 +630,84 @@
   .scoperow > .sokuho{padding:6px 12px;align-items:center;}
   #tblBox.stale{opacity:.45;transition:opacity .15s;pointer-events:none;}
   @media print{ .catpop,.catprog,.ukeseg,#ukeSeg,.catreset,.bulkhint{display:none !important;} table.c tr.catx td{opacity:.5;} }
+  /* ── 計画の単品の PDCA（2026-12-16・?plan=…）: 左に場所の木（全体・エリア・店＝共通の並びの順）・右に A・PD の欄と店ごとの今週。幅 1920 まで使う ── */
+  main.planmode{max-width:none;padding:0 16px 24px;}
+  .pnav .btn{font-size:15px;font-weight:600;white-space:nowrap;min-height:34px;}
+  .pnav .pfrom{text-decoration:none;display:inline-flex;align-items:center;border-color:#0284c7;color:#075985;}
+  .pnav .pmenu{display:none;}
+  .pnav .crumbs{margin-left:6px;}
+  .plan{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;margin-top:12px;align-items:start;}
+  .pside{position:sticky;top:calc(var(--hdrH,46px) + var(--pnavH,58px) + 8px);max-height:calc(100vh - var(--hdrH,46px) - var(--pnavH,58px) - 20px);overflow:auto;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px;}
+  .pside .pshead{font-size:12px;color:var(--muted);padding:4px 6px 2px;}
+  .pside .parea{font-size:12px;font-weight:700;color:#334155;padding:8px 6px 2px;border-top:1px solid var(--border);margin-top:4px;}
+  .pside button.pplace{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;border-radius:7px;padding:6px 8px;min-height:32px;font-size:14px;font-family:inherit;color:#0f172a;cursor:pointer;}
+  .pside button.pplace:hover{background:var(--sky50);}
+  .pside button.pplace.on{background:#0284c7;color:#fff;font-weight:700;}
+  .pside button.pplace .pnm{flex:1 1 auto;min-width:0;}
+  .pside button.pplace .pmk{flex:0 0 auto;font-size:12px;min-width:1.4em;text-align:center;color:#64748b;}
+  .pside button.pplace .pmk.w{color:#0369a1;font-weight:700;}
+  .pside button.pplace .pmk.o{color:#b45309;}
+  .pside button.pplace.on .pmk{color:#fff;}
+  .pside button.pplace .pme{flex:0 0 auto;font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px;}
+  .pside .plegend{font-size:11.5px;color:var(--muted);padding:8px 6px 2px;border-top:1px solid var(--border);margin-top:6px;line-height:1.7;}
+  #planMain{--mb-place-min:min(60vh,520px);min-width:0;}
+  .phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;}
+  .phead h2{font-size:21px;margin:0;font-weight:800;}
+  .phead .pkey{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:6px;padding:1px 8px;white-space:nowrap;}
+  .phead .pdept{font-size:13px;color:#334155;}
+  .pwho{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:13.5px;color:#334155;}
+  .pweek{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;}
+  .pweek .btn{font-size:14px;min-height:34px;}
+  .pweek .pwl{font-size:16px;font-weight:700;}
+  .pweek .pwnow{font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:#dcfce7;color:#166534;}
+  .pweek .pwpast{font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:#e2e8f0;color:#334155;}
+  .pcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:10px;align-items:start;}
+  @media (min-width:1600px){ .pcols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);} }
+  .plan .cmcard{margin:0;}
+  .plan table.cmt thead th{position:sticky;top:calc(var(--hdrH,46px) + var(--pnavH,58px));z-index:3;}
+  .plan table.cmt td.cmmark,.plan table.cmt thead th:first-child{position:sticky;left:0;z-index:2;}
+  .plan table.cmt thead th:first-child{z-index:4;}
+  .prole{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin-right:4px;line-height:17px;vertical-align:baseline;}
+  .prole.mgr{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+  .prole.hq{background:#e0f2fe;color:#075985;border:1px solid #bae6fd;}
+  .prole.adm{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;}
+  table.psum{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed;}
+  table.psum th{position:sticky;top:calc(var(--hdrH,46px) + var(--pnavH,58px));z-index:3;background:var(--bg-muted);color:#334155;font-weight:700;text-align:left;padding:6px 8px;border:1px solid var(--border);border-width:1px 1px 1px 0;}
+  table.psum th:first-child,table.psum td:first-child{position:sticky;left:0;z-index:2;border-left-width:1px;}
+  table.psum th:first-child{z-index:4;}
+  table.psum td{border:1px solid var(--border);border-width:0 1px 1px 0;padding:6px 8px;vertical-align:top;background:#fff;overflow-wrap:anywhere;}
+  table.psum td:first-child{border-left-width:1px;font-weight:700;white-space:nowrap;}
+  table.psum tr.parearow td{background:#f8fafc;color:#334155;font-size:12px;font-weight:700;padding:4px 8px;}
+  table.psum tr.pgo{cursor:pointer;}
+  table.psum tr.pgo:hover td{background:#f0f9ff;}
+  table.psum tr.pcur td{background:#e0f2fe;}
+  table.psum tr.pcur td:first-child{box-shadow:inset 4px 0 0 #0284c7;}
+  table.psum .pnone{color:#94a3b8;}
+  table.psum .pmore{color:var(--muted);font-size:11.5px;}
+  .psumhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;}
+  .psumhead b{font-size:15px;}
+  .psumhead .lb{font-size:12.5px;color:var(--muted);}
+  .perr{border-left:4px solid var(--bad);background:#fef2f2;color:#7f1d1d;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;margin-top:12px;}
+  .perr .btn{margin-top:8px;}
+  .aifoot{max-width:1400px;margin:0 auto;padding:10px 16px 18px;text-align:right;font-size:11px;color:#94a3b8;}
+  .aifoot.wide{max-width:none;}
+  @media (max-width:760px){
+    .plan{grid-template-columns:minmax(0,1fr);}
+    .pnav .pmenu{display:inline-flex;align-items:center;}
+    .pside{display:none;position:static;max-height:none;}
+    .pside.open{display:block;}
+    .pnav .crumbs{display:none;}   /* 狭い窓: 帯は札だけ（いまここは、すぐ下の見出しと週の札に出ている）。帯を低くして本文を広く */
+    .phead h2{font-size:18px;}
+    table.psum{font-size:12.5px;}
+    table.psum th,table.psum td{padding:5px 6px;}
+  }
+  @media print{ .pnav,.pside,.pweek .btn,.aifoot{display:none !important;} .plan{display:block;} }
 </style>
 </head>
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-11-16a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-16a</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -642,6 +717,7 @@
 <div class="page" id="page">
 <main id="app"><div class="note">読み込み中…</div></main>
 </div>
+<footer class="aifoot">生成物の作成にAIを利用しています。</footer>
 
 <script>
 /* 起動エラー可視化＋該当ソース取得: エラー行の実物を画面に出す（同一オリジンの生HTMLをfetch）。 */
@@ -675,7 +751,7 @@ const CONFIG = {
   HQ_DOMAINS: ["jaz-acoop.co.jp"],
   ALLOWED_DOMAINS: ["jaz-acoop.co.jp","jaz-acoop1.jp","jaz-acoop2.jp","jaz-acoop3.jp"]
 };
-function entranceDomains_(){ return detectMode()==="viewer" ? CONFIG.ALLOWED_DOMAINS : CONFIG.HQ_DOMAINS; }
+function entranceDomains_(){ return detectMode()!=="hq" ? CONFIG.ALLOWED_DOMAINS : CONFIG.HQ_DOMAINS; }   // 店舗用・計画の単品（?plan=）は4ドメイン（だれが開けるかは窓口が決める）
 function storeUrl_(){ return location.href.split("?")[0]+"?mode=viewer"; }
 /* 店舗のアカウントで本部用の入口を開いたとき（トークンは消さない＝店舗用の入口でそのまま入れる） */
 function hqOnlyMsg_(email){ return "このアカウント（"+email+"）は本部用の入口には入れません。店舗の方は下の「店舗用の入口を開く」からお入りください。"; }
@@ -2047,7 +2123,7 @@ function enterAs_(em,prev){
 function resumeAfterLogin_(){
   const list=SESS.retry.splice(0);
   list.forEach(f=>{ try{ f(); }catch(e){} });
-  saveQ.then(()=>{ if(!S.entered) return; try{ if(S.viewMode==="viewer") renderViewerApp(); else show_({why:"再ログイン"}); }catch(e){} });
+  saveQ.then(()=>{ if(!S.entered) return; try{ if(S.viewMode==="plan"){ if(PLAN.ready) drawPlan_({why:"再ログイン"}); else planLoad_(); } else if(S.viewMode==="viewer") renderViewerApp(); else show_({why:"再ログイン"}); }catch(e){} });
 }
 /* 保存できなかったのがログインの切れ目なら、入り直したあとに送る（true を返す）。ほかの失敗はいままでどおり */
 function cmDefer_(e,again){
@@ -2204,7 +2280,8 @@ async function checkFreshness_(){
 const HDR_MODE={
   hq:`<span class="hstep">C：Check</span>数値確認・本番データ`,
   hqLogin:`<span class="hstep">本部用</span>C：Check 数値確認・本番データ`,
-  viewer:`<span class="hstep sv">店舗閲覧</span>自分の店舗・部門の数値と、やるべきこと（A/P/D）`
+  viewer:`<span class="hstep sv">店舗閲覧</span>自分の店舗・部門の数値と、やるべきこと（A/P/D）`,
+  plan:`<span class="hstep sv">計画の単品</span>店長・本部の A・PD（週ごと）`
 };
 function hdrSet_(kind,asgHtml){
   const m=$("hdrMode"); if(m) m.innerHTML=HDR_MODE[kind]||HDR_MODE.hq;
@@ -2216,12 +2293,12 @@ function hdrSet_(kind,asgHtml){
 function renderLogin_(msg){
   $("page").style.background="";
   closeLoginOverlay_();
-  hdrSet_(detectMode()==="viewer"?"viewer":"hqLogin");   // 題（PDCA（ヒッスル）｜本部用・店舗閲覧）は上の帯の札に（2026-11-02・システム名は左上の1か所）
+  hdrSet_(detectMode()==="viewer"?"viewer":detectMode()==="plan"?"plan":"hqLogin");   // 題（PDCA（ヒッスル）｜本部用・店舗閲覧）は上の帯の札に（2026-11-02・システム名は左上の1か所）
   $("app").innerHTML=loginCard_(msg,true);
 }
 /* ログインの札（ログインの画面・使っている途中で切れたときに重ねる画面の両方）。withStore＝本部用の入口に「店舗の方はこちら」を出す */
 function loginCard_(msg,withStore){
-  const store=detectMode()==="viewer";
+  const store=detectMode()!=="hq";   // 店舗用・計画の単品は4ドメイン
   const toStore=(store||!withStore)?"":
     `<div style="margin-top:14px;padding:10px 12px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:8px;font-size:13px">`+
     `<b>🏪 店舗の方はこちら</b><br>店舗用の入口から、自分の店舗・部門のPDCAを見て印刷できます。会社の Google アカウント（jaz-acoop 系4ドメイン）で入れます。`+
@@ -2269,6 +2346,7 @@ async function doLogin_(){
 
 /* ログイン後（ローカルは直接ここ）: データ読込→入口表示 */
 async function startApp_(){
+  if(detectMode()==="plan"){ renderPlan_(); return; }   // 計画の単品の PDCA（?plan=）: 入口・データの目次を読まない（窓口へ1回だけ）
   // 起動見張り: 12秒たっても起動が終わらなければ、どの段階で止まったかを表示
   let booted=false; window.__bootStep="起動";
   setTimeout(()=>{ if(!booted){ const a=$("app"); if(a) a.innerHTML=`<div class="err">起動に時間がかかっています（「${esc(window.__bootStep)}」で停止中）。<br>通信状況をご確認のうえ、再読み込みしてください。</div>`; } }, 12000);
@@ -2451,7 +2529,7 @@ function goBack_(){
 }
 window.addEventListener("popstate",e=>{
   const h=e.state&&e.state.hissuru;
-  if(!h||!S.entered||S.viewMode==="viewer") return;
+  if(!h||!S.entered||S.viewMode==="viewer"||S.viewMode==="plan") return;   // 計画の単品は、自分の戻る（planGo_）
   const cur=viewState_(), nv=Object.assign({},h.v,{hist:!!h.v.hist});
   const onlyHist=cur.hist!==nv.hist&&Object.keys(cur).every(k=>k==="hist"||cur[k]===nv[k]);
   Object.assign(S,nv); NAV.trail[h.d]=nv;
@@ -2468,8 +2546,8 @@ document.addEventListener("click",e=>{
   if(j){ e.preventDefault(); const el=$(j.dataset.jump); if(el) glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el)); return; }
   // 第3便: A・PD の欄（済・戻す・消す）と 🕘 履歴（マス・週の見出し）
   const q=s=>e.target.closest&&e.target.closest(s);
-  const cr=q("[data-cres]"); if(cr){ cResolve(cr.dataset.cres,cr.dataset.on==="1"); return; }
-  const cd=q("[data-cdel]"); if(cd){ cDel(cd.dataset.cdel); return; }
+  const cr=q("[data-cres]"); if(cr){ if(cr.closest("#planApp")) planResolve_(cr.dataset.cres,cr.dataset.on==="1"); else cResolve(cr.dataset.cres,cr.dataset.on==="1"); return; }
+  const cd=q("[data-cdel]"); if(cd){ if(cd.closest("#planApp")) planDel_(cd.dataset.cdel); else cDel(cd.dataset.cdel); return; }
   const hc=q("[data-hk]"); if(hc){ histShow_(hc.dataset.hk,+hc.dataset.hj,hc); return; }
   const hw=q("[data-hweek]"); if(hw){ histGoWeek_(+hw.dataset.hweek); return; }
   if(q("[data-wgo]")) return;   // 行の中の 🔎 の印（data-wgo）を押した＝印の方だけ（行を押して下りるのはしない）
@@ -2918,6 +2996,7 @@ function mockPair_(s){ return (s==="UA"||s==="UPD")?"U":"S"; }
 function mockKey_(r){ return [r.year_month,r.snapshot8,r.area,r.store||"",r.dept].map(v=>String(v==null?"":v)).join("|"); }
 /* サーバー（Code.gs）と同じ決まりの、手元だけのまね（店舗のアカウントの扱いは試験 test_code_gs.js で確かめる） */
 function mockApi(fn,args){
+  if(/PlanComment$|^getPlanPlace$/.test(String(fn))) return mockPlan_(fn,args);   // 計画の単品（作り物の店）
   const rows=mockRows(), SECS4=["A","PD","UA","UPD"];
   if(fn==="getCommentPlace"){ const [area,store,dept,from]=args, want=[area,store||"",dept].join("|");
     const mine=rows.filter(r=>!r.deleted_at&&mockPlace_(r)===want&&SECS4.includes(r.section)), near={};
@@ -3240,7 +3319,9 @@ function cmTableHtml_(v,P,o){
   return h+`</tbody></table>`;
 }
 function cmSrc_(a,P){ return `${esc(lbl8_(a.w))} の ${a.row&&a.row.section===P.a?"A":"PD"}`; }
-function cmMeta_(r){ return `${esc(r.author||"")}${r.updated_at?"・"+esc(String(r.updated_at).slice(5,16)):""}`; }
+function cmMeta_(r){ return `${cmWho_(r)}${r.updated_at?"・"+esc(String(r.updated_at).slice(5,16)):""}`; }
+/* 書いた人（計画の単品の行は、役割の札〈店長は店の名前つき〉を前に。今のヒッスルの行は今までどおりメールだけ） */
+function cmWho_(r){ return (r&&r.author_role?planRoleTag_(r):"")+esc(r&&r.author||""); }
 function cmDelBtn_(id){ return `<button type="button" class="btn cmdel" data-cdel="${esc(id)}" title="この欄を消す（この週に書いた欄だけ。前の週の PD は消えません）">🗑</button>`; }
 /* 書ける欄（いまある行・新しい欄）。iss＝新しい欄を書いたときにつなぐ課題 */
 function cmTa_(sec,r,iss){
@@ -3262,7 +3343,7 @@ function cmResHtml_(it,o,isRep){
 function cmLiveRow_(it,i,v,P,o){
   const a=it.a;
   return `<tr class="${it.here?"cmresolved":""}" data-iss="${esc(it.key)}"><td class="cmmark">${MARKS[i]||i+1}</td>`+
-    `<td><div class="cmtext">${esc(a.text)}</div><div class="cmmeta">${cmSrc_(a,P)}${a.row&&a.row.author?"・"+esc(a.row.author):""}${it.noPd?`・<b class="nopd">${esc(lbl8_(v.w1))} は PD なし</b>`:""}</div></td>`+
+    `<td><div class="cmtext">${esc(a.text)}</div><div class="cmmeta">${cmSrc_(a,P)}${a.row&&a.row.author?"・"+cmWho_(a.row):""}${it.noPd?`・<b class="nopd">${esc(lbl8_(v.w1))} は PD なし</b>`:""}</div></td>`+
     `<td>${cmCell_(P.pd,it.pdRows,it.key,o.edPD)}</td><td class="cmrs">${cmResHtml_(it,o,false)}</td></tr>`;
 }
 function cmBornRow_(it,i,P,o){
@@ -3322,7 +3403,8 @@ function cFlush(el){
   if(!el.dataset.id){
     if(!el.value.trim()) return;
     const id=newId(), iss=el.dataset.iss||id; el.dataset.id=id;
-    pl.rows.push({ym:pl.xw.ym,snap8:pl.x,section:sec,item_id:id,issue_id:iss,text:el.value,resolved:false,resolved_at:"",resolved_week:"",author:$("user").textContent||"",updated_at:""});
+    pl.rows.push({ym:pl.xw.ym,snap8:pl.x,section:sec,item_id:id,issue_id:iss,text:el.value,resolved:false,resolved_at:"",resolved_week:"",author:$("user").textContent||"",updated_at:"",
+      ...(pl.plan?{author_role:pl.roleLabel||"",author_store:pl.me&&pl.me.role==="店長"?pl.me.store:""}:{})});
     cmAfterNew_(el,iss,id,pl);
     enqueueSave(id,pl);
     return;
@@ -3333,18 +3415,20 @@ function cFlush(el){
 /* 新しい欄を書いたあと（打っている欄は作り直さない）: 消す釦を足す。「＋」の行なら、今週生まれた課題にして、下に次の「＋」の行 */
 function cmAfterNew_(el,iss,id,pl){
   if(!el.isConnected) return;
-  el.insertAdjacentHTML("afterend",`<div class="cmmeta">${esc($("user").textContent||"")}${cmDelBtn_(id)}</div>`);
+  const nr=pl.rows.find(x=>x.item_id===id)||{author:$("user").textContent||""};
+  el.insertAdjacentHTML("afterend",`<div class="cmmeta">${cmWho_(nr)}${cmDelBtn_(id)}</div>`);
   const tr=el.closest("tr"); if(!tr||tr.dataset.new!=="1") return;
   tr.dataset.new=""; tr.dataset.iss=iss;
   tr.querySelectorAll("textarea.cmcell").forEach(t=>{ if(!t.dataset.id) t.dataset.iss=iss; });
   const n=[...tr.parentNode.querySelectorAll("tr[data-iss]")].filter(r=>!r.classList.contains("cmrep")).length;
   const mk=tr.querySelector(".cmmark"); if(mk) mk.textContent=MARKS[n-1]||String(n);
   const rs=tr.querySelector(".cmrs"); if(rs&&pl.o&&pl.o.res) rs.innerHTML=`<button type="button" class="btn cmres" data-cres="${esc(iss)}" data-on="1">✓ 済</button>`;
-  tr.insertAdjacentHTML("afterend",cmNewRow_(pair_(),pl.o||{edA:false}));
+  tr.insertAdjacentHTML("afterend",cmNewRow_(pl.pair||pair_(),pl.o||{edA:false}));
   const nx=tr.nextElementSibling; if(nx) nx.querySelectorAll("textarea.cmcell").forEach(t=>{ t._pl=pl; });
 }
 function enqueueSave(id,pl){
-  pl=pl||PL; const it=pl&&pl.rows.find(x=>x.item_id===id); if(!it) return;
+  pl=pl||PL; if(pl&&pl.plan) return planSave_(id,pl);   // 計画の単品の欄（送り先だけ違う）
+  const it=pl&&pl.rows.find(x=>x.item_id===id); if(!it) return;
   const key={ym:it.kym||it.ym,snap8:it.ksnap8||it.snap8,area:pl.area,store:pl.store,dept:pl.dept};   // 保存時点の場所・週を固定（後で画面を切り替えても正しい週へ書く）。週の途中の行は書いた週のキーのまま
   cmIndicator("saving","保存中…");
   saveQ=saveQ.then(async()=>{
@@ -3483,6 +3567,287 @@ function histLand_(o){
   const el=$("cmhist"); if(!el) return;
   glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(o.more?el.querySelector("table.hist"):el));
   if(!o.more) navToast_("🕘 週ごとの履歴（"+lbl8_(PL.x)+" の週まで）");
+}
+
+/* ══ 計画の単品の PDCA（2026-12-16・web-2026-12-16a）══
+   計画実行システムの単品の行の「💬 PDCA」から ?plan=<年度|全社かエリア|単品のコード> で開く（品名・部門は #n=…&d=…・字として出すだけ）。
+   読むのは開いたときの1回（getPlanPlace＝その単品の全部の場所〈全体・店〉と週）。場所・週を替えても窓口へ行かない。
+   書く・済・消すは、今のヒッスルの A・PD の欄と同じ部品（cmTableHtml_・cFlush・saveQ）。送り先だけ計画の操作（upsertPlanComment ほか）。
+   だれが書けるかは窓口が毎回メールから決める（画面の印は見た目だけ）: 店長＝自分の店の行／本部・管理者＝全体と全部の店。
+   週＝暦の週（月〜日）。書けるのは窓口が決めた今週だけ（前の週は見るだけ）。前の週までの PD が次の週の A に継承される（今のヒッスルと同じ・4週まで）。
+   店の並び＝窓口が返す順（共通の並び _共通\店の並び\store_order.csv）。値で並べ替えない・コメントの無い店も同じ位置に「—」。 */
+const PLAN_BACK_URL="https://acoop-ai.github.io/keikaku-release/";   // 来た所（計画）へ戻る札の行き先。決まった1つ（URL の値では替えない）
+const PLAN_ROLE_OF={buyer:"バイヤー",unei:"運営部",lead:"責任者"};   // 入口で選んだ担当 → 書いた人の役割の名前（本部の人だけ。窓口が決まった名前だけ受ける）
+const PLAN_WMAX=8;      // 前の週は8週まで見られる（窓口が返す12週のうち、A の継承に4週を使う）
+const PLAN_PAIR={a:"A",pd:"PD"};
+const PLAN={key:"",info:{n:"",d:""},data:null,by:{},short:{},area:{},place:"",wi:0,depth:0,roleLabel:"本部",t0:0,ready:false};
+let PPL=null;   // いま開いている場所の行と週（cFlush・cmAfterNew_ が使う形・plan＝true）
+function planKeyOfUrl_(){
+  try{ const k=new URLSearchParams(location.search).get("plan")||""; return /^\d{4}\|[^|\s]{1,20}\|[0-9A-Za-z]{1,20}$/.test(k)?k:""; }catch(e){ return ""; }
+}
+function planInfoOfHash_(){
+  try{ const h=new URLSearchParams(String(location.hash||"").replace(/^#/,""));
+    const cut=s=>String(s||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,60);
+    return {n:cut(h.get("n")),d:cut(h.get("d"))}; }catch(e){ return {n:"",d:""}; }
+}
+function planAdd8_(s,days){ s=String(s); const d=new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8))+days*864e5);
+  return String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0"); }
+function planWeek_(wi){ return wi===0?PLAN.data.x:PLAN.data.prevW[wi-1]; }
+function planWeekLbl_(x){ return lblJa_(planAdd8_(x,-6))+"〜"+lblJa_(x); }
+function planName_(place){ return place===""?"全体":(PLAN.short[place]||place); }
+function planCanWrite_(place){ const me=PLAN.data&&PLAN.data.me; if(!me||PLAN.wi!==0) return false; return !!me.writeAll||(!!me.writeStore&&place===me.writeStore); }
+function planView_(place,wi){ return pdcaWeek_(PLAN.by[place]||[],PLAN_PAIR,PLAN.data.prevW.slice(wi),planWeek_(wi)); }
+/* 書いた人の役割の札（店長は店の名前つき）。役割の無い行（今のヒッスルの行）には何も出さない */
+function planRoleTag_(r){
+  const ro=String(r&&r.author_role||""); if(!ro) return "";
+  const cls=ro==="店長"?"mgr":ro==="管理者"?"adm":"hq";
+  const st=ro==="店長"&&r.author_store?"（"+(PLAN.short[r.author_store]||r.author_store)+"）":"";
+  return `<span class="prole ${cls}">${esc(ro+st)}</span>`;
+}
+function domReady_(){ return document.readyState==="loading"?new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true})):Promise.resolve(); }
+
+/* 開く: 枠（固定の帯・左の場所・本文）を先に出し、窓口へ1回 */
+async function renderPlan_(){
+  S.viewMode="plan"; S.entered=true;
+  hdrSet_("plan");
+  PLAN.t0=performance.now();
+  PLAN.key=planKeyOfUrl_(); PLAN.info=planInfoOfHash_();
+  const app=$("app"); app.classList.add("planmode");
+  const ft=document.querySelector(".aifoot"); if(ft) ft.classList.add("wide");
+  app.innerHTML=planShell_();
+  planNavFit_();
+  if(!PLAN.key){ planFail_(new Error("単品の鍵が読めません。計画の画面の「💬 PDCA」から開き直してください。"),false); return; }
+  await planLoad_();
+}
+function planShell_(){
+  return `<div class="navbar pnav" id="planNav">`+
+    `<button type="button" class="btn back" id="pBack" onclick="planBack_()" disabled title="この画面の中で、ひとつ前に見ていた場所・週へ戻ります">← ひとつ前に戻る</button>`+
+    `<button type="button" class="btn" id="pTop" onclick="planTop_()" title="いちばん上へ">↑ TOP</button>`+
+    `<a class="btn pfrom" id="pFrom" href="${esc(PLAN_BACK_URL)}" title="計画実行システム（上位単品の年間販売計画）へ戻ります">← 計画へ戻る</a>`+
+    `<button type="button" class="btn pmenu" id="pMenu" onclick="planMenu_()" aria-expanded="false" aria-controls="planSide">☰ 場所</button>`+
+    `<div class="crumbs" id="pCrumbs"><span class="ctx">計画の単品の PDCA</span></div></div>`+
+    `<div class="plan" id="planApp"><nav class="pside" id="planSide" aria-label="場所（全体と店）"></nav><section id="planMain" aria-live="polite"></section></div>`;
+}
+function planNavFit_(){ const n=$("planNav"); if(n) document.documentElement.style.setProperty("--pnavH",(n.offsetHeight+10)+"px"); }
+window.addEventListener("resize",()=>{ if(S.viewMode==="plan") planNavFit_(); });
+async function planLoad_(){
+  const host=$("planMain"); if(!host) return;
+  host.innerHTML="";
+  const job=capi("getPlanPlace",PLAN.key);
+  await domReady_();
+  const w=window.Mitsubachi?Mitsubachi.wait(host,{text:"この単品のコメントを読み込んでいます…"}):null;
+  let r=null;
+  try{ r=await Promise.race([job,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("30秒たっても返事がありません。通信を確かめて、もう一度読み込んでください。"),{retry:true})),30000))]); }
+  catch(e){ if(w) w.end(); if(e&&e.sessionExpired){ host.innerHTML=SESS_NOTE; return; } planFail_(e,planRetryable_(e)); return; }
+  if(w) w.end();
+  planAccept_(r);
+  const st=history.state&&history.state.hplan;
+  if(st&&st.key===PLAN.key&&(st.place in PLAN.by)){ PLAN.place=st.place; PLAN.wi=Math.min(PLAN_WMAX,Math.max(0,+st.wi||0)); PLAN.depth=+st.d||0; }
+  else{ PLAN.place=r.me.writeStore||""; PLAN.wi=0; PLAN.depth=0; try{ history.replaceState({hplan:{key:PLAN.key,place:PLAN.place,wi:0,d:0}},""); }catch(e){} }
+  PLAN.ready=true;
+  drawPlan_();
+  const L=(window.__planlog=window.__planlog||[]); L.push({ev:"open",ms:Math.round(performance.now()-PLAN.t0),gas:window.__gasN||0,rows:r.rows.length});
+}
+function planAccept_(r){
+  PLAN.data=r; PLAN.by={"":[]}; PLAN.short={}; PLAN.area={};
+  (r.stores||[]).forEach(s=>{ PLAN.by[s.code]=[]; PLAN.short[s.code]=s.short; PLAN.area[s.code]=s.area; });
+  (r.rows||[]).forEach(x=>{ if(PLAN.by[x.store]) PLAN.by[x.store].push(x); });
+  const me=r.me||{}, pr=loadPref_().role;
+  PLAN.roleLabel=me.role==="本部"?(PLAN_ROLE_OF[ROLE_ALIAS[pr]||pr]||"本部"):(me.role||"");
+}
+function planRetryable_(e){ return !!(e&&(e.retry||e instanceof TypeError||/^HTTP 5\d\d/.test(String(e.message||"")))); }
+/* 読めなかった: 通信・混雑・時間切れ＝ハチと「もう一度」／断られた・鍵が違う＝字だけ（やり直しても変わらない） */
+function planFail_(e,retry){
+  const host=$("planMain"); if(!host) return;
+  const m=String(e&&e.message||e);
+  if(retry&&window.Mitsubachi){ host.innerHTML=""; Mitsubachi.error(host,{title:"読み込めませんでした",text:m,retryLabel:"もう一度",onRetry:()=>planLoad_()}); return; }
+  host.innerHTML=`<div class="perr">${esc(m)}<br><a class="btn" href="${esc(PLAN_BACK_URL)}" style="text-decoration:none;display:inline-block">← 計画へ戻る</a></div>`;
+}
+
+/* 描く（場所・週を替えたときも同じ。窓口へは行かない） */
+function drawPlan_(o){
+  o=o||{};
+  if(!PLAN.data) return;
+  const t0=performance.now();
+  document.querySelectorAll("#planApp textarea.cmcell").forEach(t=>{ if(t._t){ clearTimeout(t._t); t._t=0; cFlush(t); } });   // 打ちかけの字を先に送る（描き直しで消さない）
+  const d=PLAN.data, me=d.me||{}, place=PLAN.place, wi=PLAN.wi, x=planWeek_(wi), now=wi===0;
+  const v=planView_(place,wi), can=planCanWrite_(place);
+  PPL={plan:true,key:PLAN.key,store:place,rows:PLAN.by[place],x:x,xw:{ym:"",snap8:x},pair:PLAN_PAIR,o:null,me:me,roleLabel:PLAN.roleLabel};
+  const opt={edA:can&&!!v.canWriteA,edPD:can,res:can,labels:SEC_SETS["商品部詳細"],badges:true,tb:true};
+  PPL.o=opt;
+  // 左: 場所の木（全体 → エリアごとの店・共通の並びの順）
+  const marks={}, sum=[];
+  [""].concat(d.stores.map(s=>s.code)).forEach(p=>{ const pv=p===place?v:planView_(p,wi); marks[p]=planMark_(pv,PLAN.by[p],x); sum.push([p,pv]); });
+  let sh=`<div class="pshead">場所（押すと右に出ます）</div>`+planPlaceBtn_("",marks[""],me), lastArea="";
+  d.stores.forEach(s=>{ if(s.area!==lastArea){ lastArea=s.area; sh+=`<div class="parea">${esc(s.area)}</div>`; } sh+=planPlaceBtn_(s.code,marks[s.code],me); });
+  sh+=`<div class="plegend">✎ この週に書いた<br>● 課題が出ている<br>— コメントなし</div>`;
+  const side=$("planSide"); if(side){ const sc=side.scrollTop; side.innerHTML=sh; side.scrollTop=sc; }
+  // 帯: いまここ
+  const k=PLAN.key.split("|");
+  const cr=$("pCrumbs");
+  if(cr) cr.innerHTML=`<span class="ctx">計画の単品の PDCA</span><span class="crumb cur">${esc(PLAN.info.n||k[2])}</span><span class="sep">›</span><span class="crumb cur">${esc(planName_(place))}</span><span class="sep">›</span><span class="crumb cur">${esc(lbl8_(planAdd8_(x,-6)))}〜${esc(lbl8_(x))} の週</span>`;
+  const bk=$("pBack"); if(bk) bk.disabled=!(PLAN.depth>0);
+  // 本文
+  const whoTag=me.role==="店長"?`<span class="prole mgr">店長（${esc(me.storeShort||me.store)}）</span>`:me.role==="管理者"?`<span class="prole adm">管理者</span>`:`<span class="prole hq">${esc(PLAN.roleLabel||"本部")}</span>`;
+  const canTxt=me.writeAll?"全体と全部の店の欄に書けます":me.writeStore?`書けるのは、あなたの店（${esc(me.storeShort||me.writeStore)}）の欄だけです（ほかの店は見るだけ）`:me.store?`あなたの店（${esc(me.storeShort||me.store)}）はこの単品の店に入っていないため、見るだけです`:"見るだけです";
+  let h=`<div class="phead"><h2>${esc(PLAN.info.n||"単品 "+k[2])}</h2><span class="pkey" title="単品の鍵（年度｜エリア｜コード）">${esc(k[0])}年度｜${esc(k[1])}｜${esc(k[2])}</span>${PLAN.info.d?`<span class="pdept">${esc(PLAN.info.d)}</span>`:""}</div>`+
+    `<div class="pwho">${whoTag}<span>${canTxt}</span></div>`+
+    `<div class="pweek"><button type="button" class="btn" data-pweek="${wi+1}" ${wi>=PLAN_WMAX?"disabled":""} title="前の週を見ます（前の週は見るだけ）">◀ 前の週</button>`+
+    `<span class="pwl">${esc(planWeekLbl_(x))} の週</span>${now?`<span class="pwnow">今週・書けます</span>`:`<span class="pwpast">前の週・見るだけ</span>`}`+
+    `<button type="button" class="btn" data-pweek="${wi-1}" ${wi<=0?"disabled":""}>次の週 ▶</button>${now?"":`<button type="button" class="btn" data-pweek="0">今週へ</button>`}</div>`;
+  h+=`<div class="pcols"><div class="cmcard" id="pcard"><div class="cmhead"><b>${esc(planName_(place))} の A・PD</b>`+
+    (can?`<span class="cmwho can">✎ あなたが書ける欄</span>`:`<span class="cmwho cant">閲覧のみ</span>`)+
+    `<span class="lb">${esc(planWeekLbl_(x))} の週</span><span class="lb" id="cmsave"></span></div>`+
+    cmTableHtml_(v,PLAN_PAIR,opt);
+  if(can) h+=`<div class="lb" style="margin-top:6px">セルに直接入力すると自動保存されます。書いた内容は、次の週に A として残ります（書き直すまで）。「✓ 済」は課題ごとの完了の記録です。🗑 で消せるのは、この週に書いた欄だけです。</div>`;
+  else if(!now) h+=`<div class="lb" style="margin-top:6px">前の週は見るだけです（書くのは今週の欄）。</div>`;
+  else h+=`<div class="lb" style="margin-top:6px">${me.role==="店長"&&me.writeStore?`この欄は見るだけです。あなたの店（${esc(me.storeShort||me.store)}）の欄は、左の場所から開けます。`:"この欄は見るだけです。"}</div>`;
+  h+=cmTailHtml_(v,{monthEnd:false},true)+`</div>`;
+  h+=`<div id="psumBox">${planSumHtml_(sum,x)}</div></div>`;
+  const host=$("planMain"); if(!host) return;
+  host.innerHTML=h;
+  host.querySelectorAll("textarea.cmcell").forEach(t=>{ t._pl=PPL; });
+  if(!(d.rows||[]).length&&window.Mitsubachi){   // まだ1つも無い: 場所ごとの表の上に、ひとこと（ハチは止めた絵・次の一手）
+    const box=$("psumEmpty");
+    if(box) Mitsubachi.empty(box,{title:"まだコメントがありません",text:can?"A・PD の欄に書くと、ここに場所ごとに並びます。":"店長・バイヤーが書くと、ここに場所ごとに並びます。",
+      actionLabel:can?"書く欄へ":undefined,onAction:can?()=>{ const t=host.querySelector("#pcard textarea.cmcell"); if(t){ t.focus(); t.scrollIntoView({block:"center"}); } }:undefined});
+  }
+  planNavFit_();
+  if(o.land==="card"){ const c=$("pcard"); if(c) glideTo_(c.getBoundingClientRect().top+window.scrollY-stickyH_()-12,()=>flash_(c)); }
+  const L=(window.__planlog=window.__planlog||[]); L.push({ev:o.why||"draw",ms:Math.round(performance.now()-t0),gas:window.__gasN||0});
+  if(L.length>200) L.splice(0,L.length-200);
+}
+function planMark_(v,rows,x){
+  if((rows||[]).some(r=>String(r.snap8)===String(x)&&String(r.text||"").trim())) return {c:"w",t:"✎",tip:"この週に書いた"};
+  if(v.live.length||v.born.length) return {c:"o",t:"●",tip:"課題が出ている（この週はまだ書いていない）"};
+  return {c:"",t:"—",tip:"コメントなし"};
+}
+function planPlaceBtn_(code,mk,me){
+  const on=code===PLAN.place, mine=!!me.writeStore&&code===me.writeStore;
+  return `<button type="button" class="pplace${on?" on":""}" data-pplace="${esc(code)}" ${on?'aria-current="true"':""} title="${esc(planName_(code))}・${esc(mk.tip)}">`+
+    `<span class="pnm">${esc(planName_(code))}</span>${mine?`<span class="pme">自店</span>`:""}<span class="pmk ${mk.c}">${mk.t}</span></button>`;
+}
+/* 場所ごとの週（この単品）: 場所 × いま出ている課題・この週の PD・書いた人。並び＝全体 → 共通の並び（エリアの見出しつき） */
+function planSumHtml_(sum,x){
+  const d=PLAN.data;
+  let h=`<div class="cmcard"><div class="psumhead"><b>場所ごとの ${esc(lbl8_(planAdd8_(x,-6)))}〜${esc(lbl8_(x))} の週</b><span class="lb">行を押すと、その場所の A・PD を開きます</span></div>`;
+  if(!(d.rows||[]).length) h+=`<div id="psumEmpty"></div>`;
+  h+=`<table class="psum"><colgroup><col style="width:92px"><col><col><col style="width:132px"></colgroup>`+
+    `<thead><tr><th>場所</th><th>A（いま出ている課題）</th><th>この週の PD</th><th>書いた人</th></tr></thead><tbody>`;
+  let lastArea=null;
+  const cut=s=>{ s=String(s||"").replace(/\s+/g," "); return s.length>70?s.slice(0,70)+"…":s; };
+  sum.forEach(([p,v])=>{
+    const ar=p===""?"":(PLAN.area[p]||"");
+    if(p!==""&&ar!==lastArea){ lastArea=ar; h+=`<tr class="parearow"><td colspan="4">${esc(ar)}</td></tr>`; }
+    const its=v.live.concat(v.born);
+    const aText=its.length?(its[0].a?its[0].a.text:its[0].head):"";
+    const pdRows=its.flatMap(it=>it.pdRows).filter(r=>String(r.text||"").trim());
+    const last=planLastRow_(PLAN.by[p],x);
+    h+=`<tr class="pgo${p===PLAN.place?" pcur":""}" data-pplace="${esc(p)}" tabindex="0"><td>${esc(planName_(p))}</td>`+
+      `<td>${aText?esc(cut(aText))+(its.length>1?`<div class="pmore">ほか ${its.length-1} 件</div>`:""):`<span class="pnone">—</span>`}</td>`+
+      `<td>${pdRows.length?esc(cut(pdRows.map(r=>r.text).join(" ／ "))):`<span class="pnone">—</span>`}</td>`+
+      `<td>${last?(planRoleTag_(last)||esc(last.author||""))+`<div class="pmore">${esc(String(last.updated_at||"").slice(5,16))}</div>`:`<span class="pnone">—</span>`}</td></tr>`;
+  });
+  return h+`</tbody></table></div>`;
+}
+/* その場所で、この週までに書かれたいちばん新しい行（字のある行） */
+function planLastRow_(rows,x){
+  let best=null;
+  (rows||[]).forEach(r=>{ if(String(r.snap8)>String(x)||!String(r.text||"").trim()) return;
+    if(!best||String(r.updated_at||"")>=String(best.updated_at||"")) best=r; });
+  return best;
+}
+/* 場所・週を替える（窓口へは行かない・← ひとつ前に戻る で戻れる） */
+function planGo_(patch,why){
+  if(!PLAN.ready) return;
+  const nx=Object.assign({place:PLAN.place,wi:PLAN.wi},patch);
+  if(!(nx.place in PLAN.by)) return;
+  nx.wi=Math.min(PLAN_WMAX,Math.max(0,+nx.wi||0));
+  if(nx.place===PLAN.place&&nx.wi===PLAN.wi){ planMenu_(false); if(why==="place"){ const c=$("pcard"); if(c) glideTo_(c.getBoundingClientRect().top+window.scrollY-stickyH_()-12,()=>flash_(c)); } return; }
+  PLAN.place=nx.place; PLAN.wi=nx.wi; PLAN.depth++;
+  try{ history.pushState({hplan:{key:PLAN.key,place:PLAN.place,wi:PLAN.wi,d:PLAN.depth}},""); }catch(e){}
+  planMenu_(false);
+  drawPlan_({why:why,land:why==="place"?"card":""});
+}
+function planBack_(){ if(PLAN.depth>0) history.back(); }
+function planTop_(){ glideTo_(0,()=>{}); const s=$("planSide"); if(s) s.scrollTop=0; }
+function planMenu_(open){ const s=$("planSide"), b=$("pMenu"); if(!s) return; const on=open==null?!s.classList.contains("open"):!!open; s.classList.toggle("open",on); if(b) b.setAttribute("aria-expanded",on?"true":"false"); }
+window.addEventListener("popstate",e=>{
+  if(S.viewMode!=="plan"||!PLAN.ready) return;
+  const h=e.state&&e.state.hplan; if(!h||h.key!==PLAN.key||!(h.place in PLAN.by)) return;
+  PLAN.place=h.place; PLAN.wi=Math.min(PLAN_WMAX,Math.max(0,+h.wi||0)); PLAN.depth=+h.d||0;
+  drawPlan_({why:"back",land:"card"}); navToast_("← ひとつ前の場所へ戻りました");
+});
+document.addEventListener("click",e=>{
+  if(S.viewMode!=="plan") return;
+  const q=s=>e.target.closest&&e.target.closest(s);
+  const pw=q("[data-pweek]"); if(pw){ if(!pw.disabled) planGo_({wi:+pw.dataset.pweek},"week"); return; }
+  const pp=q("[data-pplace]"); if(pp){ planGo_({place:pp.dataset.pplace},"place"); return; }
+});
+document.addEventListener("keydown",e=>{
+  if(S.viewMode!=="plan"||(e.key!=="Enter"&&e.key!==" ")) return;
+  const tr=e.target.closest&&e.target.closest("tr[data-pplace]"); if(!tr) return;
+  e.preventDefault(); planGo_({place:tr.dataset.pplace},"place");
+});
+/* 送る（enqueueSave から。何回届いても1行＝番号はこの端末で付ける・窓口が同じ番号を上書きする） */
+function planSave_(id,pl){
+  const it=pl&&pl.rows.find(x=>x.item_id===id); if(!it) return;
+  cmIndicator("saving","保存中…");
+  saveQ=saveQ.then(async()=>{
+    try{
+      const r=await capi("upsertPlanComment",pl.key,pl.store,it.section,it.item_id,it.text,it.issue_id||"",pl.roleLabel||"");
+      if(r&&r.role) it.author_role=r.role;
+      cmIndicator("ok","✓ 自動保存 "+new Date().toTimeString().slice(0,5));
+    }catch(e){ if(cmDefer_(e,()=>planSave_(id,pl))) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,70)); }
+  });
+}
+function planDel_(id){
+  const pl=PPL; if(!pl||!planCanWrite_(pl.store)) return;
+  const r=pl.rows.find(x=>x.item_id===id); if(!r) return;
+  if(!confirm(`この欄（${r.section==="A"?"A":"PD"}・${planWeekLbl_(r.snap8)} の週）を消します。\n前の週の PD は消えません（記録にも残ります）。よろしいですか？`)) return;
+  const arr=PLAN.by[pl.store], i=arr.indexOf(r); if(i>=0) arr.splice(i,1);
+  drawPlan_({why:"del"});
+  const job=async()=>{
+    try{ await capi("deletePlanComment",pl.key,pl.store,id); toast("消しました（記録には残ります）"); }
+    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; toast("消せませんでした："+String(e&&e.message||e).slice(0,50),true); if(i>=0) arr.splice(i,0,r); drawPlan_({why:"del-undo"}); }
+  };
+  saveQ=saveQ.then(job);
+}
+function planResolve_(iss,flag){
+  const pl=PPL; if(!pl||!planCanWrite_(pl.store)) return;
+  const v=planView_(pl.store,0), it=v.live.concat(v.born,v.report).find(o=>o.key===iss); if(!it) return;
+  const row=flag?it.target:(it.holder||it.target); if(!row) return;
+  const before=pl.rows.map(r=>[r,r.resolved,r.resolved_at,r.resolved_week]);
+  pl.rows.forEach(r=>{ if((r.section==="A"||r.section==="PD")&&(r.issue_id||r.item_id)===iss){ r.resolved=false; r.resolved_at=""; r.resolved_week=""; } });
+  if(flag){ row.resolved=true; row.resolved_week=pl.x; }
+  drawPlan_({why:"res"});
+  cmIndicator("saving","保存中…");
+  const job=async()=>{
+    try{ await capi("resolvePlanComment",pl.key,pl.store,row.section,row.item_id,!!flag); cmIndicator("ok",(flag?"✓ 済にしました ":"戻しました ")+new Date().toTimeString().slice(0,5)); }
+    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return;
+      before.forEach(([r,a,b,c])=>{ r.resolved=a; r.resolved_at=b; r.resolved_week=c; }); drawPlan_({why:"res-undo"}); cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,70)); }
+  };
+  saveQ=saveQ.then(job);
+}
+/* ローカル開発の見本（作り物の店・この端末だけ）。だれが書けるかの確かめは窓口の試験（test_plan_1216a.js） */
+function mockPlan_(fn,args){
+  let rows=[]; try{ rows=JSON.parse(localStorage.getItem("mock_plan")||"[]"); }catch(e){ rows=[]; }
+  const save=()=>localStorage.setItem("mock_plan",JSON.stringify(rows));
+  const t=new Date(), sun=new Date(t.getFullYear(),t.getMonth(),t.getDate()+((7-t.getDay())%7));
+  const x=String(sun.getFullYear())+String(sun.getMonth()+1).padStart(2,"0")+String(sun.getDate()).padStart(2,"0");
+  const stores=[{code:"901",short:"店A",area:"エリア1"},{code:"902",short:"店B",area:"エリア1"},{code:"903",short:"店C",area:"エリア2"},{code:"904",short:"店D",area:"エリア2"}];
+  const key=String(args[0]||"");
+  if(fn==="getPlanPlace") return Promise.resolve({key,area:key.split("|")[1]||"",x,prevW:Array.from({length:12},(_,i)=>planAdd8_(x,-7*(i+1))),stores,
+    me:{role:"本部",store:"",storeShort:"",writeAll:true,writeStore:""},rows:rows.filter(r=>r.k===key&&!r.deleted_at)});
+  if(fn==="upsertPlanComment"){ const [k,st,sec,id,text,iss,rl]=args, role=["バイヤー","運営部","責任者"].includes(rl)?rl:"本部"; const r=rows.find(o=>o.item_id===id);
+    if(r){ if(r.k!==k||r.store!==st||r.section!==sec) return Promise.reject(new Error("このコメントは、この画面の欄のものではありません")); r.text=text; r.updated_at=mockNow(); }
+    else rows.push({k,store:st,snap8:x,section:sec,item_id:id,issue_id:iss||"",text,resolved:false,resolved_at:"",resolved_week:"",author:"ローカル開発",author_role:role,author_store:"",updated_at:mockNow()});
+    save(); return Promise.resolve({item_id:id,role}); }
+  if(fn==="resolvePlanComment"){ const [k,st,,id,flag]=args, h=rows.find(o=>o.item_id===id); if(!h) return Promise.reject(new Error("このコメントが見つかりません"));
+    const iss=h.issue_id||h.item_id; rows.forEach(r=>{ if(r.k===k&&r.store===st&&(r.issue_id||r.item_id)===iss){ const on=flag&&r===h; r.resolved=on; r.resolved_week=on?x:""; r.resolved_at=on?mockNow():""; } });
+    save(); return Promise.resolve({item_id:id,resolved:flag}); }
+  if(fn==="deletePlanComment"){ const h=rows.find(o=>o.item_id===args[2]); if(h&&!h.deleted_at) h.deleted_at=mockNow(); save(); return Promise.resolve({deleted:!!h}); }
+  return null;
 }
 
 function toast(msg,bad){
@@ -4358,7 +4723,7 @@ async function dmUpBud(btn){
 /* \u2500\u2500 モード検出: getLocation で ?mode=viewer を判定。応答が無くても1.5秒で必ず確定（起動を止めない） \u2500\u2500 */
 function detectMode(){
   // 静的配信（GitHub Pages/ローカル）なので URL クエリを直接読める
-  try{ return (new URLSearchParams(location.search).get("mode")==="viewer") ? "viewer" : "hq"; }
+  try{ const q=new URLSearchParams(location.search); if(q.get("plan")!=null) return "plan"; return (q.get("mode")==="viewer") ? "viewer" : "hq"; }
   catch(e){ return "hq"; }
 }
 
