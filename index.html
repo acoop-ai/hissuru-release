@@ -103,6 +103,7 @@
 
   /* 選択バー・タブ */
   .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;}
+  .selbar .sg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;} .selbar .sg:empty{display:none;}
   /* 選ぶ帯（本部用・2026-11-02）: 「ここで選ぶ」を白い札1枚にまとめる。左＝選ぶ物（選んだ値を太字で）・右＝見方の切り替えと印刷。
      見出しの字（エリア・年月…）は従・選んだ値は主（字の大きさ・太さで差をつける） */
   #view .selbar{background:#fff;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin:10px 0 8px;gap:6px 8px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
@@ -623,6 +624,7 @@
   .catxnote .btn{padding:3px 10px;font-size:12.5px;}
   .catxwarn{border-left:4px solid #d97706;background:#fffbeb;color:#78350f;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;margin:0 0 10px;}
   .catxwarn .lb{font-weight:400;font-size:12.5px;margin-left:8px;color:#92400e;}
+  .asgbar .chip.d.cx{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;font-weight:700;}   /* 店舗用の入口の部門の札（中分類を絞り込み中）＝本部の上の帯の cxband と同じ色 */
   .crumbs .cxband{color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:0 6px;margin-left:2px;font-weight:700;}
   .ukeseg{display:inline-flex;align-items:stretch;gap:0;margin:0;border:1px solid #0284c7;border-radius:8px;overflow:hidden;}
   .ukeseg .lb{align-self:stretch;display:flex;align-items:center;padding:0 10px;font-size:13.5px;font-weight:600;color:#334155;background:#f1f5f9;border-right:1px solid #0284c7;white-space:nowrap;}
@@ -640,7 +642,7 @@
   .scoperow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
   .scoperow > .howto,.scoperow > .sokuho{margin:0;flex:1 1 auto;}
   .scoperow > .sokuho{padding:6px 12px;align-items:center;}
-  #tblBox.stale{opacity:.45;transition:opacity .15s;pointer-events:none;}
+  #tblBox.stale,.vtbl.stale{opacity:.45;transition:opacity .15s;pointer-events:none;}
   @media print{ .catpop,.catprog,.ukeseg,#ukeSeg,.catreset,.bulkhint{display:none !important;} table.c tr.catx td{opacity:.5;} }
   /* ── 計画の単品の PDCA（2026-12-16・?plan=…）: 左に場所の木（全体・エリア・店＝共通の並びの順）・右に A・PD の欄と店ごとの今週。幅 1920 まで使う ── */
   main.planmode{max-width:none;padding:0 16px 24px;}
@@ -735,7 +737,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-17b</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-17c</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -1179,7 +1181,7 @@ function curEstNote_(tbl){ return String(tbl||"").includes('class="curest"')?`<d
 /* 速報の帯の一文（表を描いたあと・同じ流れの中で書く＝表が動かない）: 委託の粗利に (推定) が出ている表だけ */
 function sokCurEst_(){
   const s=$("sokCurEst"); if(!s) return;
-  s.textContent=document.querySelector("#body .curest")?"委託（生産者・テナント・生花）の粗利は、高めに出ないよう (推定) で出しています（表の下の注記）。":"";
+  s.textContent=document.querySelector("#body .curest,#vbody .curest")?"委託（生産者・テナント・生花）の粗利は、高めに出ないよう (推定) で出しています（表の下の注記）。":"";
 }
 
 /* ── すべて 0 の中分類の行は出さない（PO の決定 A・2026-10-26）──
@@ -1492,7 +1494,7 @@ async function allDetail_(slug){
 /* 全部門の画面で A・PD の欄の代わりに出す一言と、部門を選ぶ近道（押すとその部門の欄へ） */
 function allDeptNote_(){
   const who=S.mode==="運営部詳細"?"運営部":"商品部";
-  return `<div class="allnote"><span>✎ ${who}の A・PD は部門ごとです。部門を選ぶと、ここに出ます（書ける担当は、そのまま書けます）：</span>`+
+  return `<div class="allnote"><span>✎ ${who}の A・PD は部門ごとです。部門を選ぶと、ここに出ます${S.viewMode==="viewer"?"":"（書ける担当は、そのまま書けます）"}：</span>`+
     S.meta.departments.map(d=>`<button class="btn" data-go="cdept" data-a="${esc(d)}" data-k="n:${esc(d)}">${esc(d)}</button>`).join("")+`</div>`;
 }
 
@@ -1513,8 +1515,10 @@ function catxStr_(o){ const r={}; Object.keys(o||{}).sort().forEach(d=>{ const a
 function catxSave_(){ try{ localStorage.setItem(CATX_KEY_(),S.catx||"{}"); }catch(e){} }
 function catxLoad_(){ let o={}; try{ o=JSON.parse(localStorage.getItem(CATX_KEY_())||"{}")||{}; }catch(e){ o={}; } S.catx=catxStr_(o); }
 function catxRaw_(dept){ return catxObj_()[dept]||[]; }
-/* 当てる画面: 本部用の入口・累計・段の地図の4つと店舗事業部会議 */
-function catxHere_(){ return S.viewMode!=="viewer"&&!!S.entered&&S.view==="cum"&&(TREE.includes(S.mode)||S.mode==="店舗事業部会議"); }
+/* 当てる画面: 本部用の入口・累計・段の地図の4つと店舗事業部会議／店舗用の入口の部門の表（12-17c・本部の商品部詳細と同じ部品＝detailTblHtml_） */
+function catxHere_(){ if(S.viewMode==="viewer") return !!S.entered&&!!S.dept&&S.dept!==VPLAN_ALL; return !!S.entered&&S.view==="cum"&&(TREE.includes(S.mode)||S.mode==="店舗事業部会議"); }
+/* 表の段（店舗用の入口の表は、本部の商品部詳細と同じ表＝商品部詳細として扱う） */
+function tblMode_(){ return S.viewMode==="viewer"?"商品部詳細":S.mode; }
 function catxOf_(dept){ return catxHere_()?catxRaw_(dept):[]; }
 /* その表にある名前（present）のうち、除く物の Set。全部が「除く」になるときは空（絞らない） */
 function catxEx_(dept,present){
@@ -1772,7 +1776,7 @@ function catxNoEffect_(depts){
    部門が並ぶ表（全部門・運営部全体・運営部詳細・店舗事業部会議）では、一覧の上に部門の札（設定は部門ごと）。
    押すたびに、表だけを描き直す（選ぶ帯・A・PD の欄はそのまま＝窓口へ行かない）。開いてから閉じるまでの変更は「ひとつ前に戻る」1回で戻る */
 const CXP={open:false,pushed:false,dept:"",anchor:-1,fc:0,list:null,warn:"",tok:0};
-function catxMultiHere_(){ return isAll_(S.dept)||S.mode==="運営部全体"||S.mode==="店舗事業部会議"||S.mode==="運営部詳細"; }
+function catxMultiHere_(){ const m=tblMode_(); return isAll_(S.dept)||m==="運営部全体"||m==="店舗事業部会議"||m==="運営部詳細"; }
 function catxActLabel_(dp){ const x=catxOf_(dp); if(!x.length) return ""; const v=CXV.d[dp]; if(v){ const ex=catxEx_(dp,v.names); return ex.size?catxLabel_(v.names,ex):""; } return catxNames_(x)+"を除く"; }   // 表を描く前（名前がまだ分からない）だけ、覚えた名前で
 function catxBtn_(){
   if(!catxMultiHere_()){
@@ -1804,7 +1808,7 @@ function catBtnHtml_(){
 /* 表を描いたあと: 選ぶ欄の札・上の帯・開いている一覧を、いま描いた表の名前で書き直す */
 function catxMarks_(){
   const b=$("catBtn"); if(b){ const x=catxBtn_(); b.innerHTML=`${esc(x.t)} <span aria-hidden="true">▾</span>`; b.classList.toggle("on",x.on); }
-  drawNav_();
+  if(S.viewMode==="viewer") vChips_(); else drawNav_();
   if(CXP.open) catDrawPop_();
 }
 function catDefDept_(){ if(!isAll_(S.dept)&&S.meta.departments.includes(S.dept)) return S.dept; const o=catxObj_(); return S.meta.departments.find(d=>(o[d]||[]).length)||S.meta.departments[0]; }
@@ -1852,7 +1856,7 @@ function catPaint_(focus){
   if(CXP.fc>=names.length) CXP.fc=0;
   const old=$("cpList"), st=old?old.scrollTop:0, had=focus||pop.contains(document.activeElement);
   const tabs=multi?`<div class="cpdepts" role="tablist" aria-label="部門（設定は部門ごと）">`+S.meta.departments.map(d=>`<button type="button" role="tab" aria-selected="${d===dp}" class="${d===dp?"on":""}" data-cpdept="${esc(d)}">${esc(d)}${catxRaw_(d).length?'<span class="dot" title="絞り込み中"></span>':""}</button>`).join("")+`</div>`:"";
-  const where=L.src==="view"?(S.mode==="商品部全体"?"全店の和":storeShortOf_(STORE_MODES.includes(S.mode)?S.storeTab:"__total__")):"エリア合計";
+  const where=L.src==="view"?(S.viewMode==="viewer"?vWhere_():S.mode==="商品部全体"?"全店の和":storeShortOf_(STORE_MODES.includes(S.mode)?S.storeTab:"__total__")):"エリア合計";
   // 選び方の帯（2026-11-02）: 一覧のすぐ上に、キーの形で。選び方そのもの（クリック・Ctrl・Shift・キーボード）は変えない
   pop.innerHTML=`<div class="cphead"><b>中分類（${esc(dp)}）</b><span class="cphelp">青い行＝合計に入れている中分類</span></div>`+tabs+
     `<div class="cpbar"><button type="button" class="btn" data-cpall>すべて（${names.length}）</button><span class="cpsum${nInc<names.length?" on":""}">${nInc<names.length?`${nInc}/${names.length} を合計に入れています`:"すべて合計に入れています"}</span></div>`+
@@ -1921,7 +1925,7 @@ document.addEventListener("keydown",e=>{
 /* ── 受払の数（2026-11-01・PO「元々あった生の受払データ確認機能が消えているので、在庫金額などを見られるように」）──
    商品部詳細・運営部詳細の表の上に「表の中身：指標｜受払」。受払＝いま見ている店（かエリア合計）の、受払表の列（jigyo の表のまま・JG_HIDE_COLS の列は出さない・前年比較3列つき）。
    商品部詳細は、その部門の行だけ。はじめの1回だけ1本読む（覚える）。中分類の絞り込みもここに当てる。切り替えは、この PC に覚える */
-function ukeHere_(){ return S.viewMode!=="viewer"&&S.view==="cum"&&CM_MODES.includes(S.mode); }
+function ukeHere_(){ if(S.viewMode==="viewer") return !!S.entered&&!!S.dept&&S.dept!==VPLAN_ALL; return S.view==="cum"&&CM_MODES.includes(S.mode); }
 function ukeSegHtml_(){
   // 字だけの短い釦（2026-11-02）。中身の説明はホバー（title）
   return `<span class="ukeseg" role="group" aria-label="表の中身"><span class="lb">表の中身</span>`+
@@ -1933,7 +1937,7 @@ async function ukeHtml_(st,so){
   let d;
   try{ d=st==="__total__"?await API.jigyo(S.area,S.ym,S.snap):await API.jigyoStore(S.area,S.ym,S.snap,st); }
   catch(e){ if(isNoFile(e)) return `<div class="note">この条件の受払の表がありません（${esc(st==="__total__"?"エリア合計":(so?so.short:"店"))}）。</div>`; throw e; }
-  const one=(S.mode==="商品部詳細"&&!isAll_(S.dept))?S.dept:null;
+  const one=(tblMode_()==="商品部詳細"&&!isAll_(S.dept))?S.dept:null;
   if(one&&!(d.rows||[]).some(r=>r.dept===one)) return `<div class="note">${esc(one)}の受払の行は、この期間の表にありません。</div>`;
   const sel=S.snaps.find(x=>x.snapshot===S.snap);
   return `<div class="splitnote" style="margin:0 0 6px;font-size:13px;color:#334155">受払表の数（${esc(st==="__total__"?"エリア合計":(so?so.short:"店"))}・${esc(sel?String(sel.label||"").replace(/\(.*?\)/,"").trim():"")}・千円／率は%）。繰越在庫・棚卸は、その時点の在庫。仕入・売上・値引・廃棄・粗利は、月初からの累計です。</div>`+
@@ -1944,6 +1948,7 @@ async function ukeHtml_(st,so){
    選ぶ帯・店のタブ・A・PD の欄は描き直さない（窓口へ行かない・入力中の欄を壊さない） */
 const TBL={seq:0};
 function tblNav_(patch,coalesce){
+  if(S.viewMode==="viewer"){ Object.assign(S,patch); catxSave_(); return vRedrawTables_(); }
   const cur=curNav_()||{v:viewState_(),d:0}, d=cur.d||0;
   if(coalesce&&CXP.pushed){ Object.assign(S,patch); try{ history.replaceState({hissuru:Object.assign({},cur,{v:viewState_()})},""); }catch(e){} NAV.trail[d]=viewState_(); }
   else {
@@ -2466,7 +2471,7 @@ async function startApp_(){
   window.__bootStep="起動";
   const app=$("app"), w=beeWait_(app,"データの目次を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;
   jgcInit_();   // 前回の表の置き場をこのアカウントに（ほかのアカウントの物は消す・7日より古い物も）。待たない
-  capi("getCommentsSheetUrl").then(u=>{S.sheetUrl=u||"";}).catch(()=>{S.sheetUrl="";});
+  if(detectMode()!=="viewer") capi("getCommentsSheetUrl").then(u=>{S.sheetUrl=u||"";}).catch(()=>{S.sheetUrl="";});   // 正本のシートへの道は本部用の入口だけ（店舗用では使わない・店のアカウントは窓口が断る＝送らない・12-17c）
   try{
     window.__bootStep="データ(meta)取得";
     S.meta=await API.meta();
@@ -2666,6 +2671,7 @@ document.addEventListener("click",e=>{
   if(q("[data-wgo]")) return;   // 行の中の 🔎 の印（data-wgo）を押した＝印の方だけ（行を押して下りるのはしない）
   const t=q("[data-go]"); if(!t||!S.entered) return;
   const go=t.dataset.go, a=t.dataset.a||"", b=t.dataset.b||"", k=t.dataset.k||"";
+  if(S.viewMode==="viewer"){ if((go==="sdept"||go==="cdept")&&a&&a!==S.dept) vChangeDept(a); return; }   // 店舗用の入口: 全部門の表の部門の行・A・PD の近道
   if(go==="shohin"||go==="unei"){
     const slug=slugOfFull_(a);
     if(slug==null){ toast("この店の明細は、この期間の一覧にありません",true); return; }
@@ -2928,13 +2934,11 @@ function drawScope(){
   // 押し方のひとこと・速報の注意は、入る幅なら1行に並べる（2026-11-02）
   let row=howto_();
   // 委託の粗利に (推定) が出ている表では、帯の終わりに一文（sokCurEst_・表を描いたあと）。棚卸未実施の部門の分は、いままでどおり高めに出る
-  if(sel&&sel.file_type==="05-4") row+=`<div class="sokuho"><span>⚠</span><span><b>月途中の速報値（${esc(snapText_(sel.label).replace("📊","").trim())}）を表示中です。</b> 月末確定（📌）取込前は棚卸未実施部門で粗利が高めに出ます。<span id="sokCurEst"></span></span></div>`;
+  row+=sokuhoHtml_(sel);
   let h=row?`<div class="scoperow">${row}</div>`:"";
   // 表のすぐ上の1行（2026-11-02 PO「凡例・会議用まとめ・表の中身が、それぞれ1行で右が空く」）:
   //   左＝表の中身［指標｜受払］（選ぶ）・凡例（読み方）、右＝📗 会議用まとめ（する事）
-  const L=[], R=[];
-  if(ukeHere_()) L.push(`<span id="ukeSeg">${ukeSegHtml_()}</span>`);
-  if(S.mode!=="仕入分析"&&S.mode!=="店舗事業部会議"&&S.mode!=="運営部全体"&&!(ukeHere_()&&S.uke)) L.push(legend());
+  const L=tblToolsLeft_(), R=[];
   if(S.mode==="商品部詳細"&&S.asg&&S.asg.role!=="viewer"&&!isAll_(S.dept)){
     R.push(`<button class="btn" onclick="bulkOpenSheet(this)" title="${esc(S.dept)}×${esc(S.area)} の、エリア合計と全店の表を、1つのスプレッドシートにまとめます">📗 会議用まとめ（全店を1ファイル）</button>`);
     if(catxOf_(S.dept).length) R.push(`<span class="lb bulkhint" style="color:#92400e" title="会議用まとめには、中分類の絞り込みは入りません（部門全体の数）">※ まとめは部門全体の数（絞り込みなし）</span>`);
@@ -2973,8 +2977,7 @@ async function bodyHtml_(seq){
   const st=STORE_MODES.includes(S.mode)?S.storeTab:"__total__";
   const so=st!=="__total__"?S.stores.find(x=>x.slug===st):null;
   if(ukeHere_()&&S.uke) return await ukeHtml_(st,so);
-  if(S.mode==="商品部詳細"&&isAll_(S.dept)) return renderSection(await allDetail_(st==="__total__"?"":st),{deptGo:"sdept",fold:true,catx:true});
-  if(S.mode==="商品部詳細") return st==="__total__"?renderSection(await API.detail(S.area,S.ym,S.snap,S.dept),{catx:true}):await storeDetailHtml(st,so,S.dept);
+  if(S.mode==="商品部詳細") return await detailTblHtml_(st,so);
   if(S.mode==="商品部全体"&&isAll_(S.dept)){
     const d=await allByStore_();
     return renderRollup(d,"店舗",r=>r.label||r.store,{
@@ -3009,6 +3012,37 @@ async function bodyHtml_(seq){
   if(S.mode==="仕入分析") return catxNoEffect_([S.dept])+renderShiire(await API.shiire(S.area,S.ym,S.snap,S.dept));
   return "";
 }
+/* 商品部詳細の表（12-17c・本部用の入口の商品部詳細と、店舗用の入口の店・エリア合計で同じ部品。片方だけに切り替えが付かない形）。
+   st＝店の slug か "__total__"（エリア合計）。表の中身（指標｜受払）・中分類の絞り込み・全部門（計）はここで決まる。
+   o.noData＝データが無いときに出す物（店舗用の入口）。無ければ本部の今までどおり（店の表は storeDetailHtml の一言） */
+async function detailTblHtml_(st,so,o){
+  o=o||{};
+  if(ukeHere_()&&S.uke) return await ukeHtml_(st,so);
+  try{
+    if(isAll_(S.dept)) return renderSection(await allDetail_(st==="__total__"?"":st),{deptGo:"sdept",fold:true,catx:true});
+    if(st==="__total__") return renderSection(await API.detail(S.area,S.ym,S.snap,S.dept),{catx:true});
+    if(o.noData==null) return await storeDetailHtml(st,so,S.dept);
+    return renderSection(await API.detailStore(S.area,S.ym,S.snap,S.dept,st),{catx:true});
+  }catch(e){ if(o.noData!=null&&isNoFile(e)) return o.noData; throw e; }
+}
+/* 同じ表を、描かずに先に読み始める（JCACHE が同じ読みを1本にまとめる）。店舗用の入口の描き直しで、読みは並べて・描くのは上から順に */
+function detailTblPre_(st){
+  const ok=p=>{ if(p&&p.catch) p.catch(()=>{}); };
+  if(ukeHere_()&&S.uke) return ok(st==="__total__"?API.jigyo(S.area,S.ym,S.snap):API.jigyoStore(S.area,S.ym,S.snap,st));
+  if(isAll_(S.dept)) return ok(loadAllDepts_(d=>allPath_.detail(d,st==="__total__"?"":st)));
+  ok(st==="__total__"?API.detail(S.area,S.ym,S.snap,S.dept):API.detailStore(S.area,S.ym,S.snap,S.dept,st));
+}
+/* 表のすぐ上の1行の左（表の中身［指標｜受払］・凡例）と、速報の注意。本部用（drawScope）・店舗用（vToolsDraw_）で同じ */
+function tblToolsLeft_(){
+  const L=[], m=tblMode_();
+  if(ukeHere_()) L.push(`<span id="ukeSeg">${ukeSegHtml_()}</span>`);
+  if(m!=="仕入分析"&&m!=="店舗事業部会議"&&m!=="運営部全体"&&!(ukeHere_()&&S.uke)) L.push(legend());
+  return L;
+}
+function sokuhoHtml_(sel){
+  return sel&&sel.file_type==="05-4"?`<div class="sokuho"><span>⚠</span><span><b>月途中の速報値（${esc(snapText_(sel.label).replace("📊","").trim())}）を表示中です。</b> 月末確定（📌）取込前は棚卸未実施部門で粗利が高めに出ます。<span id="sokCurEst"></span></span></div>`:"";
+}
+
 /* 店舗事業部会議の表（前回の表を先に出す・PO 2026-11-10 案1）:
    ①覚えた表（管理者の先読みを含む）が届いていれば、それを出す（前回の表より新しい）
    ②端末に前回の同じ表があれば、すぐそれを出し、上に小さく「前回の表（11/09 16:05）・更新中…」。裏で取りに行き、届いたら入れ替えて印を消す（中身が同じなら描き直さない）。
@@ -4002,8 +4036,13 @@ function planNeed_(r){
 const VPLAN_ALL="__plan__", VPLAN_LABEL="📋 計画の単品（全部門）";
 const VP={blk:null,by:{},open:"",dept:"",roleLabel:"",seq:0};
 let VPL=null;   // いま開いている単品の欄（cFlush・planSave_・planDel_・planResolve_ が使う形・plan＝true）
-function vDeptOpts_(cur){ return S.meta.departments.map(d=>`<option value="${esc(d)}" ${d===cur?"selected":""}>${esc(d)}</option>`).join("")+`<option value="${VPLAN_ALL}" ${cur===VPLAN_ALL?"selected":""}>${esc(VPLAN_LABEL)}</option>`; }
-function vDeptLabel_(){ return S.dept===VPLAN_ALL?"計画の単品":S.dept; }
+function vDeptOpts_(cur){ return `<option value="${ALL_DEPT}" ${isAll_(cur)?"selected":""}>全部門（計）</option>`+S.meta.departments.map(d=>`<option value="${esc(d)}" ${d===cur?"selected":""}>${esc(d)}</option>`).join("")+`<option value="${VPLAN_ALL}" ${cur===VPLAN_ALL?"selected":""}>${esc(VPLAN_LABEL)}</option>`; }
+function vDeptLabel_(){ return S.dept===VPLAN_ALL?"計画の単品":deptLabel_(S.dept); }
+/* 部門の札・印刷の題: 中分類を絞っているときは（ベーカリーを除く）を足す（本部の上の帯と同じ字＝catxBand_） */
+function vDeptFull_(){ const bm=catxBand_(); return vDeptLabel_()+(bm?"（"+bm+"）":""); }
+function vChips_(){ const c=document.querySelector('.asgbar .chip.d'); if(c){ c.textContent=vDeptFull_(); c.classList.toggle("cx",!!catxBand_()); } }
+/* 中分類の一覧の右の数の出どころ（いちばん上に描いた表＝店を1つ選んでいれば、その店） */
+function vWhere_(){ const s=(S.stores||[]).find(x=>x.slug===S.storeTab); return s?s.short:"エリア合計"; }
 function vplanAccept_(blk,dept){
   VP.blk=blk||null; VP.by={}; VP.dept=dept||"";
   if(!blk||blk.none) return;
@@ -5070,7 +5109,7 @@ function renderViewerGate(){
   hdrSet_("viewer");   // 題（PDCA（ヒッスル）｜店舗閲覧）は上の帯の札に（2026-11-02）
   const p=loadPref_();
   if(p.area && S.meta.areas.includes(p.area)) S.area=p.area;
-  if(p.dept && (S.meta.departments.includes(p.dept)||p.dept===VPLAN_ALL)) S.dept=p.dept;
+  if(p.dept && (S.meta.departments.includes(p.dept)||p.dept===VPLAN_ALL||isAll_(p.dept))) S.dept=p.dept;
   const restored=!!(p.area||p.dept||p.storeSlug);
   const areaSel=`<select id="vArea" onchange="vGateArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?"selected":""}>${esc(a)}</option>`).join("")+`</select>`;
   const deptSel=`<select id="vDept" onchange="vGateCheck()"><option value="">部門を選択</option>`+vDeptOpts_(S.dept)+`</select>`;
@@ -5097,7 +5136,7 @@ function vGateCheck(){ const b=$("vEnterBtn"); if(b) b.disabled=!($("vStore")&&$
 function vEnter(){
   const slug=$("vStore").value, dept=$("vDept").value; if(!slug||!dept) return;
   savePref_({area:S.area,storeSlug:slug,dept:dept});   // 次回の入室で復元
-  S.storeTab=slug; S.dept=dept; S.entered=true; renderViewerApp();
+  S.storeTab=slug; S.dept=dept; S.entered=true; catxLoad_(); S.uke=!!loadPref_().uke; renderViewerApp();   // 中分類・表の中身は、本部用と同じくこの PC に覚えた物から
 }
 function vBackToGate(){ S.entered=false; renderViewerGate(); }
 
@@ -5107,15 +5146,15 @@ async function renderViewerApp(){
   const store=S.stores.find(x=>x.slug===S.storeTab), on=beeEnd_($("vbody"));   // 前の待ち（エリアを替えた）を引き継ぐ
   const areaSel=`<select onchange="vChangeArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?"selected":""}>${esc(a)}</option>`).join("")+`</select>`;
   const storeSel=`<select id="vaStore" onchange="vChangeStore(this.value)"><option value="__area__" ${S.storeTab==="__area__"?"selected":""}>エリア合計</option><option value="__all__" ${S.storeTab==="__all__"?"selected":""}>全店（まとめて）</option>`+S.stores.map(s=>`<option value="${esc(s.slug)}" ${s.slug===S.storeTab?"selected":""}>${esc(s.short)}</option>`).join("")+`</select>`;
-  const deptSel=`<select onchange="vChangeDept(this.value)">`+vDeptOpts_(S.dept)+`</select>`;
+  const deptSel=`<select id="vaDept" onchange="vChangeDept(this.value)">`+vDeptOpts_(S.dept)+`</select>`;
   const ymSel=`<select onchange="vChangeYm(this.value)">`+S.meta.year_months.map(y=>`<option value="${esc(y)}" ${y===S.ym?"selected":""}>${esc(y.slice(0,4))}年${Number(y.slice(4))}月</option>`).join("")+`</select>`;
   $("app").innerHTML=
-    `<div class="asgbar"><span class="chip a">${esc(S.area)}</span><span class="chip s">${esc(vScopeLabel_())}</span><span class="chip d">${esc(vDeptLabel_())}</span>`+
+    `<div class="asgbar"><span class="chip a">${esc(S.area)}</span><span class="chip s">${esc(vScopeLabel_())}</span><span class="chip d">${esc(vDeptFull_())}</span>`+
     `<button class="btn" style="margin-left:auto;padding:4px 10px" onclick="vBackToGate()">選び直す</button></div>`+
-    `<div class="selbar"><span class="lb">エリア</span>${areaSel}<span class="lb">店舗</span>${storeSel}<span class="lb">部門</span>${deptSel}<span class="lb">年月</span>${ymSel}<span class="lb">データ期間</span><select id="vSnap" onchange="vChangeSnap(this.value)"></select>`+
+    `<div class="selbar"><span class="sg"><span class="lb">エリア</span>${areaSel}</span><span class="sg"><span class="lb">店舗</span>${storeSel}</span><span class="sg"><span class="lb">部門</span>${deptSel}</span><span id="vCat" class="sg">${catBtnHtml_()}</span><span class="sg"><span class="lb">年月</span>${ymSel}</span><span class="sg"><span class="lb">データ期間</span><select id="vSnap" onchange="vChangeSnap(this.value)"></select></span>`+   // 見出しと選ぶ欄は離さない（折り返しても組のまま・12-17c）
     `<span id="vSheetBox" style="margin-left:auto"></span></div>`+
     `<div id="printTitle"></div>`+
-    `<div id="vbody"></div>`;
+    `<div id="vtools"></div><div id="vbody"></div>`;
   beeWait_($("vbody"),"お店の表を読んでいます…",beeNext_(on));
   await vLoadSnaps();
   vRenderSheetBtn();
@@ -5129,10 +5168,11 @@ async function vLoadSnaps(){
 function vRenderSheetBtn(){ const b=$("vSheetBox"); if(b) b.innerHTML=`<button class="btn primary" onclick="printViewer_()" title="表示中の自店舗PDCAを印刷します（閲覧・印刷専用・書き込み不可）">🖨 印刷する</button>`; }
 function nowStamp_(){ const d=new Date(),p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
 function vScopeLabel_(){ if(S.storeTab==="__area__")return "エリア合計"; if(S.storeTab==="__all__")return "全店"; const s=S.stores.find(x=>x.slug===S.storeTab); return s?s.short:""; }
-function printViewer_(){ const t=$("printTitle"); if(t) t.innerHTML=`<div class="ptitle">PDCA（ヒッスル） ${esc(S.area)}／${esc(vScopeLabel_())}／${esc(vDeptLabel_())}</div><div class="psub">${esc(snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())} ／ 閲覧・印刷用（書き込み不可）</div>`; window.print(); }
+function printViewer_(){ const t=$("printTitle"); if(t) t.innerHTML=`<div class="ptitle">PDCA（ヒッスル） ${esc(S.area)}／${esc(vScopeLabel_())}／${esc(vDeptFull_())}${ukeHere_()&&S.uke?"／受払":""}</div><div class="psub">${esc(snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())} ／ 閲覧・印刷用（書き込み不可）</div>`; window.print(); }
 async function vChangeArea(a){ S.area=a; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(a,S.ym,S.snap);S.stores=r.stores||[];}catch(e){S.stores=[];} if(!S.stores.some(s=>s.slug===S.storeTab))S.storeTab=(S.stores[0]&&S.stores[0].slug)||""; renderViewerApp(); }
 async function vChangeStore(slug){ S.storeTab=slug; const chip=document.querySelector('.asgbar .chip.s'); if(chip) chip.textContent=vScopeLabel_(); beeWait_($("vbody"),"お店の表を読んでいます…"); await vLoadSnaps(); vRenderBody(); }
-function vChangeDept(d){ S.dept=d; const chip=document.querySelector('.asgbar .chip.d'); if(chip) chip.textContent=vDeptLabel_(); vRenderBody(); }
+function vChangeDept(d){ S.dept=d; const sel=$("vaDept"); if(sel&&sel.value!==d) sel.value=d; if(CXP.open) catClose_(false); vChips_(); vCatDraw_(); vRenderBody(); }
+function vCatDraw_(){ const c=$("vCat"); if(c) c.innerHTML=catBtnHtml_(); }
 async function vChangeYm(y){ S.ym=y; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,y,S.snap);S.stores=r.stores||[];}catch(e){} await vLoadSnaps(); vRenderBody(); }
 async function vChangeSnap(v){ S.snap=v; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,S.ym,v);S.stores=r.stores||[];}catch(e){} vRenderBody(); }
 
@@ -5145,7 +5185,9 @@ async function viewerApd_(store,plan){
 }
 async function vRenderBody(){
   const b=$("vbody"); if(!b) return; beeWait_(b,"お店の表を読んでいます…");   // 店・部門・年月を替えた時から続く待ちは1つ（2つ作らない）
-  const seq=++VP.seq; VP.blk=null; VPL=null;
+  const seq=++VP.seq; VP.blk=null; VPL=null; VT.seq++;
+  if(CXP.open) catClose_(false);
+  cxReset_(); vCatDraw_(); vToolsDraw_();   // 中分類の釦・表の上の1行（表の中身・凡例・速報の注意）は本部と同じ部品
   if(S.dept===VPLAN_ALL){   // 計画の単品（全部門）: その店の単品だけを1回で読む
     const store=S.stores.find(x=>x.slug===S.storeTab);
     if(!store){ beePut_(b,beeEmptyHtml_("お店を1つ選んでください","計画の単品は、上の「店舗」でお店を1つ選ぶと出ます。")); return; }
@@ -5155,22 +5197,54 @@ async function vRenderBody(){
   if(!S.snap){ beePut_(b,beeEmptyHtml_("データ期間がありません","年月・エリアを変えてお試しください。")); return; }
   const section=(head,chipCls,chipTxt,inner)=>`<div class="cmcard"><div class="chips"><span class="chip ${chipCls}">${esc(chipTxt)}</span><b>${esc(head)}</b><span class="lb">${esc(snapLabelNow())}</span></div>${inner}</div>`;
   const nodata=beeEmptyHtml_("この条件の実績データがありません","");
-  const areaHtml=async()=>{ const d=await API.detail(S.area,S.ym,S.snap,S.dept).catch(e=>isNoFile(e)?null:Promise.reject(e)); const apd=await viewerApd_(""); return section(`エリア合計（${S.area}／${S.dept}）`,"a",S.area,(d?renderSection(d):nodata)+`<div style="margin-top:10px"></div>`+apd); };
-  const storeHtml=async(st,plan)=>{ const d=await API.detailStore(S.area,S.ym,S.snap,S.dept,st.slug).catch(e=>isNoFile(e)?null:Promise.reject(e)); const apd=await viewerApd_(st.full,plan); return section(`自店舗・自部門（${st.short}／${S.dept}）`,"s",st.short,(d?renderSection(d):nodata)+`<div style="margin-top:10px"></div>`+apd); };
+  const all=isAll_(S.dept), dl=deptLabel_(S.dept);
+  const tbl=async st=>`<div class="vtbl" data-vt="${esc(st)}">${await vTblHtml_(st)}</div>`;
+  const apd=(store,plan)=>all?Promise.resolve(allDeptNote_()):viewerApd_(store,plan);   // 全部門: A・PD は部門ごと（部門を選ぶ近道）
+  const areaHtml=async()=>{ const t=await tbl("__total__"), a=await apd(""); return section(`エリア合計（${S.area}／${dl}）`,"a",S.area,t+`<div style="margin-top:10px"></div>`+a); };
+  const storeHtml=async(st,plan)=>{ const t=await tbl(st.slug), a=await apd(st.full,plan); return section(`${all?"自店舗・全部門":"自店舗・自部門"}（${st.short}／${dl}）`,"s",st.short,t+`<div style="margin-top:10px"></div>`+a); };
   try{
-    if(S.storeTab==="__area__"){ const h=await areaHtml(); if(seq!==VP.seq) return; beePut_(b,h); }
+    if(S.storeTab==="__area__"){ const h=await areaHtml(); if(seq!==VP.seq) return; beePut_(b,h); vAfterTables_(); }
     else if(S.storeTab==="__all__"){   // 全店: 本文の所のハチのカードに、何店目かを出す（幕は出さない＝選ぶ帯は出したまま）
       const w=beeWait_(b,"全店をまとめています…"), N=S.stores.length; let k=0;
       w.sub(`エリア合計＋${N}店を読んでいます（0/${N}）`);
       const area=await areaHtml();
-      const parts=await Promise.all(S.stores.map(st=>storeHtml(st).catch(e=>`<div class="cmcard"><div class="chips"><span class="chip s">${esc(st.short)}</span></div>${beeEmptyHtml_("この店舗は読み込めませんでした","「選び直す」で、この店だけを開き直してください。")}</div>`).then(h=>{ k++; if(seq===VP.seq) w.sub(`エリア合計＋${N}店を読んでいます（${k}/${N}）`); return h; })));
-      if(seq!==VP.seq) return;
-      beePut_(b,area+parts.map(p=>`<div class="page-break"></div>`+p).join(""));
+      const one=st=>storeHtml(st).catch(e=>`<div class="cmcard"><div class="chips"><span class="chip s">${esc(st.short)}</span></div>${beeEmptyHtml_("この店舗は読み込めませんでした","「選び直す」で、この店だけを開き直してください。")}</div>`).then(h=>{ k++; if(seq===VP.seq) w.sub(`エリア合計＋${N}店を読んでいます（${k}/${N}）`); return h; });
+      // 全部門は1店で6本読む＝同時に読む本数を本部の全部門と同じ（CX_POOL）に抑える。部門1つは今までどおり全店を並べて読む
+      const parts=all?await pool_(S.stores,Math.max(1,Math.floor(CX_POOL/6)),one,null,()=>seq===VP.seq).catch(e=>{ if(String(e&&e.message)===CX_STALE) return null; throw e; }):await Promise.all(S.stores.map(one));
+      if(seq!==VP.seq||!parts) return;
+      beePut_(b,area+parts.map(p=>`<div class="page-break"></div>`+p).join("")); vAfterTables_();
     }
     else { const store=S.stores.find(x=>x.slug===S.storeTab); if(!store){ beePut_(b,nodata); return; }
-      const sh=await storeHtml(store,true), ah=await areaHtml(); if(seq!==VP.seq) return;
-      beePut_(b,sh+`<div id="vplanBox"></div>`+ah); vplanDraw_(); }
+      const sh=await storeHtml(store,!all), ah=await areaHtml(); if(seq!==VP.seq) return;
+      beePut_(b,sh+(all?"":`<div id="vplanBox"></div>`)+ah); if(!all) vplanDraw_(); vAfterTables_(); }
   }catch(e){ if(seq!==VP.seq) return; beeFail_(b,e,()=>vRenderBody()); }
+}
+/* 店舗用の入口の表1つ（本部の商品部詳細と同じ部品 detailTblHtml_）。st＝店の slug か "__total__"（エリア合計） */
+function vTblHtml_(st){ const so=st==="__total__"?null:(S.stores||[]).find(x=>x.slug===st); return detailTblHtml_(st,so,{noData:beeEmptyHtml_("この条件の実績データがありません","")}); }
+/* 表の上の1行（選ぶ帯のすぐ下）: 速報の注意・表の中身［指標｜受払］・凡例。計画の単品（部門の表が無い）は出さない */
+function vToolsDraw_(){
+  const el=$("vtools"); if(!el) return;
+  if(!ukeHere_()){ el.innerHTML=""; return; }
+  const sel=S.snaps.find(x=>x.snapshot===S.snap), sk=sokuhoHtml_(sel), L=tblToolsLeft_();
+  el.innerHTML=(sk?`<div class="scoperow">${sk}</div>`:"")+(L.length?`<div class="tbltools"><div class="tl">${L.join("")}</div></div>`:"");
+}
+/* 表を描いたあと: 中分類の釦の字・部門の札・速報の (推定) の一言（本部の afterTable_ と同じ所） */
+function vAfterTables_(){ catxMarks_(); sokCurEst_(); vChips_(); }
+/* 中分類・表の中身を替えたときは、表だけを描き直す（選ぶ帯・A・PD・計画の単品の欄はそのまま＝入力中の欄を壊さない・窓口へ書きに行かない）。
+   本部の redrawTable_ と同じ決まり: 待つ間は前の表を薄く（押すたびに入れ替わる操作＝ハチは出さない）。読みは並べて、描くのは上から順に */
+const VT={seq:0};
+async function vRedrawTables_(){
+  const boxes=[...document.querySelectorAll("#vbody .vtbl")];
+  if(!boxes.length) return vRenderBody();
+  const my=++VT.seq, vs=VP.seq, t0=performance.now();
+  boxes.forEach(x=>x.classList.add("stale")); cxReset_(); vToolsDraw_();
+  boxes.forEach(x=>detailTblPre_(x.dataset.vt));
+  const out=[];
+  for(const x of boxes){ try{ out.push({h:await vTblHtml_(x.dataset.vt)}); }catch(e){ out.push({e}); } if(my!==VT.seq||vs!==VP.seq) return; }
+  boxes.forEach((x,i)=>{ x.classList.remove("stale"); if(out[i].e) beeFail_(x,out[i].e,()=>vRedrawTables_()); else beePut_(x,out[i].h); });
+  vAfterTables_();
+  const L=(window.__navlog=window.__navlog||[]); L.push({why:"表の中身（店舗用）",store:S.storeTab,dept:S.dept,ms:Math.round(performance.now()-t0)}); if(L.length>200) L.splice(0,L.length-200);
+  window.__navN=(window.__navN||0)+1;
 }
 
 /* \u2500\u2500 スプレッドシート即時生成（GAS即時生成方式） \u2500\u2500 */
