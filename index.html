@@ -29,6 +29,10 @@
      システム名は左上の1か所だけ（大きく）。重複でない字（PDCA のどの段か・本番データ・build）は名前の右に小さく2行。
      右は「いまの担当」（入室後・本部用だけ）→ ログイン → ご利用ガイド。幅が足りないときは折り返す（はみ出さない） */
   header{flex-wrap:wrap;row-gap:6px;padding:5px 16px;min-height:52px;}
+  header .vernote{flex-basis:100%;order:99;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 2px;padding:5px 10px;border:1px solid #93c5fd;border-left:4px solid #2563eb;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:13px;line-height:1.5;}
+  header .vernote[hidden]{display:none;}
+  header .vernote .btn{padding:3px 12px;font-size:12.5px;}
+  @media print{ header .vernote{display:none !important;} }
   header .brand{display:flex;align-items:center;gap:12px;min-width:0;}
   header h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.04em;line-height:1.1;white-space:nowrap;color:#0f172a;}
   header .bsub{display:flex;flex-direction:column;gap:1px;border-left:2px solid var(--border);padding-left:12px;line-height:1.3;min-width:0;}
@@ -226,6 +230,14 @@
   #busyOverlay .bcard{background:#fff;border-radius:14px;padding:20px 26px;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center;min-width:260px;}
   #busyOverlay .bttl{font-weight:700;font-size:14px;margin-top:10px;color:#0f172a;}
   #busyOverlay .bsub{font-size:12px;color:var(--muted);margin-top:4px;}
+  /* 待ちのハチ（web-2026-12-17b）: 本文の所の待ちは、その所の真ん中に地のあるカード（部品の .mb-place）。高さは画面の6割まで */
+  #app,#body,#vbody{--mb-place-min:min(60vh,520px);}
+  #cpanel,#histWait{--mb-place-min:180px;}
+  #gBody{--mb-place-min:min(50vh,420px);}
+  #busyOverlay.beehide{visibility:hidden;}   /* 幕は、ハチのカードが出る時（0.3 秒後）に見せる＝すぐ終わる待ちでは何も出さない */
+  #busyOverlay .bcard .mb-wait{text-align:left;}
+  #loginWait .mb-wait,#loginWait .mb-err{margin-top:10px;}
+  .beeempty .mb-empty{margin:6px 0;}
   /* ヒッスル利用ガイド（上の帯の右から開く・2026-11-12 作り直し）: 左＝目次（節の見出しから組み立てる）／右＝本文。双方向に連動・番号は台本で振る（data-n）。
      狭い画面（〜760px）は目次を上の1行のチップに。写真は guide-img（作り物のデータの画面）に番号の丸 */
   header .ghelp{margin-left:10px;padding:4px 10px;font-size:14px;white-space:nowrap;border-color:var(--sky700);color:var(--sky800);background:var(--sky50);font-weight:600;}
@@ -723,7 +735,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-16b</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-17b</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -849,9 +861,8 @@ function googleToken_(hint){
 }
 /* 窓口へ Google の札を送り、アプリの札を受け取る（目次 meta.json も同じ返事で＝ログインのあとの往復が1回減る） */
 async function startSessionCall_(googleTok){
-  const res=await fetch(CONFIG.GAS_URL,{ method:"POST", headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify({ action:"startSession", accessToken: googleTok, withMeta: true }), redirect:"follow" });
+  const {res,json:j}=await fetchJson30_(CONFIG.GAS_URL,{ method:"POST", headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify({ action:"startSession", accessToken: googleTok, withMeta: true }), redirect:"follow" });   // 30 秒で打ち切る（同じ札で、もう一度）
   if(!res.ok) throw new Error("通信に失敗しました（"+res.status+"）。少し待ってから、もう一度押してください。");
-  const j=await res.json();
   if(j&&j.error){ if(/不明なアクション/.test(String(j.error))) throw new Error("窓口（GAS）がまだ前の版です（ログインの受け口がありません）。管理者へ連絡してください。"); throw new Error(String(j.error)); }
   const r=(j&&j.result)||{};
   if(!r.session||!r.email) throw new Error("ログインできませんでした。もう一度押してください。");
@@ -882,9 +893,11 @@ async function gsCall(fn, ...args){
     sessionExpired_(); throw sessErr_();
   }
   for(let i=0;i<2;i++){
-    const res = await fetch(CONFIG.GAS_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify({ action:fn, args:args, session: s.t }), redirect:"follow" });
+    const init={ method:"POST", headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify({ action:fn, args:args, session: s.t }), redirect:"follow" };
+    let res, json;
+    if(GS_READ.has(fn)) ({res,json}=await fetchJson30_(CONFIG.GAS_URL,init));   // 読むだけ＝30 秒で打ち切る（困り顔と「もう一度」へ）
+    else { res=await fetch(CONFIG.GAS_URL,init); json=res.ok?await res.json():null; }   // 書く＝打ち切らない（届いたか分からないまま送り直さない）
     if(!res.ok) throw new Error("HTTP "+res.status);
-    const json = await res.json();
     if(json && json.error){
       if(json.code==="SESSION"||String(json.error).indexOf("認証失敗")>=0){
         const now=liveSession_();
@@ -902,6 +915,79 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 /* URLスキーム検証(第零条実践規範§7-2): href/src は引用符エスケープだけでなくスキームも許可リスト。
    https:/mailto: 以外（javascript: 等）は無効化して "#" に落とす。 */
 function safeUrl_(u){ u=String(u==null?"":u).trim(); return (/^https:\/\//i.test(u)||/^mailto:/i.test(u))?u:"#"; }
+
+/* ===== 待ちのハチ（web-2026-12-17b・PO 12/17「ヒッスルの店舗閲覧にはハチのモーション入ってない」）=====
+   部品＝mitsubachi 0.4.1（_共通\ミツバチ の写し）。決まり（ナレッジ project_mitsubachi_character）:
+   ・0.3 秒を超えた待ちだけ、置いた所（本文の場所）の真ん中に、地のあるカード1枚。8 秒で「時間がかかっています」
+   ・読むだけの待ちは 30 秒で止めて、困り顔と「もう一度」（窓口の読み＝gsCall が 30 秒で打ち切る）。送る・作る（書き込み）は打ち切らない（8 秒の字まで）
+   ・待ちの表示は1つだけ（前の「読み込み中…」の字の行は置かない）。上の帯・選ぶ帯・段の地図・パンくずは消さない（待つのは本文の所だけ）
+   ・空（データがまだ無い）は止まったハチと一言・失敗（やり直せば直る）は困り顔と「もう一度」
+   ・出さない所: 釦の中・欄ごとの自動保存・表の中・人が直すエラー・印刷・本部 PC の取り込みの段（長い処理は段と字のまま） */
+/* 置き場の高さ＝その所の上の端から、画面の下の端までの見えている高さ（6割・520px まで・160px より小さくしない）。
+   上の帯・段の地図・選ぶ帯が高い本部の画面でも、カードの真ん中が画面の中に来る（12-17b・1366×768 で 60vh の真ん中は画面の外だった） */
+function beeFit_(host){
+  try{ const t=host.getBoundingClientRect().top, ih=window.innerHeight||0; if(!ih) return;
+    const m=Math.max(160,Math.min(ih*0.6,520,ih-Math.max(t,0)-16));
+    host.style.setProperty("--mb-place-min",Math.round(m)+"px"); }catch(e){}
+}
+const BEES=new Set();   // 動いている待ち（描き替えで外れた所の待ちは、次の待ちを作る時に止める）
+function beeWait_(host,text,o){
+  o=o||{};
+  if(!host) return {ended:true,end(){},stage(){},sub(){},shown(){ return false; }};
+  BEES.forEach(x=>{ if(!x.host.isConnected) x.end(); });
+  const cur=host._bee;
+  if(cur&&!cur.ended&&host.isConnected){ cur.stage(text); return cur; }   // 同じ所の待ちが動いていれば、字だけ替える（2つ作らない・0.3 秒を数え直さない）
+  host.innerHTML="";   // 前の字の行・前の表を残さない（待ちの表示は1つだけ）
+  const mo={text:text||"読み込んでいます…",sub:o.sub||"",place:o.place,delay:0,onShown:o.onShown}, delay=o.delay==null?300:o.delay;
+  const h={ended:false,w:null,tm:0,host,
+    stage(t,force){ if(!t||(t===mo.text&&!force)) return; mo.text=t; if(h.w) h.w.stage(t); },   // 同じ字なら何もしない（8 秒の字を数え直さない）・進んだ時だけ force
+    sub(t){ mo.sub=t||""; if(h.w&&h.w.sub) h.w.sub.textContent=mo.sub; },
+    shown(){ return !!(h.w&&h.w.built&&!h.ended); },
+    end(){ if(h.ended) return; h.ended=true; clearTimeout(h.tm); BEES.delete(h); if(h.w) h.w.end(); if(host._bee===h) host._bee=null; }};
+  host._bee=h; BEES.add(h);
+  // 0.3 秒はこちらで数える（出す時に、置き場がまだ画面にあるかを確かめる＝描き替えで外れた所にカードを作らない）
+  const show=()=>{ if(h.ended) return; if(!host.isConnected){ h.end(); return; }
+    if(window.Mitsubachi){ if(mo.place!=="inline") beeFit_(host); h.w=Mitsubachi.wait(host,mo); }
+    else { host.innerHTML=`<div class="note">${esc(mo.text)}</div>`; if(mo.onShown) mo.onShown(host); } };   // 部品が読めなかった端末: 字だけ
+  h.tm=setTimeout(()=>{ domReady_().then(show); },delay);   // 部品は defer で読む＝開いた直後は、読み終わってから
+  return h;
+}
+function beeEnd_(host){ const w=host&&host._bee, on=!!(w&&w.shown&&w.shown()); if(w) w.end(); return on; }   // 出ていたら true（次の置き場の待ちは、すぐ出す）
+const beeNext_=on=>on?{delay:0}:{};
+let beeCarry_=false;   // 前の待ちのカードが出ていた（ログインの札・待っている間に別の所が押された）→ 次の待ちは、すぐ出す（カードが消えて出直さない）
+/* 待ちを終えて中身を入れる（空の札があればハチに） */
+function beePut_(host,html){ if(!host) return; beeEnd_(host); host.innerHTML=html; beeFill_(host); }
+/* 空（まだ無い）: 字の HTML で置いておき、入れたあとで止まったハチの札に替える（部品が無い端末は字のまま） */
+function beeEmptyHtml_(title,text){ return `<div class="beeempty" data-t="${esc(title)}" data-s="${esc(text||"")}"><div class="note"><b>${esc(title)}</b>${text?"<br>"+esc(text):""}</div></div>`; }
+function beeFill_(root){
+  if(!root) return;
+  domReady_().then(()=>{ if(!window.Mitsubachi) return;
+    root.querySelectorAll(".beeempty").forEach(el=>{ if(el._bee1) return; el._bee1=1; const t=el.dataset.t||"", s=el.dataset.s||""; el.innerHTML=""; Mitsubachi.empty(el,s?{title:t,text:s}:{title:t}); }); });
+}
+/* 失敗: ログインの切れ目＝一言だけ（お知らせはログインの札の1か所）／データがまだ無い＝空のハチ（o.empty）／ほか（通信・30 秒）＝困り顔と「もう一度」 */
+function beeFail_(host,e,retry,o){
+  o=o||{}; if(!host) return;
+  beeEnd_(host);
+  if(e&&e.sessionExpired){ host.innerHTML=SESS_NOTE; return; }
+  const m=String(e&&e.message||e);
+  if(o.empty&&isNoFile(e)){ beePut_(host,beeEmptyHtml_(o.empty.title,o.empty.text)); return; }
+  const title=e&&e.slow?"時間がかかっています":(o.title||"読み込めませんでした");
+  const text=e&&e.slow?"30 秒たっても返事がありません。通信が混んでいるか、つながりにくいようです。少し待ってから、もう一度 押してください。":m;
+  host.innerHTML=`<div class="err">${esc(title)}：${esc(text)}</div>`;   // 部品が無い端末は字のまま
+  domReady_().then(()=>{ if(!window.Mitsubachi||!host.isConnected) return;
+    host.innerHTML=""; if(o.place!=="inline") beeFit_(host); Mitsubachi.error(host,Object.assign({title,text,place:o.place},typeof retry==="function"?{retryLabel:"もう一度",onRetry:()=>retry()}:{},typeof o.close==="function"?{closeLabel:"閉じる",onClose:()=>o.close()}:{})); });
+}
+/* 窓口の読み（読むだけの操作）は 30 秒で打ち切る＝困り顔と「もう一度」へ。書く操作（送る・作る・消す）は打ち切らない */
+const GS_READ=new Set(["getJson","getCommentPlace","getCommentsSheetUrl","getDataFreshness","getMyRights","getPlanPlace","getPlanStore","getGuide","driveList"]), GS_READ_MS=30000;
+function slowErr_(){ const e=new Error("30 秒たっても返事がありません（通信が混んでいるか、つながりにくいようです）"); e.slow=true; return e; }
+/* 30 秒で打ち切る fetch（返事の中身を読み終わるまで数える） */
+async function fetchJson30_(url,init){
+  const ac=typeof AbortController==="function"?new AbortController():null;
+  const tm=ac?setTimeout(()=>ac.abort(),GS_READ_MS):0;
+  try{ const res=await fetch(url,Object.assign({},init,ac?{signal:ac.signal}:{})); return {res,json:res.ok?await res.json():null}; }
+  catch(e){ if(ac&&ac.signal.aborted) throw slowErr_(); throw e; }
+  finally{ clearTimeout(tm); }
+}
 
 /* \u2500\u2500 データアダプタ（本番outbox命名＝HQ確定 / ローカルはサンプル） \u2500\u2500 */
 const SLUG={area:{},dept:{}};
@@ -1516,9 +1602,9 @@ async function pool_(items,n,fn,onDone,alive){
 }
 /* 読んでいる間の印（選ぶ欄のすぐ右と、表がまだ無いときは表の場所にも）。i＝null で消す */
 function cxProg_(i,n,dept){
-  const p=$("catProg"), b=$("cxBodyProg"), t=i==null?"":`中分類を集めています${dept?"（"+dept+"）":""} ${i}/${n}`;
+  const p=$("catProg"), bb=$("body"), w=bb&&bb._bee, t=i==null?"":`中分類を集めています${dept?"（"+dept+"）":""} ${i}/${n}`;
+  if(w&&!w.ended){ if(t){ w.stage(t); w.sub("はじめの1回だけ。読んだ表は5分覚えるので、あとはすぐ出ます"); } if(p) p.innerHTML=""; return; }   // 表がまだ無い＝本文のハチのカードの字だけ（2つ出さない）
   if(p) p.innerHTML=t?`<span class="spin dark"></span>${esc(t)}`:"";
-  if(b&&t) b.innerHTML=`<span class="spin dark"></span>${esc(t)}（はじめの1回だけ。読んだ表は5分覚えるので、あとはすぐ出ます）`;
 }
 /* 商品部全体（by_store・行＝店）: 店ごとに、その店の中分類の明細で出し直す。
    HQ が by_store の行に categories（中分類ごとの cells・alerts・inv）を足したら、それを使う（読み足し 0・自動で切り替わる）。
@@ -1737,13 +1823,15 @@ async function catOpen_(){
   const pop=$("catPop"), b=$("catBtn"); if(!pop||!b) return;
   Object.assign(CXP,{open:true,pushed:false,dept:catDefDept_(),anchor:-1,fc:0,warn:"",list:null});
   b.setAttribute("aria-expanded","true"); pop.hidden=false;
-  pop.innerHTML=`<div class="cphead"><b>中分類</b><span class="cphelp"><span class="spin dark"></span>一覧を読んでいます…</span></div>`;
+  pop.innerHTML=`<div class="cphead"><b>中分類</b></div><div id="catPopWait"></div>`;
+  beeWait_($("catPopWait"),"一覧を読んでいます…",{place:"inline"});   // 先に読んであれば 0.3 秒より前に終わる＝何も出さない
   document.addEventListener("pointerdown",catOutside_,true);
   await catDrawPop_(true);
 }
 function catClose_(back){
   CXP.open=false; CXP.pushed=false;
   const pop=$("catPop"), b=$("catBtn");
+  beeEnd_($("catPopWait"));
   if(pop){ pop.hidden=true; pop.innerHTML=""; }
   if(b){ b.setAttribute("aria-expanded","false"); if(back!==false) b.focus(); }
   document.removeEventListener("pointerdown",catOutside_,true);
@@ -1752,6 +1840,7 @@ function catOutside_(e){ const w=$("catWrap"); if(!w||!w.contains(e.target)) cat
 async function catDrawPop_(focus){
   const pop=$("catPop"); if(!pop||!CXP.open) return;
   const tok=++CXP.tok, dp=CXP.dept, L=await catList_(dp); if(!CXP.open||CXP.dept!==dp||tok!==CXP.tok) return;   // 後から始めた描き直しがあれば、こちらは捨てる
+  beeEnd_($("catPopWait"));
   CXP.list=L; catPaint_(focus);
 }
 /* 一覧を、いまの CXP.list と選び方で描く（読みに行かない） */
@@ -1873,9 +1962,10 @@ async function redrawTable_(){
   const my=++TBL.seq, ns=NAV.seq, t0=performance.now();
   box.classList.add("stale"); cxReset_();
   const us=$("ukeSeg"); if(us) us.innerHTML=ukeSegHtml_();   // 押した方を、表が届く前に選んだ形にする（押した結果をすぐ返す）
-  let html; try{ html=await bodyHtml_(ns); }catch(e){ html=bodyErr_(e); }
+  let html, err=null; try{ html=await bodyHtml_(ns); }catch(e){ err=e; }
   if(my!==TBL.seq||ns!==NAV.seq) return;   // 待っている間に、別の所が押された
-  box.innerHTML=html; box.classList.remove("stale");
+  box.classList.remove("stale");
+  if(err){ cxProg_(null); beeFail_(box,err,()=>redrawTable_(),{empty:NODATA_}); } else beePut_(box,html);
   drawScope(); afterTable_();   // 表の上の1行（表の中身の切り替え・凡例・会議用まとめ）も、ここで描き直す
   const L=(window.__navlog=window.__navlog||[]); L.push({why:"表の中身",mode:S.mode,store:storeShortOf_(S.storeTab),dept:S.dept,metric:S.metric,ms:Math.round(performance.now()-t0)});
   if(L.length>200) L.splice(0,L.length-200);
@@ -2109,6 +2199,7 @@ function roleNeedsDept_(r){ return r==="buyer"||r==="unei"; }
 function roleReady_(){ return S.role==="viewer"||(!!S.area&&(!roleNeedsDept_(S.role)||!!S.dept)); }
 
 async function boot(){
+  verCheck_("open");   // 新しい版が出ていないか（ver.js・ログインや窓口の読み込みと並べて読む＝待ちを足さない）
   if(!IS_GAS){ $("user").textContent="ローカル開発（サンプル）"; startApp_(); return; }
   // 本番: 端末のアプリの札（7日）が切れていなければ、そのまま入る（Google にも窓口にも聞かない）。切れていればログインの画面
   window.__bootStep="ログイン確認";
@@ -2118,7 +2209,8 @@ async function boot(){
   // 切り替えの1回だけ（11-11b までの画面が端末に置いた Google の札がまだ生きていれば、ログインの画面を出さずにアプリの札へ替える）。🔴 次の版で外す
   let old=null; try{ old=JSON.parse(localStorage.getItem(OLD_TOKEN_KEY)||"null"); localStorage.removeItem(OLD_TOKEN_KEY); }catch(e){ old=null; }
   if(old&&typeof old.t==="string"&&+old.e>Date.now()+60000){
-    try{ const r=await startSessionCall_(old.t); enterAs_(acceptSession_(r),""); return; }catch(e){ /* 替えられなければ、ログインの画面 */ }
+    const w=beeWait_($("app"),"ログインを確かめています…");
+    try{ const r=await startSessionCall_(old.t); w.end(); enterAs_(acceptSession_(r),""); return; }catch(e){ w.end(); /* 替えられなければ、ログインの画面 */ }
   }
   renderLogin_(st?SESSION_MSG:"");
 }
@@ -2324,7 +2416,7 @@ function loginCard_(msg,withStore){
       ?"会社の Google アカウント（jaz-acoop 系4ドメイン）でログインしてください。個人の Gmail ではご利用いただけません。"
       :"この入口は本部用です。本部のアカウント（@jaz-acoop.co.jp）だけがログインできます。"}</p></div>`+
     `<div class="cbody"><button class="btn primary" id="loginBtn" style="width:100%;padding:12px;font-size:15px" onclick="doLogin_()">Google でログイン</button>`+
-    `<p class="warn" id="loginErr" style="${msg?"":"display:none;"}margin-top:10px">${esc(msg||"")}</p>`+
+    `<div id="loginWait"></div><p class="warn" id="loginErr" style="${msg?"":"display:none;"}margin-top:10px">${esc(msg||"")}</p>`+
     `<p class="hint">一度ログインすると、この端末では7日間、ログインの画面は出ません。</p>${toStore}</div></div></div>`;
 }
 /* 使っている途中で切れたとき: いまの画面の上に重ねる（下の画面と、打っていた字は消さない） */
@@ -2351,28 +2443,33 @@ async function doLogin_(){
   catch(e){ clearTimeout(slow); if(my===loginSeq){ setBtn(true); showErr(String(e&&e.message||e)); } return; }
   clearTimeout(slow);
   if(my!==loginSeq) return;
-  setBtn(false,"確かめています…");
-  try{ r=await startSessionCall_(tok); }
-  catch(e){ if(my===loginSeq){ setBtn(true); showErr(String(e&&e.message||e)); SESS.pick=true; } return; }   // 次の押し直しは、アカウントを選ぶ窓から
-  finally{ tok=""; }
-  if(my!==loginSeq) return;
   const prev=authedEmail;
-  enterAs_(acceptSession_(r),prev);
+  // 窓口で確かめる間は、釦は押せないだけ（字は、ログインの札の中のハチのカード1か所）。30 秒で困り顔と「もう一度」＝同じ札で送り直す（Google の窓は出さない）
+  const confirm=async()=>{
+    setBtn(false); if(err) err.style.display="none";
+    const lw=$("loginWait"), w=beeWait_(lw,"ログインを確かめています…",{place:"inline"});
+    try{ r=await startSessionCall_(tok); }
+    catch(e){ w.end(); if(my!==loginSeq) return;
+      if(e&&e.slow){ setBtn(true); beeFail_(lw,e,()=>{ if(my===loginSeq) confirm(); },{place:"inline"}); return; }
+      tok=""; setBtn(true); showErr(String(e&&e.message||e)); SESS.pick=true; return; }   // 次の押し直しは、アカウントを選ぶ窓から
+    beeCarry_=w.shown(); w.end(); tok="";
+    if(my!==loginSeq) return;
+    enterAs_(acceptSession_(r),prev);
+  };
+  await confirm();
 }
 
 /* ログイン後（ローカルは直接ここ）: データ読込→入口表示 */
 async function startApp_(){
   if(detectMode()==="plan"){ renderPlan_(); return; }   // 計画の単品の PDCA（?plan=）: 入口・データの目次を読まない（窓口へ1回だけ）
-  // 起動見張り: 12秒たっても起動が終わらなければ、どの段階で止まったかを表示
-  let booted=false; window.__bootStep="起動";
-  setTimeout(()=>{ if(!booted){ const a=$("app"); if(a) a.innerHTML=`<div class="err">起動に時間がかかっています（「${esc(window.__bootStep)}」で停止中）。<br>通信状況をご確認のうえ、再読み込みしてください。</div>`; } }, 12000);
-  $("app").innerHTML=`<div class="note">読み込み中…</div>`;
+  // 待ち: 0.3 秒を超えたらハチ・8 秒で「時間がかかっています」・30 秒で困り顔と「もう一度」（読みは gsCall が 30 秒で打ち切る）
+  window.__bootStep="起動";
+  const app=$("app"), w=beeWait_(app,"データの目次を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;
   jgcInit_();   // 前回の表の置き場をこのアカウントに（ほかのアカウントの物は消す・7日より古い物も）。待たない
   capi("getCommentsSheetUrl").then(u=>{S.sheetUrl=u||"";}).catch(()=>{S.sheetUrl="";});
   try{
     window.__bootStep="データ(meta)取得";
-    S.meta=await Promise.race([ API.meta(),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("データ取得が返りません（サーバーAPIの応答なし）。時間をおいて再読み込みしてください。")),15000)) ]);
+    S.meta=await API.meta();
     if(S.meta.slugs){SLUG.area=S.meta.slugs.areas||{};SLUG.dept=S.meta.slugs.departments||{};}
     // 既定エリア＝データのある北関東（無ければ先頭）
     S.area=(S.meta.areas.includes("北関東")?"北関東":S.meta.areas[0])||"";
@@ -2381,11 +2478,11 @@ async function startApp_(){
     window.__bootStep="モード判定";
     S.viewMode=detectMode();
     if(S.viewMode!=="viewer") wkLoadMeta_().then(wkAttach_);   // 週の表の目次（第5便）。入口も入室も待たない（届いたら足す）・無ければ「累計｜週間」と 🔎 を出さない
-    booted=true;
+    w.end();
     if(S.viewMode==="viewer") renderViewerGate(); else renderGate();
     guideAuto_();   // ?guide=1 で開いた: 入口が出たら利用ガイドを1回だけ開く
     checkFreshness_();   // データの届き具合（受払のアップロード忘れ・写しの止まり）を確かめる（非同期で邪魔しない）
-  }catch(e){ booted=true; if(e&&e.sessionExpired) return; $("app").innerHTML=`<div class="err">初期化エラー：${esc(e.message||e)}</div>`; }   // ログインが切れた: ログインの画面を出してある（お知らせは1回だけ）
+  }catch(e){ w.end(); if(e&&e.sessionExpired) return; beeFail_(app,e,()=>startApp_(),{title:"始められませんでした"}); }   // ログインが切れた: ログインの画面を出してある（お知らせは1回だけ）
 }
 
 /* 入室ゲート */
@@ -2693,11 +2790,13 @@ function renderApp(){
     ? `<span class="admin-sep"><span class="lbl">管理者用</span><button class="admin" onclick="openStoreView_()" title="店舗の方が見る閲覧・印刷画面を別タブで開きます">🏪 店舗閲覧・印刷</button><button class="admin ${S.mode==="データ管理"?'on':''}" onclick="setMode('データ管理')" title="受払CSV・年度予算の取込（管理者向け）">${modeIcon("データ管理")} データ管理</button></span>`
     : "";
   const modes=`<div class="modes">`+tree+others+`<span id="wkFindSlot" style="display:contents">${wkOn_()?wkFindBox_():""}</span>`+adminBtn+`</div>`;
+  beeCarry_=beeEnd_($("body"))||beeCarry_;   // 待っている間に、別の所が押された: 次の待ちはすぐ出す（カードが消えて出直さない）
   $("app").innerHTML=
-    modes+`<div class="navbar" id="navbar"></div><div id="printTitle"></div>`+`<div id="view"><div class="note">読み込み中…</div></div>`;
+    modes+`<div class="navbar" id="navbar"></div><div id="printTitle"></div>`+`<div id="view"></div>`;
   setHdrH_();
   drawNav_();
   refreshView();
+  beeCarry_=false;   // 引き継ぎは、いまの描き直しの始めの待ちだけ（refreshView は最初の await の前に読む）
 }
 /* 担当の帯のひとこと: どこに書けるか */
 function writeHint_(){
@@ -2763,7 +2862,9 @@ async function refreshView(){
   if(CXP.open) catClose_(false);   // 選ぶ帯を描き直すので、開いていた中分類の一覧は閉じる
   catxSave_(); if(!!loadPref_().uke!==!!S.uke) savePref_({uke:!!S.uke});   // 戻るで前の選び方に戻ったときも、この PC に覚える
   v.innerHTML=`<div class="selbar"><span class="lb">エリア</span>${areaSel}<span class="lb">年月</span>${ymSel}<span class="lb">データ期間</span><select id="snapSel" onchange="onSnap(this.value)"></select>${deptSel}${catBtnHtml_()}${wkSelRight_()}</div>`+
-    `<div id="storetabs"></div><div id="scope"></div><div id="body"><div class="note">読み込み中…</div></div>`;
+    `<div id="storetabs"></div><div id="scope"></div><div id="body"></div>`;
+  if(S.storesKey===S.area+"|"+S.ym) drawStoreTabs();   // 同じエリア・年月の店のタブは、待つ前に出す（待つ間に行が消えて、カードがずれない）
+  beeWait_($("body"),"表を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;   // 選ぶ帯・段の地図・パンくずは出したまま、本文の所だけ待つ
   await loadSnaps(); if(seq!==NAV.seq) return;
   prefetchBody_();   // 表を、店の一覧と同時に読み始める（2026-11-01・期間 → 店の一覧 → 表の3本を順に待たない）
   await loadStores(); if(seq!==NAV.seq) return;
@@ -2843,36 +2944,30 @@ function drawScope(){
   $("scope").innerHTML=h;
 }
 async function drawBody(seq){
-  const b=$("body"); b.innerHTML=`<div class="note" id="cxBodyProg">読み込み中…</div>`;
+  const b=$("body"); beeWait_(b,"表を読んでいます…");
   cxReset_(); TBL.seq++;
   try{
     const html=await bodyHtml_(seq);
     if(seq!=null&&seq!==NAV.seq) return;   // 待っている間に、別の所が押された（前の結果で上書きしない）
     // 表は #tblBox の中（中分類・受払の切り替えは、表だけを描き直す）。「表の中身：指標｜受払」は、表のすぐ上の1行（drawScope）
-    b.innerHTML=`<div id="tblBox">${html}</div>`;
+    beePut_(b,`<div id="tblBox">${html}</div>`);
     afterTable_();
     // コメント（G2）: 商品部詳細/運営部詳細（エリア合計・店舗タブとも表示。編集可否は canEditSec が判定）
     if((S.mode==="商品部詳細"||S.mode==="運営部詳細")&&isAll_(S.dept)){
       b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px">${allDeptNote_()}</div>`);   // 全部門では A・PD を読まない・書かない
     }
     else if(S.mode==="商品部詳細"||S.mode==="運営部詳細"){
-      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px"><div class="note">コメント読み込み中…</div></div>`);
+      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px"></div>`);
       renderComments(seq);
     }
   }catch(e){
     if(seq!=null&&seq!==NAV.seq) return;
     cxProg_(null);
-    b.innerHTML=bodyErr_(e);
+    beeFail_(b,e,()=>refreshView(),{empty:NODATA_});
     catxMarks_();
   }
 }
-function bodyErr_(e){
-  if(e&&e.sessionExpired) return SESS_NOTE;   // ログインの切れ目（お知らせはログインの札の1か所だけ）
-  const m=String(e&&e.message||e);
-  return m.includes("ファイルなし")||m.includes("未収載")
-    ? `<div class="note">この条件の実績データがありません。<br>実績があるのは主に <b>北関東・首都圏</b>。<b>東北（北東北・宮城・山形）は実績が未更新の期間があります</b>（予算は全エリア登録済み）。</div>`
-    : `<div class="err">データを取得できません：${esc(m)}</div>`;
-}
+const NODATA_={title:"この条件の実績データがありません",text:"実績があるのは主に北関東・首都圏です。東北（北東北・宮城・山形）は、実績が未更新の期間があります（予算は全エリア登録済み）。"};
 /* いまの見方の表の HTML（読む・中分類の絞り込み・描く）。drawBody と redrawTable_（表だけの描き直し）の両方から */
 async function bodyHtml_(seq){
   const st=STORE_MODES.includes(S.mode)?S.storeTab:"__total__";
@@ -2949,7 +3044,7 @@ function onDept(v){ nav_({dept:v},{why:"部門"}); }
 const STORE_MODES=["商品部詳細","運営部詳細","店舗事業部会議"];
 async function loadStores(){
   if(!(TREE.includes(S.mode)||STORE_MODES.includes(S.mode))){ S.stores=[]; return; }
-  try{ const r=await API.stores(S.area,S.ym,S.snap); S.stores=r.stores||[]; }catch(e){ S.stores=[]; }
+  try{ const r=await API.stores(S.area,S.ym,S.snap); S.stores=r.stores||[]; S.storesKey=S.area+"|"+S.ym; }catch(e){ S.stores=[]; S.storesKey=""; }
   if(S.storeTab!=="__total__" && !S.stores.some(s=>s.slug===S.storeTab)) S.storeTab="__total__";
 }
 function drawStoreTabs(){
@@ -3270,16 +3365,18 @@ async function renderComments(seq){
   const t0=performance.now(), g0=window.__gasN||0, k=cKey();
   if(!PL||PL.area!==k.area||PL.store!==k.store||PL.dept!==k.dept) HIST.span=8;
   let r;
+  const w=el.querySelector("table.cmt")?null:beeWait_(el,"A・PD を読んでいます…");   // 欄がまだ無い時だけ（出ている欄は消さない）
   try{ r=await loadPlace_(k,S.hist?HIST.span+PDCA_LOOKBACK:PDCA_LOOKBACK+1); }
   catch(e){
+    if(w) w.end();
     if(seq!=null&&seq!==NAV.seq) return;
     PL=null; const m=String(e&&e.message||e);
     if(e&&e.sessionExpired){ el.innerHTML=SESS_NOTE; return; }
-    el.innerHTML=m.includes("COMMENTS_SHEET_ID")
-      ? `<div class="note">コメント機能は初期化前です（管理者が GAS エディタで <b>setupCommentSheet</b> を実行すると有効になります）。</div>`
-      : `<div class="err">コメントを取得できません：${esc(m)}</div>`;
+    if(m.includes("COMMENTS_SHEET_ID")) el.innerHTML=`<div class="note">コメント機能は初期化前です（管理者が GAS エディタで <b>setupCommentSheet</b> を実行すると有効になります）。</div>`;   // 人が直す（ハチは出さない）
+    else beeFail_(el,e,()=>renderComments(NAV.seq),{title:"A・PD を読めませんでした"});
     return;
   }
+  if(w) w.end();
   if(seq!=null&&seq!==NAV.seq) return;   // 待っている間に別の所が押された（前の画面のコメントで上書きしない）
   PL=r; drawComments();
   // A・PD の欄が出るまでの時間と、サーバーへの往復の数（新しい 200 件だけ持つ）
@@ -3565,10 +3662,13 @@ function histMore_(){ HIST.span+=8; histApply_({more:true}); }
 async function histApply_(o){
   if(!PL||!$("cpanel")||!cmHere_()) return;
   if(S.hist&&PL.need<HIST.span+PDCA_LOOKBACK){                 // 履歴に要る週の行が足りない → 書きかけを送り終えてから、1回だけ読み足す
-    const pl=PL, k=cKey();
-    const hb=$("histBtn"); if(hb) hb.textContent="🕘 読み込み中…";
+    const pl=PL, k=cKey(), head=$("cpanel").querySelector(".cmhead");
+    let hw=$("histWait"); if(!hw){ hw=document.createElement("div"); hw.id="histWait"; if(head) head.after(hw); else $("cpanel").prepend(hw); }   // 押した釦の行のすぐ下で待つ。釦の字は替えない（待ちの表示は1つだけ）
+    const w=beeWait_(hw,"週ごとの履歴を読んでいます…");
     let r=null;
-    try{ await saveQ; r=await loadPlace_(k,HIST.span+PDCA_LOOKBACK); }catch(e){ toast("履歴を読めませんでした："+String(e&&e.message||e).slice(0,40),true); }
+    try{ await saveQ; r=await loadPlace_(k,HIST.span+PDCA_LOOKBACK); }
+    catch(e){ w.end(); if(PL!==pl||!S.hist) return; beeFail_(hw,e,()=>histApply_(o),{title:"履歴を読めませんでした"}); return; }   // 読むだけ＝「もう一度」で読み直す
+    w.end();
     if(PL!==pl) return;
     if(r) PL=r;
   }
@@ -3673,12 +3773,12 @@ function planAccept_(r){
   const me=r.me||{}, pr=loadPref_().role;
   PLAN.roleLabel=me.role==="本部"?(PLAN_ROLE_OF[ROLE_ALIAS[pr]||pr]||"本部"):(me.role||"");
 }
-function planRetryable_(e){ return !!(e&&(e.retry||e instanceof TypeError||/^HTTP 5\d\d/.test(String(e.message||"")))); }
+function planRetryable_(e){ return !!(e&&(e.retry||e.slow||e instanceof TypeError||/^HTTP 5\d\d/.test(String(e.message||"")))); }
 /* 読めなかった: 通信・混雑・時間切れ＝ハチと「もう一度」／断られた・鍵が違う＝字だけ（やり直しても変わらない） */
 function planFail_(e,retry){
   const host=$("planMain"); if(!host) return;
   const m=String(e&&e.message||e);
-  if(retry&&window.Mitsubachi){ host.innerHTML=""; Mitsubachi.error(host,{title:"読み込めませんでした",text:m,retryLabel:"もう一度",onRetry:()=>planLoad_()}); return; }
+  if(retry&&window.Mitsubachi){ host.innerHTML=""; Mitsubachi.error(host,{title:e&&e.slow?"時間がかかっています":"読み込めませんでした",text:m,retryLabel:"もう一度",onRetry:()=>planLoad_()}); return; }   // 30 秒で打ち切った（gsCall）も「もう一度」
   host.innerHTML=`<div class="perr">${esc(m)}<br><a class="btn" href="${esc(PLAN_BACK_URL)}" style="text-decoration:none;display:inline-block">← 計画へ戻る</a></div>`;
 }
 
@@ -3983,17 +4083,13 @@ function vplanToggle_(key){
   vplanDraw_({why:VP.open?"open":"close",land:!!VP.open});
 }
 /* 計画の単品（全部門）: その店の単品を1回で読む */
-async function vplanLoadAll_(store,seq){
+async function vplanLoadAll_(store,seq,on){
   const box=$("vplanBox"); if(!box) return;
-  const w=window.Mitsubachi?Mitsubachi.wait(box,{text:"この店の計画の単品を読み込んでいます…"}):null;
+  const w=beeWait_(box,"この店の計画の単品を読み込んでいます…",beeNext_(on));
   let r=null;
   try{ r=await capi("getPlanStore",store.full,smarecoFresh_()); }
-  catch(e){ if(w) w.end(); if(seq!==VP.seq) return; if(e&&e.sessionExpired){ box.innerHTML=SESS_NOTE; return; }
-    const m=String(e&&e.message||e);
-    if(window.Mitsubachi){ box.innerHTML=""; Mitsubachi.error(box,{title:"読み込めませんでした",text:m,retryLabel:"もう一度",onRetry:()=>vRenderBody()}); }
-    else box.innerHTML=`<div class="err">${esc(m)}</div>`;
-    return; }
-  if(w) w.end();
+  catch(e){ w.end(); if(seq!==VP.seq) return; beeFail_(box,e,()=>vRenderBody()); return; }
+  w.end();
   if(seq!==VP.seq) return;
   vplanAccept_(r,""); vplanDraw_();
 }
@@ -4031,7 +4127,7 @@ function toast(msg,bad){
 async function renderDataManage(){
   const v=$("view");
   v.innerHTML=`<div class="chips"><span>\u2699\uFE0F</span><b>データ管理</b><span class="lb">受払CSV・年度予算の取込（アップロード後、HQ側が自動処理）</span></div>`+
-    `<div class="cmcard"><div class="cmsechead">\uD83D\uDCCA 取込状況</div><div id="dmIp" aria-live="polite"></div><div class="ipsubhead">前の回の結果（本部 PC の取り込み）</div><div id="dmStatus" class="lb">読み込み中\u2026</div></div>`+
+    `<div class="cmcard"><div class="cmsechead">\uD83D\uDCCA 取込状況</div><div id="dmIp" aria-live="polite"></div><div class="ipsubhead">前の回の結果（本部 PC の取り込み）</div><div id="dmStatus" class="lb"></div></div>`+
     `<div class="cmcard"><div class="cmsechead">\uD83D\uDCE5 受払CSV 取込</div>`+
       `<div class="cmadd"><input type="file" id="dmUke" multiple accept=".csv"><button class="btn primary" id="dmUkeBtn" onclick="dmUpUke(this)">アップロード</button></div>`+
       `<div id="dmUkeTrack" aria-live="polite"></div><div id="dmUkeMsg"></div>`+
@@ -4328,7 +4424,11 @@ function ipTopHtml_(){
   return `<div class="ipline">✅ いまは取り込みをしていません。${last}${bgd}</div>${stop}`;
 }
 function ipPaint_(){
-  const top=$("dmIp"); if(top) top.innerHTML=ipTopHtml_();
+  const top=$("dmIp");
+  // はじめの1回（まだ何も読めていない）: 待ちはハチ（8 秒の字は部品）・30 秒で止めたら困り顔と「もう一度」。読めたあとの読み直しは、出ている字のまま（ハチは出さない）
+  if(top&&!IP.st&&(IP.busy||!IP.rerr)) beeWait_(top,"本部 PC の状況を読み込んでいます…");
+  else if(top&&!IP.st&&IP.rerr) beeFail_(top,IP.rerr==="通信"?{slow:true}:new Error("本部 PC の状況（status.json）を読めませんでした（"+IP.rerr+"）"),()=>ipRead_());
+  else if(top) beePut_(top,ipTopHtml_());
   const T=IP.T, box=T&&$(T.kind==="budget"?"dmBudTrack":"dmUkeTrack");
   if(box) box.innerHTML=ipTrackHtml_(T);
   IP.sig=ipSig_(Date.now()); ipTexts_(Date.now());
@@ -4505,6 +4605,61 @@ function fileB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r
    ③ボタンはスピナー付き「送信中…」に変え、押下を無効化 */
 /* ビルド表記はヘッダーの1か所だけを出所にする（二重管理で食い違わせない） */
 const BUILD=((document.querySelector("header .build")||{}).textContent||"").trim();   // 上の帯の build（2026-11-02 から .build の中だけ）
+/* ===== 新しい版の自動の読み直し（web-2026-12-17a・ナレッジ principles_web_frontend_cache_busting「3回目で仕組みにした」）=====
+   GitHub Pages は index.html を端末に最大10分覚えさせる＝公開しても前の画面が出る。ver.js（版の字だけ・公開の写しを作る台本が書く）を毎回ちがうアドレスで読み、
+   上の帯の build と比べる。本部用・店舗用（?mode=viewer）・計画の単品（?plan=）の全部の入口で同じ（同じ index.html）。
+   ・開いた直後でまだ何も押していない・書きかけの欄が無い → その場で1回だけ読み直す（アドレス＝入口・?plan=・# はそのまま）
+   ・使っている途中（タブに戻った・20分ごと）→ 上の帯に「新しい版があります」を1行＋［読み直す］（見ている所・書いている欄を勝手に消さない）
+   ・読み直してもまだ前の版（公開が行き渡る前）なら知らせだけ（sessionStorage に覚える＝くり返さない。覚えられない端末も知らせだけ）
+   ・スマレコの登録から戻った直後（from=smareco をアドレスから外した後）は知らせだけ（読み直すと名簿の読み直しの印を失う） */
+const WEB_VER=BUILD.replace(/^build\s+/,"");
+const VER={key:"hissuru_ver_reloaded",touched:false,at:Date.now(),why:"open",fromSm:false,last:0,timer:0};
+["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ VER.touched=true; },{capture:true,passive:true}));
+/* 書きかけ: 打っている欄（字を打って自動保存を待っている・打つ所にいる） */
+function verDraft_(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(button|submit|checkbox|radio|file)$/i.test(a.type||"")))) return true;
+  return [...document.querySelectorAll("textarea")].some(t=>!!t._t);
+}
+window.__hissuruVer=function(v){
+  v=String(v||"");
+  if(!/^web-\d{4}-\d{2}-\d{2}[a-z]$/.test(v)||!WEB_VER) return;   // 版の字の形だけ受ける
+  if(v===WEB_VER){ try{ sessionStorage.removeItem(VER.key); }catch(e){} verNoteHide_(); return; }
+  let tried="";
+  try{ tried=sessionStorage.getItem(VER.key)||""; }catch(e){ tried=v; }   // 覚えられない端末は、読み直さず知らせだけ
+  const fresh=VER.why==="open"&&!VER.touched&&Date.now()-VER.at<20000&&!VER.fromSm&&!verDraft_();
+  if(fresh&&tried!==v){ try{ sessionStorage.setItem(VER.key,v); }catch(e){} location.reload(); return; }
+  verNoteShow_(v);
+};
+function verCheck_(why){
+  if(why==="open"){ VER.fromSm=!!FROM_SMARECO;
+    if(!VER.timer) VER.timer=setInterval(()=>{ if(document.visibilityState==="visible") verCheck_("later"); },20*60*1000); }   // 使っている途中も 20 分ごと
+  if(why!=="open"&&Date.now()-VER.last<60000) return;   // 続けて何度も読まない（1分に1回まで）
+  VER.why=why||"later"; VER.last=Date.now();
+  // 毎回ちがうアドレス＝端末の覚えを通らない。同じ置き場（CSP の connect-src 'self' のまま）。中身は台本として動かさず、版の字だけを読む
+  fetch("ver.js?t="+Date.now(),{cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.text():"").then(t=>{
+    const m=/__hissuruVer\("([^"]{1,40})"\)/.exec(String(t).slice(0,400)); if(m) window.__hissuruVer(m[1]);
+  }).catch(()=>{});   // 無い（前の公開）・読めない＝何もしない
+}
+function verNoteShow_(v){
+  let n=$("verNote");
+  if(!n){ const hd=document.querySelector("header"); if(!hd) return;
+    hd.insertAdjacentHTML("beforeend",`<div class="vernote" id="verNote" role="status"><span id="verNoteText"></span><button type="button" class="btn" id="verReload" onclick="verReload_()">読み直す</button></div>`);
+    n=$("verNote"); }
+  $("verNoteText").textContent="新しい版があります（いま "+WEB_VER+" → 新 "+v+"）。";
+  n.hidden=false; setHdrH_();
+}
+function verNoteHide_(){ const n=$("verNote"); if(n&&!n.hidden){ n.hidden=true; setHdrH_(); } }
+/* ［読み直す］: 打っている欄を保存してから（待ち行列が空になるまで・15秒まで） */
+async function verReload_(){
+  const b=$("verReload"); if(b){ b.disabled=true; b.textContent="保存してから読み直します…"; }
+  document.querySelectorAll("textarea").forEach(t=>{ if(t._t){ clearTimeout(t._t); t._t=0; try{ cFlush(t); }catch(e){} } });
+  const t0=Date.now();
+  try{ let q; do{ q=saveQ; await Promise.race([q,new Promise(r=>setTimeout(r,15000-(Date.now()-t0)))]); }while(q!==saveQ&&Date.now()-t0<15000); }catch(e){}
+  location.reload();
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") verCheck_("later"); });
+window.addEventListener("pageshow",e=>{ if(e.persisted) verCheck_("later"); });   // 「戻る」で前の画面がそのまま戻った（boot は動かない）
 /* ===== ヒッスル利用ガイド（2026-11-12 作り直し）=====
    本文はサーバー（Guide.html＝唯一の原本）にあり、ログインした人だけが getGuide で受け取る。読む人（本部・店舗・管理者）は窓口がアカウントで決め、
    その人の節だけを届ける（画面は「店舗用の入口から開いた」ことだけを伝える）。フロント（GitHub Pages で公開）には本文を置かない＝ここは入れ物だけ。
@@ -4534,18 +4689,18 @@ async function openGuide(){
   o.id="guide";
   o.innerHTML=`<div class="gcard" role="dialog" aria-modal="true" aria-label="ヒッスル利用ガイド">`+
     `<div class="ghead"><span style="font-size:20px">📖</span>`+
-    `<div><h2>ヒッスル利用ガイド</h2><div class="gsub"><span class="gfor" id="gFor">読み込み中</span><span id="gVer">${esc(BUILD)}</span></div></div>`+
+    `<div><h2>ヒッスル利用ガイド</h2><div class="gsub"><span class="gfor" id="gFor"></span><span id="gVer">${esc(BUILD)}</span></div></div>`+
     `<span class="gnav"><button class="btn" id="gBackBtn" disabled onclick="gBack_()" title="目次で移る前の場所へ戻ります">← 戻る</button>`+
     `<button class="btn" onclick="gTop_()" title="ガイドのいちばん上へ">↑ いちばん上</button>`+
     `<button class="btn gclose" onclick="closeGuide()">閉じる</button></span></div>`+
     `<div class="glayout"><nav class="gtoc" id="gToc" aria-label="目次"></nav>`+
-    `<div class="gbody" id="gBody" tabindex="-1"><p class="gnote">ヒッスル利用ガイドを読み込んでいます…</p></div></div></div>`;
+    `<div class="gbody" id="gBody" tabindex="-1"></div></div></div>`;
   o.addEventListener("click",e=>{ if(e.target===o) closeGuide(); });   // 背景クリックで閉じる
   document.body.appendChild(o);
   document.addEventListener("keydown",guideEsc_);
   const body=$("gBody");
   body.focus&&body.focus();
-  const t0=performance.now();
+  const t0=performance.now(), w=beeWait_(body,"ヒッスル利用ガイドを読み込んでいます…");   // 本文の所の真ん中（読んであれば 0.3 秒より前に終わる＝出さない）
   // 店舗用の入口から開いたら店舗向けを頼む（窓口は、本部のアカウントのときだけ本部向けを返す）
   const want=S.viewMode==="viewer"?"store":"hq";
   try{
@@ -4555,14 +4710,15 @@ async function openGuide(){
     }
     const shots=await guideShots_();
     if(!$("guide")) return;
-    body.innerHTML=_guideCache.html;
+    beePut_(body,_guideCache.html);
     guideBuild_(body,shots);
     $("gFor").textContent=(GUIDE_FOR[_guideCache.aud]||"")+(_guideCache.admin?"・管理者":"");
     if(_guideCache.ver) $("gVer").textContent=_guideCache.ver+"・"+BUILD;
     window.__guideMs=Math.round(performance.now()-t0);   // 開いてから本文と写真の枠が出るまで（速さを数えるため）
   }catch(e){
+    w.end();
     if(e&&e.sessionExpired) return;   // ログインし直す画面を出してある（重ねて知らせない）
-    if($("guide")) body.innerHTML=`<div class="gwarn">ヒッスル利用ガイドを取得できませんでした：${esc(String(e&&e.message||e))}<br>時間をおいて再度お試しください。</div>`;
+    if($("guide")) beeFail_(body,e,()=>openGuide(),{title:"ヒッスル利用ガイドを読めませんでした"});
   }
 }
 /* 本文を組み立てる: 節に番号と id・目次・写真（番号の丸）・目次と本文の連動 */
@@ -4629,12 +4785,21 @@ function closeGuide(){
 }
 function guideEsc_(e){ if(e.key==="Escape") closeGuide(); }
 
+/* 送る間の幕（受払CSV・年度予算＝長い書き込み・30 秒で打ち切らない）。幕と地のあるカードは、ハチが出る時（0.3 秒後）に見せる。段の字は stage・何件目かは sub */
 function busyOverlay_(show, title, sub){
   let o=$("busyOverlay");
-  if(!show){ if(o) o.remove(); return; }
+  if(!show){ if(o){ beeEnd_($("busyBee")); o.remove(); } return; }
+  const t=title||"処理中です", st=sub||"画面を閉じずにお待ちください";
+  const cur=o&&$("busyBee")&&$("busyBee")._bee;
+  if(cur&&!cur.ended){ cur.stage(t,true); cur.sub(st); return; }   // 1件進んだ＝8 秒の字を数え直す
   if(!o){ o=document.createElement("div"); o.id="busyOverlay"; document.body.appendChild(o); }
-  o.innerHTML=`<div class="bcard"><span class="spin dark" style="width:26px;height:26px;border-width:3px;margin:0"></span>`+
-    `<div class="bttl">${esc(title||"処理中です")}</div><div class="bsub">${esc(sub||"画面を閉じずにお待ちください")}</div></div>`;
+  o.className="beehide"; o.innerHTML=`<div class="bcard"><div id="busyBee"></div></div>`;
+  beeWait_($("busyBee"),t,{place:"inline",sub:st,onShown:()=>o.classList.remove("beehide")});
+}
+function busyFail_(e,retry,title){
+  let o=$("busyOverlay"); if(!o){ o=document.createElement("div"); o.id="busyOverlay"; document.body.appendChild(o); }
+  beeEnd_($("busyBee")); o.className=""; o.innerHTML=`<div class="bcard"><div id="busyBee"></div></div>`;
+  beeFail_($("busyBee"),e,retry?()=>{ busyOverlay_(false); retry(); }:null,{title,place:"inline",close:()=>busyOverlay_(false)});
 }
 function upProgress_(host, names, title){
   const rows=names.map((n,i)=>`<div class="uprow wait" id="up_${i}"><span class="st">…</span><span>${esc(n)}</span></div>`).join("");
@@ -4820,10 +4985,10 @@ async function budPickOpen(rootId){
   await budPickLoad();
 }
 async function budPickLoad(){
-  const box=$("dmPick"); box.innerHTML=`<div class="lb" style="margin-top:6px">ドライブを読み込み中\u2026</div>`;
+  const box=$("dmPick"); beeWait_(box,"ドライブの一覧を読んでいます…",{place:"inline"});
   const cur=DP.stack[DP.stack.length-1];
-  try{ DP.cur=await capi("driveList",cur.id); budPickRender(); }
-  catch(e){ box.innerHTML=e&&e.sessionExpired?SESS_NOTE:`<div class="err">ドライブを開けません: ${esc(String(e&&e.message||e))}</div>`; }
+  try{ DP.cur=await capi("driveList",cur.id); beeEnd_(box); budPickRender(); }
+  catch(e){ beeFail_(box,e,()=>budPickLoad(),{title:"ドライブを開けませんでした",place:"inline"}); }
 }
 function budPickRender(){
   const d=DP.cur;
@@ -4939,7 +5104,7 @@ function vBackToGate(){ S.entered=false; renderViewerGate(); }
 async function renderViewerApp(){
   $("page").style.background="#E1F5FE";
   hdrSet_("viewer",`<button type="button" class="btn" id="vBack" onclick="vBackToGate()" title="お店と部門を選び直します">← 選び直す</button><button type="button" class="btn" id="vTop" onclick="glideTo_(0,()=>{})" title="いちばん上へ">↑ TOP</button>`);   // 戻る・TOP は上の帯（固定）に
-  const store=S.stores.find(x=>x.slug===S.storeTab);
+  const store=S.stores.find(x=>x.slug===S.storeTab), on=beeEnd_($("vbody"));   // 前の待ち（エリアを替えた）を引き継ぐ
   const areaSel=`<select onchange="vChangeArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?"selected":""}>${esc(a)}</option>`).join("")+`</select>`;
   const storeSel=`<select id="vaStore" onchange="vChangeStore(this.value)"><option value="__area__" ${S.storeTab==="__area__"?"selected":""}>エリア合計</option><option value="__all__" ${S.storeTab==="__all__"?"selected":""}>全店（まとめて）</option>`+S.stores.map(s=>`<option value="${esc(s.slug)}" ${s.slug===S.storeTab?"selected":""}>${esc(s.short)}</option>`).join("")+`</select>`;
   const deptSel=`<select onchange="vChangeDept(this.value)">`+vDeptOpts_(S.dept)+`</select>`;
@@ -4950,7 +5115,8 @@ async function renderViewerApp(){
     `<div class="selbar"><span class="lb">エリア</span>${areaSel}<span class="lb">店舗</span>${storeSel}<span class="lb">部門</span>${deptSel}<span class="lb">年月</span>${ymSel}<span class="lb">データ期間</span><select id="vSnap" onchange="vChangeSnap(this.value)"></select>`+
     `<span id="vSheetBox" style="margin-left:auto"></span></div>`+
     `<div id="printTitle"></div>`+
-    `<div id="vbody"><div class="note">読み込み中\u2026</div></div>`;
+    `<div id="vbody"></div>`;
+  beeWait_($("vbody"),"お店の表を読んでいます…",beeNext_(on));
   await vLoadSnaps();
   vRenderSheetBtn();
   vRenderBody();
@@ -4964,11 +5130,11 @@ function vRenderSheetBtn(){ const b=$("vSheetBox"); if(b) b.innerHTML=`<button c
 function nowStamp_(){ const d=new Date(),p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
 function vScopeLabel_(){ if(S.storeTab==="__area__")return "エリア合計"; if(S.storeTab==="__all__")return "全店"; const s=S.stores.find(x=>x.slug===S.storeTab); return s?s.short:""; }
 function printViewer_(){ const t=$("printTitle"); if(t) t.innerHTML=`<div class="ptitle">PDCA（ヒッスル） ${esc(S.area)}／${esc(vScopeLabel_())}／${esc(vDeptLabel_())}</div><div class="psub">${esc(snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())} ／ 閲覧・印刷用（書き込み不可）</div>`; window.print(); }
-async function vChangeArea(a){ S.area=a; try{const r=await API.stores(a,S.ym,S.snap);S.stores=r.stores||[];}catch(e){S.stores=[];} if(!S.stores.some(s=>s.slug===S.storeTab))S.storeTab=(S.stores[0]&&S.stores[0].slug)||""; renderViewerApp(); }
-async function vChangeStore(slug){ S.storeTab=slug; const chip=document.querySelector('.asgbar .chip.s'); if(chip) chip.textContent=vScopeLabel_(); await vLoadSnaps(); vRenderBody(); }
+async function vChangeArea(a){ S.area=a; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(a,S.ym,S.snap);S.stores=r.stores||[];}catch(e){S.stores=[];} if(!S.stores.some(s=>s.slug===S.storeTab))S.storeTab=(S.stores[0]&&S.stores[0].slug)||""; renderViewerApp(); }
+async function vChangeStore(slug){ S.storeTab=slug; const chip=document.querySelector('.asgbar .chip.s'); if(chip) chip.textContent=vScopeLabel_(); beeWait_($("vbody"),"お店の表を読んでいます…"); await vLoadSnaps(); vRenderBody(); }
 function vChangeDept(d){ S.dept=d; const chip=document.querySelector('.asgbar .chip.d'); if(chip) chip.textContent=vDeptLabel_(); vRenderBody(); }
-async function vChangeYm(y){ S.ym=y; try{const r=await API.stores(S.area,y,S.snap);S.stores=r.stores||[];}catch(e){} await vLoadSnaps(); vRenderBody(); }
-async function vChangeSnap(v){ S.snap=v; try{const r=await API.stores(S.area,S.ym,v);S.stores=r.stores||[];}catch(e){} vRenderBody(); }
+async function vChangeYm(y){ S.ym=y; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,y,S.snap);S.stores=r.stores||[];}catch(e){} await vLoadSnaps(); vRenderBody(); }
+async function vChangeSnap(v){ S.snap=v; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,S.ym,v);S.stores=r.stores||[];}catch(e){} vRenderBody(); }
 
 /* 店舗の方の閲覧・印刷（商品部の欄）。本部と同じ決まり（pdcaWeek_）・済の報告まで出す（🕘 履歴は出さない）・書けない */
 async function viewerApd_(store,plan){
@@ -4978,33 +5144,33 @@ async function viewerApd_(store,plan){
   return cmTableHtml_(v,P,{edA:false,edPD:false,res:false,labels:SEC_SETS["商品部詳細"],badges:false,tb:false})+cmTailHtml_(v,r,false);
 }
 async function vRenderBody(){
-  const b=$("vbody"); if(!b) return; b.innerHTML=`<div class="note">読み込み中…</div>`;
+  const b=$("vbody"); if(!b) return; beeWait_(b,"お店の表を読んでいます…");   // 店・部門・年月を替えた時から続く待ちは1つ（2つ作らない）
   const seq=++VP.seq; VP.blk=null; VPL=null;
   if(S.dept===VPLAN_ALL){   // 計画の単品（全部門）: その店の単品だけを1回で読む
     const store=S.stores.find(x=>x.slug===S.storeTab);
-    if(!store){ b.innerHTML=`<div class="note">計画の単品は、店舗を1つ選ぶと出ます（上の「店舗」で、お店を選んでください）。</div>`; return; }
-    b.innerHTML=`<div id="vplanBox"></div>`;
-    await vplanLoadAll_(store,seq); return;
+    if(!store){ beePut_(b,beeEmptyHtml_("お店を1つ選んでください","計画の単品は、上の「店舗」でお店を1つ選ぶと出ます。")); return; }
+    const on=beeEnd_(b); b.innerHTML=`<div id="vplanBox"></div>`;
+    await vplanLoadAll_(store,seq,on); return;
   }
-  if(!S.snap){ b.innerHTML=`<div class="note">データ期間がありません。年月・エリアを変えてお試しください。</div>`; return; }
+  if(!S.snap){ beePut_(b,beeEmptyHtml_("データ期間がありません","年月・エリアを変えてお試しください。")); return; }
   const section=(head,chipCls,chipTxt,inner)=>`<div class="cmcard"><div class="chips"><span class="chip ${chipCls}">${esc(chipTxt)}</span><b>${esc(head)}</b><span class="lb">${esc(snapLabelNow())}</span></div>${inner}</div>`;
-  const nodata=`<div class="note">この条件の実績データがありません。</div>`;
+  const nodata=beeEmptyHtml_("この条件の実績データがありません","");
   const areaHtml=async()=>{ const d=await API.detail(S.area,S.ym,S.snap,S.dept).catch(e=>isNoFile(e)?null:Promise.reject(e)); const apd=await viewerApd_(""); return section(`エリア合計（${S.area}／${S.dept}）`,"a",S.area,(d?renderSection(d):nodata)+`<div style="margin-top:10px"></div>`+apd); };
   const storeHtml=async(st,plan)=>{ const d=await API.detailStore(S.area,S.ym,S.snap,S.dept,st.slug).catch(e=>isNoFile(e)?null:Promise.reject(e)); const apd=await viewerApd_(st.full,plan); return section(`自店舗・自部門（${st.short}／${S.dept}）`,"s",st.short,(d?renderSection(d):nodata)+`<div style="margin-top:10px"></div>`+apd); };
   try{
-    if(S.storeTab==="__area__"){ b.innerHTML=await areaHtml(); }
-    else if(S.storeTab==="__all__"){
-      busyOverlay_(true,"全店をまとめています",`エリア合計＋${S.stores.length}店を読み込み中…（少しお待ちください）`);
-      try{
-        const area=await areaHtml();
-        const parts=await Promise.all(S.stores.map(st=>storeHtml(st).catch(e=>`<div class="cmcard"><div class="chips"><span class="chip s">${esc(st.short)}</span></div><div class="note">この店舗の読み込みに失敗しました。</div></div>`)));
-        b.innerHTML=area+parts.map(p=>`<div class="page-break"></div>`+p).join("");
-      } finally { busyOverlay_(false); }
+    if(S.storeTab==="__area__"){ const h=await areaHtml(); if(seq!==VP.seq) return; beePut_(b,h); }
+    else if(S.storeTab==="__all__"){   // 全店: 本文の所のハチのカードに、何店目かを出す（幕は出さない＝選ぶ帯は出したまま）
+      const w=beeWait_(b,"全店をまとめています…"), N=S.stores.length; let k=0;
+      w.sub(`エリア合計＋${N}店を読んでいます（0/${N}）`);
+      const area=await areaHtml();
+      const parts=await Promise.all(S.stores.map(st=>storeHtml(st).catch(e=>`<div class="cmcard"><div class="chips"><span class="chip s">${esc(st.short)}</span></div>${beeEmptyHtml_("この店舗は読み込めませんでした","「選び直す」で、この店だけを開き直してください。")}</div>`).then(h=>{ k++; if(seq===VP.seq) w.sub(`エリア合計＋${N}店を読んでいます（${k}/${N}）`); return h; })));
+      if(seq!==VP.seq) return;
+      beePut_(b,area+parts.map(p=>`<div class="page-break"></div>`+p).join(""));
     }
-    else { const store=S.stores.find(x=>x.slug===S.storeTab); if(!store){ b.innerHTML=nodata; return; }
+    else { const store=S.stores.find(x=>x.slug===S.storeTab); if(!store){ beePut_(b,nodata); return; }
       const sh=await storeHtml(store,true), ah=await areaHtml(); if(seq!==VP.seq) return;
-      b.innerHTML=sh+`<div id="vplanBox"></div>`+ah; vplanDraw_(); }
-  }catch(e){ b.innerHTML=e&&e.sessionExpired?SESS_NOTE:`<div class="err">データを取得できません：${esc(String(e&&e.message||e))}</div>`; }
+      beePut_(b,sh+`<div id="vplanBox"></div>`+ah); vplanDraw_(); }
+  }catch(e){ if(seq!==VP.seq) return; beeFail_(b,e,()=>vRenderBody()); }
 }
 
 /* \u2500\u2500 スプレッドシート即時生成（GAS即時生成方式） \u2500\u2500 */
@@ -5017,13 +5183,15 @@ function bulkSheetSpec(area,dept){
   return { fileName:`PDCA会議_${area}_${dept}_${S.ym}_${sp}`, tabs };
 }
 async function openSheet(spec,btn,msgEl){
-  if(btn) btn.disabled=true; const restore=btn?btn.textContent:""; if(btn) btn.textContent="生成中\u2026";
-  if(msgEl) msgEl.innerHTML=`<span class="lb">スプレッドシートを生成中\u2026（数秒かかります）</span>`;
+  if(btn) btn.disabled=true;
+  if(msgEl) msgEl.innerHTML="";
+  busyOverlay_(true,"会議用のスプレッドシートを作っています…","数秒かかります。画面を閉じずにお待ちください");
   try{ const r=await capi("buildPdcaSheet",spec);
+    busyOverlay_(false);
     if(msgEl) msgEl.innerHTML=`<a class="btn primary" href="${esc(safeUrl_(r.url))}" target="_blank" rel="noopener" style="text-decoration:none">\uD83D\uDCD7 スプレッドシートを開く</a>`;
     try{ window.open(r.url,"_blank"); }catch(e){}
-  }catch(e){ if(msgEl) msgEl.innerHTML=`<span class="err">生成に失敗: ${esc(String(e&&e.message||e))}</span>`; }
-  finally{ if(btn){ btn.disabled=false; btn.textContent=restore; } }
+  }catch(e){ if(e&&e.sessionExpired){ busyOverlay_(false); return; } busyFail_(e,()=>openSheet(spec,btn,msgEl),"スプレッドシートを作れませんでした"); }
+  finally{ if(btn) btn.disabled=false; }
 }
 async function bulkOpenSheet(btn){
   if(!S.stores.length){ try{const r=await API.stores(S.area,S.ym,S.snap);S.stores=r.stores||[];}catch(e){} }
@@ -5256,8 +5424,8 @@ async function wkView_(seq){
   const deptSel=showDept?`<span class="lb">部門</span><select onchange="onDept(this.value)"><option value="${ALL_DEPT}" ${isAll_(S.dept)?"selected":""}>全部門（計）</option>`+
     S.meta.departments.map(d=>`<option value="${esc(d)}" ${d===S.dept?"selected":""}>${esc(d)}</option>`).join("")+`</select>`:"";
   v.innerHTML=`<div class="selbar"><span class="lb">エリア</span>${areaSel}<span class="lb">週</span>${wkSel}${deptSel}${wkSelRight_()}</div>`+
-    `<div id="storetabs"></div><div id="scope"></div><div id="body"><div class="note">読み込み中…</div></div>`;
-  const b=$("body");
+    `<div id="storetabs"></div><div id="scope"></div><div id="body"></div>`;
+  const b=$("body"), bw=beeWait_(b,"週の表を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;
   try{
     let am=wkAreaMeta_(); if(!am) throw new Error("このエリアの週の表はありません。");
     const ordP=storeOrder_(S.area);   // 店の並び（「店を替える」タブと同じ一覧）を、週の表と同時に読む（覚えていれば往復なし）
@@ -5281,11 +5449,13 @@ async function wkView_(seq){
       ((S.mode==="商品部詳細"||S.mode==="運営部詳細")?`<div class="allnote" style="margin:0 0 12px"><span>✎ A・PD は、累計（月初から）の画面で書きます。</span><button class="btn"${wkGo_({view:"cum"},"","累計")}>累計の画面へ</button></div>`:"")+
       wkTermsHtml_();
     if(seq!==NAV.seq) return;
-    b.innerHTML=`<div class="wk">${cxw}${html}</div>`;
+    beePut_(b,`<div class="wk">${cxw}${html}</div>`);
     wkDraw_();
   }catch(e){
     if(seq!==NAV.seq) return;
-    b.innerHTML=e&&e.sessionExpired?SESS_NOTE:`<div class="note">${esc(String(e&&e.message||e))}</div>`;
+    bw.end();
+    if(/週の表はありません/.test(String(e&&e.message||e))) beePut_(b,beeEmptyHtml_("このエリアの週の表はまだありません","累計（月初から）の画面で見られます。"));
+    else beeFail_(b,e,()=>show_({why:"もう一度"}),{empty:{title:"この週の表はまだありません",text:"週を替えるか、累計（月初から）の画面で見てください。"}});
   }
   land_(seq);
 }
