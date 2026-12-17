@@ -172,6 +172,33 @@
   .cmmark{font-size:13px;color:var(--sky700);padding-top:2px;}
   .cmtext{font-size:13px;white-space:pre-wrap;line-height:1.5;}
   .cmmeta{font-size:11px;color:var(--muted);margin-top:2px;}
+  /* 12-18a: 1つの流れ（本部と店長）。名前の色＝書いた人の立場（.prole）・左の帯＝見ている数字の印（受払＝緑・年間計画＝紫。立場の青・橙と別の色） */
+  .cmb{border-left:4px solid transparent;padding-left:6px;}
+  .cmb.u,textarea.cmcell.u{border-left:4px solid #0d9488;}
+  .cmb.k,textarea.cmcell.k{border-left:4px solid #7c3aed;}
+  .cmbs{display:inline-block;font-size:11px;font-weight:600;line-height:17px;border-radius:5px;padding:0 6px;margin-left:6px;border:1px dashed #94a3b8;background:#fff;color:#475569;font-family:inherit;vertical-align:baseline;}
+  button.cmbs{cursor:pointer;min-height:20px;}
+  .cmbs.u{border:1px solid #0d9488;color:#0f766e;background:#f0fdfa;}
+  .cmbs.k{border:1px solid #7c3aed;color:#6d28d9;background:#f5f3ff;}
+  .cmdp{display:inline-block;font-size:11px;font-weight:600;line-height:17px;border-radius:5px;padding:0 5px;margin-right:4px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;}
+  .cmdp.w{background:#fff7ed;border-color:#fed7aa;color:#7c2d12;}
+  .cmleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#475569;margin:6px 0 0;}
+  .cmleg .prole{margin-right:2px;}
+  .cmbd{display:inline-block;width:4px;height:13px;vertical-align:-2px;margin:0 2px 0 4px;}
+  .cmbd.u{background:#0d9488;} .cmbd.k{background:#7c3aed;}
+  .cmdsel{font-size:12px;color:#334155;margin:0 0 4px;}
+  .cmdsel select{font-size:12.5px;padding:1px 4px;max-width:100%;}
+  @media (max-width:760px){   /* 狭い窓: A・PD の表を窓の幅に収める（ページを横に送らない） */
+    table.cmt{table-layout:fixed;}
+    table.cmt th,table.cmt td{padding:5px 4px;overflow-wrap:anywhere;}
+    table.cmt th:first-child{width:22px !important;} table.cmt th:nth-child(2),table.cmt th:nth-child(3){width:auto !important;} table.cmt th:last-child{width:46px !important;}
+    .cmres{padding:2px 4px;font-size:11px;}
+  }
+  .cmflat{margin-top:4px;}
+  /* 本部の画面の「この週に店長が書いた」印（橙の点＋件数） */
+  .lm{display:inline-flex;align-items:center;gap:3px;margin:0 4px 0 1px;font-size:11px;font-weight:700;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;border-radius:9px;padding:0 6px;line-height:18px;font-family:inherit;cursor:pointer;align-self:center;}
+  .lm::before{content:"";width:7px;height:7px;border-radius:50%;background:#ea580c;display:inline-block;}
+  .allnote .btn .lm{cursor:inherit;margin-left:5px;}
   .cmbtns{display:flex;gap:4px;margin-top:2px;} .cmbtns .btn{padding:2px 8px;font-size:12px;}
   .cmadd{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;}
   .cmcell{width:100%;min-height:26px;border:none;background:transparent;font-family:inherit;font-size:13px;line-height:1.5;resize:none;padding:2px 3px;outline:none;box-sizing:border-box;display:block;}
@@ -656,35 +683,24 @@
   .pside .parea{font-size:12px;font-weight:700;color:#334155;padding:8px 6px 2px;border-top:1px solid var(--border);margin-top:4px;}
   .pside button.pplace{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;border-radius:7px;padding:6px 8px;min-height:32px;font-size:14px;font-family:inherit;color:#0f172a;cursor:pointer;}
   .pside button.pplace:hover{background:var(--sky50);}
-  .pside button.pplace.on{background:#0284c7;color:#fff;font-weight:700;}
   .pside button.pplace .pnm{flex:1 1 auto;min-width:0;}
   .pside button.pplace .pmk{flex:0 0 auto;font-size:12px;min-width:1.4em;text-align:center;color:#64748b;}
   .pside button.pplace .pmk.w{color:#0369a1;font-weight:700;}
-  .pside button.pplace .pmk.o{color:#b45309;}
-  .pside button.pplace.on .pmk{color:#fff;}
-  .pside button.pplace .pme{flex:0 0 auto;font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px;}
-  .pside .plegend{font-size:11.5px;color:var(--muted);padding:8px 6px 2px;border-top:1px solid var(--border);margin-top:6px;line-height:1.7;}
+  .pside button.pplace:disabled{color:#94a3b8;cursor:default;background:none;}
+  .plan table.psum td:first-child{white-space:normal;}
+  .vplan .vprow{margin:0 0 4px;line-height:1.55;}
+  .vplan .vpwho{font-size:11px;color:var(--muted);}
   #planMain{--mb-place-min:min(60vh,520px);min-width:0;}
   .phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;}
   .phead h2{font-size:21px;margin:0;font-weight:800;}
   .phead .pkey{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:6px;padding:1px 8px;white-space:nowrap;}
   .phead .pdept{font-size:13px;color:#334155;}
   .pwho{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:13.5px;color:#334155;}
-  .pweek{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;}
-  .pweek .btn{font-size:14px;min-height:34px;}
-  .pweek .pwl{font-size:16px;font-weight:700;}
-  .pweek .pwnow{font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:#dcfce7;color:#166534;}
-  .pweek .pwpast{font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:#e2e8f0;color:#334155;}
-  .pcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:10px;align-items:start;}
-  @media (min-width:1600px){ .pcols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);} }
   .plan .cmcard{margin:0;}
-  .plan table.cmt thead th{position:sticky;top:calc(var(--hdrH,46px) + var(--pnavH,58px));z-index:3;}
-  .plan table.cmt td.cmmark,.plan table.cmt thead th:first-child{position:sticky;left:0;z-index:2;}
-  .plan table.cmt thead th:first-child{z-index:4;}
   .prole{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin-right:4px;line-height:17px;vertical-align:baseline;}
-  .prole.mgr{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+  .prole.mgr{background:#ffedd5;color:#9a3412;border:1px solid #fdba74;}
   .prole.hq{background:#e0f2fe;color:#075985;border:1px solid #bae6fd;}
-  .prole.adm{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;}
+  .prole.adm{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;}
   table.psum{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed;}
   table.psum th{position:sticky;top:calc(var(--hdrH,46px) + var(--pnavH,58px));z-index:3;background:var(--bg-muted);color:#334155;font-weight:700;text-align:left;padding:6px 8px;border:1px solid var(--border);border-width:1px 1px 1px 0;}
   table.psum th:first-child,table.psum td:first-child{position:sticky;left:0;z-index:2;border-left-width:1px;}
@@ -692,12 +708,9 @@
   table.psum td{border:1px solid var(--border);border-width:0 1px 1px 0;padding:6px 8px;vertical-align:top;background:#fff;overflow-wrap:anywhere;}
   table.psum td:first-child{border-left-width:1px;font-weight:700;white-space:nowrap;}
   table.psum tr.parearow td{background:#f8fafc;color:#334155;font-size:12px;font-weight:700;padding:4px 8px;}
-  table.psum tr.pgo{cursor:pointer;}
-  table.psum tr.pgo:hover td{background:#f0f9ff;}
-  table.psum tr.pcur td{background:#e0f2fe;}
-  table.psum tr.pcur td:first-child{box-shadow:inset 4px 0 0 #0284c7;}
   table.psum .pnone{color:#94a3b8;}
   table.psum .pmore{color:var(--muted);font-size:11.5px;}
+  table.psum.pv col.c1{width:120px;} table.psum.pv col.c2{width:76px;} table.psum.pv col.c3{width:44px;} table.psum.pv col.c5{width:220px;}
   .psumhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;}
   .psumhead b{font-size:15px;}
   .psumhead .lb{font-size:12.5px;color:var(--muted);}
@@ -710,15 +723,7 @@
   .pneed .pnacct{font-size:13px;color:#475569;margin-top:4px;}
   .vplan table.psum th{top:var(--hdrH,46px);}
   .vplan table.psum td:first-child{white-space:normal;}
-  .vplan table.psum tr.vpedit td{position:static;background:#f8fafc;padding:8px;font-weight:400;}
-  .vplan table.psum .pmk{display:inline-block;min-width:1.4em;text-align:center;font-size:12px;color:#64748b;}
-  .vplan table.psum .pmk.w{color:#0369a1;font-weight:700;}
-  .vplan table.psum .pmk.o{color:#b45309;}
   .vplan .vpnote{font-size:13px;color:#334155;margin:6px 0;}
-  .vplan .vpneed{border-left:4px solid #0284c7;background:#f0f9ff;border-radius:8px;padding:8px 12px;margin:6px 0 8px;font-size:13.5px;line-height:1.7;}
-  .vplan .vpneed .btn{margin-left:6px;text-decoration:none;display:inline-flex;align-items:center;}
-  .vplan .vpleg{border-top:0;margin-top:4px;padding-left:0;}
-  .vped .cmhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:4px;}
   .aifoot{max-width:1400px;margin:0 auto;padding:10px 16px 18px;text-align:right;font-size:11px;color:#94a3b8;}
   .aifoot.wide{max-width:none;}
   @media (max-width:760px){
@@ -729,15 +734,17 @@
     .pnav .crumbs{display:none;}   /* 狭い窓: 帯は札だけ（いまここは、すぐ下の見出しと週の札に出ている）。帯を低くして本文を広く */
     .phead h2{font-size:18px;}
     table.psum{font-size:12.5px;}
+    table.psum.pv col.c1{width:64px;} table.psum.pv col.c2{width:50px;} table.psum.pv col.c3{width:30px;} table.psum.pv col.c5{width:96px;}
+    table.psum.pv td{overflow-wrap:anywhere;word-break:break-all;} table.psum.pv td:first-child{white-space:normal;}
     table.psum th,table.psum td{padding:5px 6px;}
   }
-  @media print{ .pnav,.pside,.pweek .btn,.aifoot{display:none !important;} .plan{display:block;} }
+  @media print{ .pnav,.pside,.aifoot{display:none !important;} .plan{display:block;} .lm,button.cmbs{display:none !important;} }
 </style>
 </head>
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-17c</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-18a</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -1493,8 +1500,8 @@ async function allDetail_(slug){
 }
 /* 全部門の画面で A・PD の欄の代わりに出す一言と、部門を選ぶ近道（押すとその部門の欄へ） */
 function allDeptNote_(){
-  const who=S.mode==="運営部詳細"?"運営部":"商品部";
-  return `<div class="allnote"><span>✎ ${who}の A・PD は部門ごとです。部門を選ぶと、ここに出ます${S.viewMode==="viewer"?"":"（書ける担当は、そのまま書けます）"}：</span>`+
+  const who=S.mode==="運営部詳細"&&S.viewMode!=="viewer"?"運営部":"商品部";
+  return `<div class="allnote"><span>✎ ${who}の A・PD の部門ごとの欄は、部門を選ぶと出ます${S.viewMode==="viewer"?"":"（書ける担当は、そのまま書けます）"}：</span>`+
     S.meta.departments.map(d=>`<button class="btn" data-go="cdept" data-a="${esc(d)}" data-k="n:${esc(d)}">${esc(d)}</button>`).join("")+`</div>`;
 }
 
@@ -2647,7 +2654,7 @@ function goBack_(){
 }
 window.addEventListener("popstate",e=>{
   const h=e.state&&e.state.hissuru;
-  if(!h||!S.entered||S.viewMode==="viewer"||S.viewMode==="plan") return;   // 計画の単品は、自分の戻る（planGo_）
+  if(!h||!S.entered||S.viewMode==="viewer"||S.viewMode==="plan") return;   // 計画の単品の画面は、ブラウザの戻るのまま
   const cur=viewState_(), nv=Object.assign({},h.v,{hist:!!h.v.hist});
   const onlyHist=cur.hist!==nv.hist&&Object.keys(cur).every(k=>k==="hist"||cur[k]===nv[k]);
   Object.assign(S,nv); NAV.trail[h.d]=nv;
@@ -2664,8 +2671,11 @@ document.addEventListener("click",e=>{
   if(j){ e.preventDefault(); const el=$(j.dataset.jump); if(el) glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el)); return; }
   // 第3便: A・PD の欄（済・戻す・消す）と 🕘 履歴（マス・週の見出し）
   const q=s=>e.target.closest&&e.target.closest(s);
-  const cr=q("[data-cres]"); if(cr){ if(cr.closest("#planApp")) planResolve_(cr.dataset.cres,cr.dataset.on==="1",PPL); else if(cr.closest("#vplan")) planResolve_(cr.dataset.cres,cr.dataset.on==="1",VPL); else cResolve(cr.dataset.cres,cr.dataset.on==="1"); return; }
-  const cd=q("[data-cdel]"); if(cd){ if(cd.closest("#planApp")) planDel_(cd.dataset.cdel,PPL); else if(cd.closest("#vplan")) planDel_(cd.dataset.cdel,VPL); else cDel(cd.dataset.cdel); return; }
+  const cr=q("[data-cres]"); if(cr){ cResolve(cr.dataset.cres,cr.dataset.on==="1"); return; }
+  const cd=q("[data-cdel]"); if(cd){ cDel(cd.dataset.cdel); return; }
+  const pj=q("[data-pjump]"); if(pj){ planJump_(pj.dataset.pjump); return; }   // 計画の単品: 左の場所 → その場所の行
+  const cb=q("[data-cbasis]"); if(cb){ cBasis_(cb.dataset.cbasis); return; }   // 見ている数字の札（1回押すだけ）
+  const lmb=q("[data-lm]"); if(lmb){ lmGo_(lmb.dataset.lm,lmb.dataset.lmd); return; }   // 店長が書いた印 → その店×部門の A・PD
   const hc=q("[data-hk]"); if(hc){ histShow_(hc.dataset.hk,+hc.dataset.hj,hc); return; }
   const hw=q("[data-hweek]"); if(hw){ histGoWeek_(+hw.dataset.hweek); return; }
   if(q("[data-wgo]")) return;   // 行の中の 🔎 の印（data-wgo）を押した＝印の方だけ（行を押して下りるのはしない）
@@ -2746,7 +2756,7 @@ function land_(seq){
   if(o.why==="入室"){ revealDept_(); return; }   // 入ったときは動かさない（担当の部門の行だけ、表の中で見せる）
   if(o.land==="comments"){
     const el=$("cpanel"); if(el) glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el));
-    navToast_("→ "+(S.mode==="運営部詳細"?"運営部":"商品部")+"の A・PD（"+deptLabel_(S.dept)+"）");
+    navToast_("→ "+(S.mode==="運営部詳細"?"運営部":"商品部")+"の A・PD（"+(isAll_(S.dept)?"店全体":deptLabel_(S.dept))+"）");
     return;
   }
   if(o.land==="wk"){ const el=byKey_(o.from); if(el){ glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el)); navToast_("→ "+describe_(viewState_())); return; } }   // 週間: 同じ画面の中で替えたときは、押した所（図・表・問い）へ着く
@@ -2874,7 +2884,7 @@ async function refreshView(){
   await loadSnaps(); if(seq!==NAV.seq) return;
   prefetchBody_();   // 表を、店の一覧と同時に読み始める（2026-11-01・期間 → 店の一覧 → 表の3本を順に待たない）
   await loadStores(); if(seq!==NAV.seq) return;
-  drawStoreTabs(); drawScope(); drawNav_();
+  drawStoreTabs(); lmLoad_(); drawScope(); drawNav_();
   if(TREE.includes(S.mode)) renderAppTreeSubs_();
   await drawBody(seq); if(seq!==NAV.seq) return;
   land_(seq);
@@ -2957,13 +2967,14 @@ async function drawBody(seq){
     beePut_(b,`<div id="tblBox">${html}</div>`);
     afterTable_();
     // コメント（G2）: 商品部詳細/運営部詳細（エリア合計・店舗タブとも表示。編集可否は canEditSec が判定）
-    if((S.mode==="商品部詳細"||S.mode==="運営部詳細")&&isAll_(S.dept)){
-      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px">${allDeptNote_()}</div>`);   // 全部門では A・PD を読まない・書かない
+    if((S.mode==="商品部詳細"||S.mode==="運営部詳細")&&!cmHere_()){
+      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px">${allDeptNote_()}</div>`);   // エリア合計の全部門・運営部の全部門は A・PD を読まない・書かない（部門の近道だけ）
     }
     else if(S.mode==="商品部詳細"||S.mode==="運営部詳細"){
-      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px"></div>`);
+      b.insertAdjacentHTML("beforeend",`<div id="cpanel" style="margin-top:14px"></div>`+(isAll_(S.dept)?`<div style="margin-top:8px">${allDeptNote_()}</div>`:""));   // 全部門で店を選んでいる＝店全体の欄（12-18a）と部門の近道
       renderComments(seq);
     }
+    lmDeptMarks_();
   }catch(e){
     if(seq!=null&&seq!==NAV.seq) return;
     cxProg_(null);
@@ -3086,7 +3097,51 @@ function drawStoreTabs(){
   if(!STORE_MODES.includes(S.mode)||!S.stores.length){ el.innerHTML=""; return; }
   el.innerHTML=`<div class="tabs2"><span class="lb" style="align-self:center;margin-right:4px">店を替える</span>`+
     `<button class="${S.storeTab==='__total__'?'on':''}" data-k="t:__total__" onclick="onStore('__total__')">エリア合計</button>`+
-    S.stores.map(s=>`<button class="${S.storeTab===s.slug?'on':''}" data-k="t:${esc(s.slug)}" onclick="onStore('${esc(s.slug)}')">${esc(s.short)}</button>`).join("")+`</div>`;
+    S.stores.map(s=>`<button class="${S.storeTab===s.slug?'on':''}" data-k="t:${esc(s.slug)}" onclick="onStore('${esc(s.slug)}')">${esc(s.short)}</button>${lmStoreBadge_(s)}`).join("")+`</div>`;
+}
+/* ── 本部の画面の「この週に店長が書いた」印（12-18a・PO「店長の書き込みを本部で見落とさない」）──
+   エリア×データ期間で1回だけ読む（getLeadMarks・本部のドメイン）。店のタブ・部門を選ぶ所・全部門の部門の近道に、橙の点＋件数。
+   押すと、その店×部門の A・PD の欄へ（新しい画面は作らない）。読めなければ印を出さない（画面はいままでどおり使える）。1分たてば読み直す */
+const LM={key:"",by:null,seq:0,t:0};
+function lmKey_(){ return S.area+"|"+S.ym+"|"+s8(S.snap); }
+async function lmLoad_(){
+  if(S.viewMode!=="hq"||!S.snap||!STORE_MODES.includes(S.mode)) return;
+  const k=lmKey_();
+  if(LM.key===k&&Date.now()-LM.t<60000){ if(LM.by) lmApply_(); return; }
+  LM.key=k; LM.by=null; LM.t=Date.now(); const my=++LM.seq;
+  let r=null; try{ r=await capi("getLeadMarks",S.area,S.ym,s8(S.snap)); }catch(e){ if(my===LM.seq) LM.key=""; return; }
+  if(my!==LM.seq||lmKey_()!==k) return;
+  const by={}; ((r&&r.marks)||[]).forEach(m=>{ const o=(by[m.store]=by[m.store]||{}); o[m.dept]=(o[m.dept]||0)+(+m.n||0); });
+  LM.by=by; lmApply_();
+}
+/* 店（正式の名前）× 部門の件数。dept 無し＝その店の全部 */
+function lmOf_(full,dept){ const o=LM.by&&LM.by[full]; if(!o) return 0; if(dept==null) return Object.keys(o).reduce((a,k)=>a+o[k],0); return o[dept]||0; }
+/* 店のタブの横の印: 押すと、その店の店長の行がある所（1つの部門だけ＝その部門・ほか＝全部門〈店全体の欄〉）へ */
+function lmStoreBadge_(s){
+  const n=lmOf_(s.full); if(!n) return "";
+  const ds=Object.keys(LM.by[s.full]||{}), go=ds.length===1&&ds[0]!==CMT_WIDE?ds[0]:ALL_DEPT;
+  return `<button type="button" class="lm" data-lm="${esc(s.slug)}" data-lmd="${esc(go)}" title="この週に店長が書いた A・PD が ${n} 件（押すと、その欄へ）" aria-label="${esc(s.short)}・店長が書いた A・PD ${n} 件">${n}</button>`;
+}
+/* 部門を選ぶ所（選ぶ帯の部門・全部門の部門の近道）に、いまの店の部門ごとの件数（店を選んでいるときだけ） */
+function lmDeptMarks_(){
+  const st=(S.stores||[]).find(x=>x.slug===S.storeTab), full=st?st.full:"";
+  const sel=document.querySelector('.selbar select[onchange^="onDept"]');
+  if(sel) [...sel.options].forEach(op=>{
+    const d=op.value; if(!op.dataset.base) op.dataset.base=op.textContent;
+    const n=full?(isAll_(d)?lmOf_(full,CMT_WIDE):lmOf_(full,d)):0;
+    op.textContent=op.dataset.base+(n?`　● 店長 ${n}`:"");
+  });
+  document.querySelectorAll('.allnote [data-go="cdept"]').forEach(b=>{
+    const old=b.querySelector(".lm"); if(old) old.remove();
+    const n=full?lmOf_(full,b.dataset.a):0;
+    if(n) b.insertAdjacentHTML("beforeend",`<span class="lm" title="この週に店長が書いた A・PD が ${n} 件">${n}</span>`);
+  });
+}
+function lmApply_(){ drawStoreTabs(); lmDeptMarks_(); }
+function lmGo_(slug,dept){
+  const patch={mode:"商品部詳細",storeTab:slug,dept:dept||ALL_DEPT};
+  if(S.mode===patch.mode&&S.storeTab===slug&&S.dept===patch.dept){ const el=$("cpanel"); if(el) glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el)); return; }
+  nav_(patch,{from:"t:"+slug,why:"店長が書いた印",land:"comments"});
 }
 function onStore(slug){ if(slug===S.storeTab) return; nav_({storeTab:slug},{from:"t:"+slug,why:"店のタブ"}); }
 function storeNote(s){
@@ -3121,9 +3176,11 @@ const SEC_SETS={
   "運営部詳細":[{k:"UA",icon:"✅",label:"A：改善アクション（運営部・前の週までの PD）"},{k:"UPD",icon:"🚶",label:"PD：計画と実行（運営部）"}]
 };
 const CM_MODES=["商品部詳細","運営部詳細"];
-/* A・PD の欄（と 🕘 履歴）がある画面か。全部門（計）の画面には欄が無い（部門ごとの欄のため・読まない・書かない） */
-function cmHere_(){ return CM_MODES.includes(S.mode)&&!isAll_(S.dept); }
-function SECS(){ return SEC_SETS[S.mode]||SEC_SETS["商品部詳細"]; }
+/* 店全体の行の部門（窓口の CMT_STORE_WIDE と同じ字・12-18a）。店長の既定。その店のどの部門の欄にも出る */
+const CMT_WIDE="店全体";
+/* A・PD の欄（と 🕘 履歴）がある画面か。全部門（計）は、商品部詳細で店を選んでいるときだけ＝店全体の欄（エリア合計・運営部の全部門には欄が無い） */
+function cmHere_(){ return CM_MODES.includes(S.mode)&&(!isAll_(S.dept)||(S.mode==="商品部詳細"&&S.storeTab!=="__total__")); }
+function SECS(){ return (PL&&PL.viewer)?SEC_SETS["商品部詳細"]:(SEC_SETS[S.mode]||SEC_SETS["商品部詳細"]); }
 function pair_(){ const s=SECS(); return {a:s[0].k,pd:s[1].k}; }
 const MARKS=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮"];
 /* PL＝いま開いている場所（エリア・店・部門）の行と週の並び（getCommentPlace で1回に読む）。
@@ -3139,34 +3196,54 @@ function mockNow(){ return new Date().toISOString().slice(0,19).replace("T"," ")
 function mockPlace_(r){ return [r.area,r.store||"",r.dept].join("|"); }
 function mockPair_(s){ return (s==="UA"||s==="UPD")?"U":"S"; }
 function mockKey_(r){ return [r.year_month,r.snapshot8,r.area,r.store||"",r.dept].map(v=>String(v==null?"":v)).join("|"); }
-/* サーバー（Code.gs）と同じ決まりの、手元だけのまね（店舗のアカウントの扱いは試験 test_code_gs.js で確かめる） */
+/* サーバー（Code.gs）と同じ決まりの、手元だけのまね（だれが書けるか・店長の自店の確かめは窓口の試験 test_flow_1218a.js で確かめる）。
+   手元で店長として試すときは localStorage の mock_lead に店の正式の名前を入れる（空＝本部） */
+function mockLead_(){ try{ return localStorage.getItem("mock_lead")||""; }catch(e){ return ""; } }
+function mockMe_(store,dept){
+  const lead=mockLead_();
+  if(!lead) return {can:true,canU:true,role:"本部",store:"",storeShort:"",own:false};
+  const can=!!store&&store===lead;
+  return {can,canU:false,role:"店長",store:"901",storeShort:"見本の店",own:true,msg:can?"":"書けるのは、あなたの店（見本の店）の A・PD だけです（エリア合計・ほかの店は見るだけ）"};
+}
 function mockApi(fn,args){
-  if(/PlanComment$|^getPlanPlace$|^getPlanStore$/.test(String(fn))) return mockPlan_(fn,args);   // 計画の単品（作り物の店）
-  const rows=mockRows(), SECS4=["A","PD","UA","UPD"];
-  if(fn==="getCommentPlace"){ const [area,store,dept,from]=args, want=[area,store||"",dept].join("|");
-    const mine=rows.filter(r=>!r.deleted_at&&mockPlace_(r)===want&&SECS4.includes(r.section)), near={};
-    const ik=r=>mockPair_(r.section)+"|"+(r.issue_id||r.item_id);
+  if(fn==="getPlanPlace"||fn==="getPlanStore") return mockPlan_(fn,args);   // 計画の単品（作り物の店・見るだけ）
+  const rows=mockRows(), SECS4=["A","PD","UA","UPD"], WIDE="店全体";
+  if(fn==="getLeadMarks"){ const [area,ym,w]=args, n={};
+    rows.forEach(r=>{ if(r.deleted_at||r.author_role!=="店長"||!r.store||r.area!==area||String(r.year_month)!==ym||String(r.snapshot8)!==w||!["A","PD"].includes(r.section)) return;
+      const k=r.store+"\u0001"+r.dept; n[k]=(n[k]||0)+1; });
+    return Promise.resolve({area,ym,snap8:w,marks:Object.keys(n).map(k=>{ const p=k.split("\u0001"); return {store:p[0],dept:p[1],n:n[k]}; })}); }
+  if(fn==="getCommentPlace"){ const [area,store,dept,from]=args, st=store||"", wide=dept===WIDE;
+    const here=r=>!r.deleted_at&&r.area===area&&(r.store||"")===st&&SECS4.includes(r.section);
+    const ik=r=>mockPair_(r.section)+"|"+(r.issue_id||r.item_id), lead={};
+    if(wide) rows.forEach(r=>{ if(here(r)&&mockPair_(r.section)==="S"&&r.author_role==="店長") lead[r.issue_id||r.item_id]=1; });
+    const mine=rows.filter(r=>here(r)&&(r.dept===dept||(st&&mockPair_(r.section)==="S"&&(r.dept===WIDE||(wide&&lead[r.issue_id||r.item_id]))))), near={};
     mine.forEach(r=>{ if(!from||String(r.year_month)>=from) near[ik(r)]=1; });
     return Promise.resolve(Object.assign({rows:mine.filter(r=>!from||String(r.year_month)>=from||near[ik(r)]).map(r=>({ym:String(r.year_month),snap8:String(r.snapshot8),
       section:r.section,item_id:r.item_id,issue_id:r.issue_id||"",text:r.text,resolved:!!r.resolved,resolved_at:r.resolved_at||"",
-      resolved_week:r.resolved_week||"",author:r.author||"",updated_at:r.updated_at||""}))},args[4]&&args[4].plan?{plan:mockPlanBlock_(dept)}:{})); }
-  if(fn==="upsertComment"){ const [key,sec,id,text,resolved,iss]=args, now=mockNow(), kk=mockKey_({year_month:key.ym,snapshot8:key.snap8,area:key.area,store:key.store,dept:key.dept});
+      resolved_week:r.resolved_week||"",author:r.author||"",updated_at:r.updated_at||"",dept:r.dept,author_role:r.author_role||"",basis:r.basis||"",item_key:r.item_key||"",item_name:r.item_name||""})),
+      me:mockMe_(st,dept)},args[4]&&args[4].plan?{plan:mockPlanBlock_(dept)}:{})); }
+  if(fn==="upsertComment"){ const [key,sec,id,text,resolved,iss,meta]=args, now=mockNow(), kk=mockKey_({year_month:key.ym,snapshot8:key.snap8,area:key.area,store:key.store,dept:key.dept});
     if(!SECS4.includes(sec)) return Promise.reject(new Error("この欄には書けません: "+sec));
+    const me=mockMe_(key.store||"",key.dept), m=meta||{};
+    if(!me.can||(mockPair_(sec)==="U"&&!me.canU)) return Promise.reject(new Error(me.msg||"権限がありません（本部のアカウントだけの操作です）"));
+    const role=me.role==="店長"?"店長":mockPair_(sec)==="U"?"運営部":(["商品部","運営部"].includes(m.role)?m.role:"本部");
     const ex=rows.find(r=>r.item_id===id);
     if(ex){
       if(mockKey_(ex)!==kk||ex.section!==sec) return Promise.reject(new Error("このコメントは、この画面の欄のものではありません"));
       if(ex.deleted_at) return Promise.reject(new Error("このコメントは削除されています"));
       if(resolved!=null&&!!resolved!==!!ex.resolved) return Promise.reject(new Error("画面が古い版です。読み込み直してください"));
-      ex.text=text; ex.updated_at=now; ex.author="ローカル開発";
+      if((ex.author_role==="店長")!==(me.role==="店長")) return Promise.reject(new Error(ex.author_role==="店長"?"店長の方が書いた行は、その店の店長の方だけが直せます":"本部の方が書いた行は、本部の方だけが直せます（店長の方は、新しい行に書いてください）"));
+      if(ex.text!==text){ ex.text=text; ex.updated_at=now; ex.author="ローカル開発"; if(!ex.author_role) ex.author_role=role; }
+      if("basis" in m){ ex.basis=m.basis||""; if(ex.basis!=="年間計画"){ ex.item_key=""; ex.item_name=""; } }
     }else{
       if(resolved===true) return Promise.reject(new Error("画面が古い版です。読み込み直してください"));
       const place=[key.area,key.store||"",key.dept].join("|");
       if(iss&&iss!==id&&!rows.some(r=>!r.deleted_at&&mockPlace_(r)===place&&SECS4.includes(r.section)&&mockPair_(r.section)===mockPair_(sec)&&(r.issue_id||r.item_id)===iss))
         return Promise.reject(new Error("この課題は、この画面の欄にありません"));
       rows.push({year_month:key.ym,snapshot8:key.snap8,area:key.area,store:key.store||"",dept:key.dept,section:sec,item_id:id,text:text,resolved:false,resolved_at:"",
-        author:"ローカル開発",updated_at:now,source:"mock",deleted_at:"",deleted_by:"",issue_id:iss||"",resolved_week:""});
+        author:"ローカル開発",updated_at:now,source:"mock",deleted_at:"",deleted_by:"",issue_id:iss||"",resolved_week:"",author_role:role,basis:m.basis||"",item_key:"",item_name:""});
     }
-    mockSave(rows); return Promise.resolve({item_id:id}); }
+    mockSave(rows); return Promise.resolve({item_id:id,role:ex?(ex.author_role||role):role}); }
   if(fn==="resolveComment"){ const [key,sec,id,flag,week]=args;
     const t=rows.find(r=>r.item_id===id);
     if(!t||t.deleted_at||mockKey_(t)!==mockKey_({year_month:key.ym,snapshot8:key.snap8,area:key.area,store:key.store,dept:key.dept})||t.section!==sec) return Promise.reject(new Error("このコメントは、この画面の欄のものではありません"));
@@ -3186,26 +3263,30 @@ function mockApi(fn,args){
 }
 
 /* 権限（入室担当 asg × いまの画面）。どこに書けるかは入口で選んだ担当で決める（PO 2026-10-14）。
-   サーバーは「本部ドメインか」を確かめる（店舗ドメインは書けない）。 */
+   そのうえで窓口が返す me（12-18a: 名簿の店長は自店だけ・名簿を読めないときは書けない）で絞る。書く操作は窓口がもう一度確かめる。
+   店の入口（?mode=viewer）の自店の欄は、me だけで決める（店長＝自店） */
 function roleCanWriteHere_(){
-  const a=S.asg; if(!a||a.role==="viewer"||!S.snap||isAll_(S.dept)) return false;   // 全部門（計）の欄は無い
+  if(PL&&PL.viewer) return !!(PL.who&&PL.who.can);
+  const a=S.asg; if(!a||a.role==="viewer"||!S.snap) return false;
   if(a.area!==S.area) return false;
+  if(isAll_(S.dept)) return S.mode==="商品部詳細"&&S.storeTab!=="__total__"&&(a.role==="lead"||a.role==="buyer");   // 店全体の欄
   if(S.mode==="商品部詳細") return a.role==="lead"||(a.role==="buyer"&&a.dept===S.dept);
   if(S.mode==="運営部詳細") return a.role==="lead"||(a.role==="unei"&&a.dept===S.dept);
   return false;
 }
+function cmMeCan_(){ const me=PL&&PL.who; if(!me) return true; return (pair_().a==="UA"?me.canU:me.can)!==false; }
 /* 書ける欄: 月末確定(05-2)＝確定値が出る時点で既に翌月のサイクルが始まっており書いても反映先がない → 全欄 閲覧のみ。
    A に直接書けるのは、前の週までの課題が出ていない週だけ（出ている週は、A＝前の週までの PD・書くのは PD） */
 function canEditSec(sec,v){
-  if(!roleCanWriteHere_()||!PL||PL.monthEnd) return false;
+  if(!roleCanWriteHere_()||!PL||PL.monthEnd||!cmMeCan_()) return false;
   const P=pair_();
   if(sec===P.pd) return true;
   return sec===P.a&&!!(v&&v.canWriteA);
 }
-function canResolve_(){ return roleCanWriteHere_()&&!!PL&&!PL.monthEnd; }
+function canResolve_(){ return roleCanWriteHere_()&&!!PL&&!PL.monthEnd&&cmMeCan_(); }
 function cKey(){
   const store=S.storeTab!=="__total__"?((S.stores.find(x=>x.slug===S.storeTab)||{}).full||""):"";
-  return {ym:S.ym,snap8:s8(S.snap),snap:S.snap,area:S.area,store:store,dept:S.dept};
+  return {ym:S.ym,snap8:s8(S.snap),snap:S.snap,area:S.area,store:store,dept:isAll_(S.dept)?CMT_WIDE:S.dept};
 }
 
 /* ── 週の並び ──
@@ -3391,7 +3472,7 @@ async function loadPlace_(k,need,extra){
   const r=extra?await capi("getCommentPlace",k.area,k.store,k.dept,from,extra):await capi("getCommentPlace",k.area,k.store,k.dept,from);   // extra＝{plan:1}（店の入口・その店の計画の単品も同じ1回で）
   const rows=(r&&r.rows)||[];
   await alignRows_(k.area,rows);
-  return {area:k.area,store:k.store,dept:k.dept,rows,need,weeks,from,xw:{snap8:x,ym:xym,snapshot:xsnap},x,me,monthEnd,merged,provisional,o:null,plan:(r&&r.plan)||null};
+  return {area:k.area,store:k.store,dept:k.dept,rows,need,weeks,from,xw:{snap8:x,ym:xym,snapshot:xsnap},x,me,monthEnd,merged,provisional,o:null,plan:(r&&r.plan)||null,who:(r&&r.me)||null};   // who＝この場所に書けるか（窓口が決める・12-18a）
 }
 async function renderComments(seq){
   const el=$("cpanel"); if(!el||!cmHere_()) return;   // 全部門（計）の画面では読まない（失敗のあとの読み直しが、全部門の一言を上書きしないように）
@@ -3421,34 +3502,45 @@ async function renderComments(seq){
 }
 function cmView_(){ return pdcaWeek_(PL.rows,pair_(),PL.weeks.map(w=>w.snap8),PL.x); }
 /* 行＝課題（①②…）× 列＝A/PD。セル直接入力→自動保存（スプシ同然）。
-   タイピング中はDOMを再構築しない（フォーカス・日本語の変換を保つ）。済・消すのあとは表を組み直す。 */
+   タイピング中はDOMを再構築しない（フォーカス・日本語の変換を保つ）。済・消すのあとは表を組み直す。
+   12-18a: 本部と店長が同じ表に書く（名前の色＝書いた人の立場・左の帯＝見ている数字の印）。直せるのは自分の立場の行だけ。
+   店長の行は既定で「店全体」（その店のどの部門の欄にも出る）。店の入口（?mode=viewer）の自店の欄も、この同じ部品（PL.viewer） */
 function drawComments(){
-  const el=$("cpanel"); if(!el||!PL||!cmHere_()) return;
-  const secs=SECS(), P=pair_(), v=cmView_();
-  const who=S.mode==="運営部詳細"?"運営部":"商品部";
-  const so=S.storeTab!=="__total__"?S.stores.find(x=>x.slug===S.storeTab):null;
-  const scope=`${S.area} / ${S.dept}${so?" / "+so.short:" / エリア合計"}`;
+  const el=$("cpanel"); if(!el||!PL||!(PL.viewer||cmHere_())) return;
+  const secs=SECS(), P=pair_(), v=cmView_(), vw=!!PL.viewer;
+  const who=P.a==="UA"?"運営部":"本部と店長";
+  const so=PL.store?(S.stores||[]).find(x=>x.full===PL.store):null;
+  const scope=`${PL.area} / ${PL.dept===CMT_WIDE?"店全体（全部門）":PL.dept} / ${so?so.short:(PL.store||"エリア合計")}`;
   const sel=S.snaps.find(x=>x.snapshot===S.snap);
-  const o={edA:canEditSec(P.a,v),edPD:canEditSec(P.pd,v),res:canResolve_(),labels:secs,badges:true,tb:true};
+  const o={edA:canEditSec(P.a,v),edPD:canEditSec(P.pd,v),res:canResolve_(),labels:secs,badges:true,tb:true,dept:PL.dept};
   PL.o=o;
   const anyEdit=o.edA||o.edPD;
   const whoTag=anyEdit?`<span class="cmwho can">✎ あなたが書ける欄</span>`:`<span class="cmwho cant">閲覧のみ</span>`;
-  let h=`<div class="cmcard"><div class="cmhead"><b>PDCA アクション（${who}）</b>${whoTag}<span class="lb">${esc(scope)}・${esc(sel?sel.label:"")}${IS_GAS?"":"（ローカル＝保存はこの端末のみ）"}</span><span class="lb" id="cmsave"></span>`+
-    `<a href="#" data-jump="body" class="lb" style="margin-left:auto">↑ 表へ</a>`+
+  let h=`<div class="${vw?"cmflat":"cmcard"}"><div class="cmhead"><b>PDCA アクション（${who}）</b>${whoTag}<span class="lb">${esc(scope)}・${esc(sel?sel.label:"")}${IS_GAS?"":"（ローカル＝保存はこの端末のみ）"}</span><span class="lb" id="cmsave"></span>`+
+    (vw?"":`<a href="#" data-jump="body" class="lb" style="margin-left:auto">↑ 表へ</a>`+
     `<button type="button" class="hbtn" id="histBtn" aria-expanded="${S.hist?"true":"false"}" aria-controls="cmhist" onclick="histToggle_()" title="課題 × 週の表（直近8週）。もう一度押すと閉じます（← ひとつ前に戻る でも戻れます）">🕘 週ごとの履歴</button>`+
-    (S.sheetUrl?`<a href="${esc(safeUrl_(S.sheetUrl))}" target="_blank" rel="noopener" class="btn" style="margin-left:8px;text-decoration:none;padding:3px 10px;font-size:12px">📄 スプレッドシートで開く</a>`:"")+`</div>`;
-  h+=cmWeekNote_(PL);
+    (S.sheetUrl?`<a href="${esc(safeUrl_(S.sheetUrl))}" target="_blank" rel="noopener" class="btn" style="margin-left:8px;text-decoration:none;padding:3px 10px;font-size:12px">📄 スプレッドシートで開く</a>`:""))+`</div>`;
+  if(P.a==="A") h+=cmLegend_();
+  if(!vw) h+=cmWeekNote_(PL);   // 店の入口は表の下（cmTailHtml_）
   h+=cmTableHtml_(v,P,o);
   if(anyEdit) h+=`<div class="lb" style="margin-top:6px">セルに直接入力すると自動保存されます。「✓ 済」は課題ごとの完了の記録です（次の週に1回「済の報告」として下に出て、その次の週から出なくなります）。🗑 で消すのは、この週に書いた欄だけです。</div>`;
-  else if(S.asg&&S.asg.role!=="viewer"&&!PL.monthEnd) h+=`<div class="lb" style="margin-top:6px">${esc(cmWhyReadonly_())}</div>`;
-  h+=cmTailHtml_(v,PL,true);
-  if(S.hist) h+=histHtml_();
+  else if(PL.who&&PL.who.msg&&!PL.monthEnd) h+=`<div class="lb" style="margin-top:6px">${esc(PL.who.msg)}</div>`;
+  else if(!vw&&S.asg&&S.asg.role!=="viewer"&&!PL.monthEnd) h+=`<div class="lb" style="margin-top:6px">${esc(cmWhyReadonly_())}</div>`;
+  h+=cmTailHtml_(v,PL,!vw);
+  if(S.hist&&!vw) h+=histHtml_();
   el.innerHTML=h+`</div>`;
   el.querySelectorAll("textarea.cmcell").forEach(t=>{ t._pl=PL; });
-  if(S.hist) histFit_();
+  if(S.hist&&!vw) histFit_();
 }
-/* 表（本部・店舗の方の画面・印刷で同じもの）。o={edA, edPD, res, labels, badges, tb} */
+/* 1行の見方（名前の色と左の帯）。印は付けなくても書ける */
+function cmLegend_(){
+  return `<div class="cmleg"><span><span class="prole hq">本部</span><span class="prole mgr">店長</span>名前の色＝書いた人</span>`+
+    `<span><i class="cmbd u"></i>受払 <i class="cmbd k"></i>年間計画＝左の帯（何の数字の話か・無くてよい）</span></div>`;
+}
+/* 表（本部・店舗の方の画面・印刷で同じもの）。o={edA, edPD, res, labels, badges, tb, dept（この欄の部門・店全体の行の札に使う）} */
+let CMD="";
 function cmTableHtml_(v,P,o){
+  CMD=o.dept!=null?String(o.dept):(PL?PL.dept:"");
   const ro=` <span class="badge" style="background:#e2e8f0;color:#475569">閲覧のみ</span>`, L=o.labels;
   let h=`<table class="cmt"><thead><tr><th style="width:26px">#</th>`+
     `<th style="width:46%">${L[0].icon} ${esc(L[0].label)}${o.badges&&!o.edA?ro:""}</th>`+
@@ -3466,46 +3558,86 @@ function cmTableHtml_(v,P,o){
   return h+`</tbody></table>`;
 }
 function cmSrc_(a,P){ return `${esc(lbl8_(a.w))} の ${a.row&&a.row.section===P.a?"A":"PD"}`; }
-function cmMeta_(r){ return `${cmWho_(r)}${r.updated_at?"・"+esc(String(r.updated_at).slice(5,16)):""}`; }
-/* 書いた人（計画の単品の行は、役割の札〈店長は店の名前つき〉を前に。今のヒッスルの行は今までどおりメールだけ） */
-function cmWho_(r){ return (r&&r.author_role?planRoleTag_(r):"")+esc(r&&r.author||""); }
-function cmDelBtn_(id){ return `<button type="button" class="btn cmdel" data-cdel="${esc(id)}" title="この欄を消す（この週に書いた欄だけ。前の週の PD は消えません）">🗑</button>`; }
-/* 書ける欄（いまある行・新しい欄）。iss＝新しい欄を書いたときにつなぐ課題 */
-function cmTa_(sec,r,iss){
-  if(r) return `<textarea class="cmcell" data-sec="${esc(sec)}" data-id="${esc(r.item_id)}" oninput="cInput(this)" onblur="cBlur(this)">${esc(r.text)}</textarea>`+
-    `<div class="cmmeta">${cmMeta_(r)}${cmDelBtn_(r.item_id)}</div>`;
-  return `<textarea class="cmcell" data-sec="${esc(sec)}"${iss?` data-iss="${esc(iss)}"`:""} oninput="cInput(this)" onblur="cBlur(this)" placeholder="＋ 入力すると自動保存…"></textarea>`;
+/* 行の立場（12-18a より前の行は空＝本部の人が書いた行） */
+function cmRole_(r){ return String(r&&r.author_role||"")||((r&&(r.section==="UA"||r.section==="UPD"))?"運営部":"本部"); }
+/* 書いた人: 立場の札（名前の色）＋メール */
+function cmWho_(r){ const ro=cmRole_(r), c=ro==="店長"?"mgr":ro==="管理者"?"adm":"hq"; return `<span class="prole ${c}">${esc(ro)}</span>${esc(r&&r.author||"")}`; }
+/* その行を、いまの人が直せるか（窓口と同じ決まり: 店長の行は店長・本部の行は本部・管理者はすべて） */
+function cmMine_(r){ const me=PL&&PL.who; if(!me||me.role==="管理者") return true; return me.role==="店長"?cmRole_(r)==="店長":cmRole_(r)!=="店長"; }
+const BASIS_CLS={"受払":"u","年間計画":"k"}, BASIS_NEXT={"":"受払","受払":"年間計画","年間計画":""};
+function cmBand_(r){ return BASIS_CLS[r&&r.basis||""]||""; }
+/* 見ている数字の札（書ける行は押すたびに 受払 → 年間計画 → 印なし） */
+function cmBasisHtml_(r,ed){
+  const b=String(r&&r.basis||""), c=BASIS_CLS[b]||"";
+  if(ed) return `<button type="button" class="cmbs ${c}" data-cbasis="${esc(r.item_id)}" title="何の数字の話か（押すたびに 受払 → 年間計画 → 印なし）">${b?esc(b):"＋印"}</button>`;
+  return b?`<span class="cmbs ${c}">${esc(b)}</span>`:"";
 }
-/* その週のその欄（ふつうは1つ）。書けるときは入力欄・書けないときは字のある行だけ */
-function cmCell_(sec,rows,iss,edit){
-  if(edit) return rows.length?rows.map(r=>cmTa_(sec,r)).join(""):cmTa_(sec,null,iss);
-  return rows.filter(r=>String(r.text||"").trim()).map(r=>`<div class="cmtext">${esc(r.text)}</div><div class="cmmeta">${cmMeta_(r)}</div>`).join("");
+/* 店全体の行・ほかの部門の行の札・単品ごとの A・PD から写した行の札 */
+function cmChips_(r){
+  let x="";
+  if(r&&r.dept&&r.dept!==CMD) x+=`<span class="cmdp${r.dept===CMT_WIDE?" w":""}">${esc(r.dept)}</span>`;
+  if(r&&r.item_name) x+=`<span class="cmdp it" title="単品ごとの A・PD から写した行">📋 ${esc(r.item_name)}</span>`;
+  return x;
+}
+function cmMeta_(r,ed){ return `${cmChips_(r)}${cmWho_(r)}${r.updated_at?"・"+esc(String(r.updated_at).slice(5,16)):""}${cmBasisHtml_(r,ed)}`; }
+function cmDelBtn_(id){ return `<button type="button" class="btn cmdel" data-cdel="${esc(id)}" title="この欄を消す（この週に書いた欄だけ。前の週の PD は消えません）">🗑</button>`; }
+/* 書ける欄（いまある行・新しい欄）。iss＝新しい欄を書いたときにつなぐ課題・dept＝新しい欄の部門（課題の部門・新しい課題は選んだ所） */
+function cmTa_(sec,r,iss,dept){
+  if(r) return `<textarea class="cmcell ${cmBand_(r)}" data-sec="${esc(sec)}" data-id="${esc(r.item_id)}" oninput="cInput(this)" onblur="cBlur(this)">${esc(r.text)}</textarea>`+
+    `<div class="cmmeta">${cmMeta_(r,true)}${cmDelBtn_(r.item_id)}</div>`;
+  return `<textarea class="cmcell" data-sec="${esc(sec)}"${iss?` data-iss="${esc(iss)}"`:""}${dept?` data-dept="${esc(dept)}"`:""} oninput="cInput(this)" onblur="cBlur(this)" placeholder="＋ 入力すると自動保存…"></textarea>`;
+}
+function cmRO_(r){ return `<div class="cmtext cmb ${cmBand_(r)}">${esc(r.text)}</div><div class="cmmeta">${cmMeta_(r,false)}</div>`; }
+/* その週のその欄。書けるときは、自分の立場の行＝入力欄・相手の行＝字だけ（自分の行が無ければ空の入力欄を1つ） */
+function cmCell_(sec,rows,iss,edit,dept,one){
+  const txt=rows.filter(r=>String(r.text||"").trim());
+  if(!edit) return txt.map(cmRO_).join("");
+  const mine=rows.filter(cmMine_), ro=txt.filter(r=>!cmMine_(r));
+  if(one&&ro.length&&!mine.length) return ro.map(cmRO_).join("");   // A は課題の始まりの1行（相手が書いた課題には、PD で書き足す）
+  return ro.map(cmRO_).join("")+(mine.length?mine.map(r=>cmTa_(sec,r)).join(""):cmTa_(sec,null,iss,dept));
+}
+/* 課題の部門（店全体の課題・店全体の画面のほかの部門の課題は、その部門のキーで書く） */
+function cmIssDept_(it){ const r=(it.a&&it.a.row)||(it.aRows||[]).concat(it.pdRows||[])[0]; return (r&&r.dept)||""; }
+/* 済を付けられるか（店長は店長が始めた課題だけ・窓口と同じ） */
+function cmCanRes_(key){
+  const me=PL&&PL.who; if(!me||me.role!=="店長") return true;
+  const rows=PL.rows||[], root=rows.find(r=>r.item_id===key)||rows.find(r=>r.issue_id===key);
+  return !!root&&cmRole_(root)==="店長";
 }
 function cmResHtml_(it,o,isRep){
   const done=it.here||isRep; let x="";
   if(done) x+=`<div class="badge bd-ok">済 ${esc(lbl8_(it.rw))}週</div>`;
-  if(o.res) x+=`${done?`<div style="height:3px"></div>`:""}<button type="button" class="btn cmres" data-cres="${esc(it.key)}" data-on="${done?"0":"1"}">${done?"戻す":"✓ 済"}</button>`;
+  if(o.res&&cmCanRes_(it.key)) x+=`${done?`<div style="height:3px"></div>`:""}<button type="button" class="btn cmres" data-cres="${esc(it.key)}" data-on="${done?"0":"1"}">${done?"戻す":"✓ 済"}</button>`;
   return x;
 }
 function cmLiveRow_(it,i,v,P,o){
-  const a=it.a;
+  const a=it.a, ar=a.row||{};
   return `<tr class="${it.here?"cmresolved":""}" data-iss="${esc(it.key)}"><td class="cmmark">${MARKS[i]||i+1}</td>`+
-    `<td><div class="cmtext">${esc(a.text)}</div><div class="cmmeta">${cmSrc_(a,P)}${a.row&&a.row.author?"・"+cmWho_(a.row):""}${it.noPd?`・<b class="nopd">${esc(lbl8_(v.w1))} は PD なし</b>`:""}</div></td>`+
-    `<td>${cmCell_(P.pd,it.pdRows,it.key,o.edPD)}</td><td class="cmrs">${cmResHtml_(it,o,false)}</td></tr>`;
+    `<td><div class="cmtext cmb ${cmBand_(ar)}">${esc(a.text)}</div><div class="cmmeta">${cmChips_(ar)}${cmSrc_(a,P)}${ar.author?"・"+cmWho_(ar):""}${cmBasisHtml_(ar,false)}${it.noPd?`・<b class="nopd">${esc(lbl8_(v.w1))} は PD なし</b>`:""}</div></td>`+
+    `<td>${cmCell_(P.pd,it.pdRows,it.key,o.edPD,cmIssDept_(it))}</td><td class="cmrs">${cmResHtml_(it,o,false)}</td></tr>`;
 }
 function cmBornRow_(it,i,P,o){
+  const d=cmIssDept_(it);
   return `<tr class="${it.here?"cmresolved":""}" data-iss="${esc(it.key)}"><td class="cmmark">${MARKS[i]||i+1}</td>`+
-    `<td>${cmCell_(P.a,it.aRows,it.key,o.edA)}</td><td>${cmCell_(P.pd,it.pdRows,it.key,o.edPD)}</td><td class="cmrs">${cmResHtml_(it,o,false)}</td></tr>`;
+    `<td>${cmCell_(P.a,it.aRows,it.key,o.edA,d,true)}</td><td>${cmCell_(P.pd,it.pdRows,it.key,o.edPD,d)}</td><td class="cmrs">${cmResHtml_(it,o,false)}</td></tr>`;
 }
-/* いちばん下の「＋」の行（書くと、今週生まれた課題になる） */
+/* いちばん下の「＋」の行（書くと、今週生まれた課題になる）。店の商品部の欄では、書く所（店全体か部門）を選べる。店長の既定は店全体 */
+function cmNewDept_(pl){ return pl&&pl.store&&pair_().a==="A"&&pl.who&&pl.who.role==="店長"?CMT_WIDE:(pl?pl.dept:""); }
+function cmDeptSel_(pl,d){
+  if(!pl||!pl.store||pair_().a!=="A") return "";
+  const opts=[CMT_WIDE].concat(pl.dept===CMT_WIDE?((S.meta&&S.meta.departments)||[]):[pl.dept]);
+  return `<div class="cmdsel"><label>書く所 <select data-cdept="1">`+
+    opts.map(x=>`<option value="${esc(x)}" ${x===d?"selected":""}>${esc(x===CMT_WIDE?"店全体（どの部門の欄にも出る）":x)}</option>`).join("")+`</select></label></div>`;
+}
 function cmNewRow_(P,o){
-  return `<tr data-new="1"><td class="cmmark">＋</td><td>${o.edA?cmTa_(P.a,null,""):""}</td><td>${cmTa_(P.pd,null,"")}</td><td class="cmrs"></td></tr>`;
+  const d=cmNewDept_(PL), sel=cmDeptSel_(PL,d);
+  return `<tr data-new="1"><td class="cmmark">＋</td><td>${o.edA?sel+cmTa_(P.a,null,"",d):""}</td><td>${o.edA?"":sel}${cmTa_(P.pd,null,"",d)}</td><td class="cmrs"></td></tr>`;
 }
 /* 済の報告（済にした週の次の週に1回・書けない・戻せる） */
 function cmRepRow_(it,P,o){
   const now=it.pdRows.filter(r=>String(r.text||"").trim());
   return `<tr class="cmrep" data-iss="${esc(it.key)}"><td class="cmmark rep">✓</td>`+
-    `<td>${it.a?`<div class="cmtext">${esc(it.a.text)}</div><div class="cmmeta">${cmSrc_(it.a,P)}</div>`:""}</td>`+
+    `<td>${it.a?`<div class="cmtext">${esc(it.a.text)}</div><div class="cmmeta">${cmChips_(it.a.row||{})}${cmSrc_(it.a,P)}</div>`:""}</td>`+
     `<td>${it.pdRes?`<div class="cmtext">${esc(it.pdRes.text)}</div><div class="cmmeta">${esc(lbl8_(it.pdRes.w))} の PD（済の週の結果）</div>`:""}`+
     now.map(r=>`<div class="cmtext">${esc(r.text)}</div><div class="cmmeta">${esc(lbl8_(r.snap8))} の PD</div>`).join("")+`</td>`+
     `<td class="cmrs">${cmResHtml_(it,o,true)}</td></tr>`;
@@ -3543,6 +3675,15 @@ function cInput(el){
   clearTimeout(el._t); el._t=setTimeout(()=>cFlush(el),700); // 手が止まって0.7秒で自動保存
 }
 function cBlur(el){ clearTimeout(el._t); cFlush(el); }
+/* いまの人の立場（窓口が刻む物と同じ・画面は先に色を出すだけ） */
+function cmMyRole_(pl,sec){
+  const me=(pl&&pl.who)||{};
+  if(me.role==="管理者"||me.role==="店長") return me.role;
+  if(sec==="UA"||sec==="UPD") return "運営部";
+  const c=cmClaim_(); return c||"本部";
+}
+/* 本部の人の立場の名乗り（入口の担当: バイヤー＝商品部・運営部＝運営部・ほかは窓口が「本部」） */
+function cmClaim_(){ const a=S.viewMode==="viewer"?null:S.asg; return a&&a.role==="buyer"?"商品部":a&&a.role==="unei"?"運営部":""; }
 /* 入力欄の中身を、その欄を出した時点の場所・週（el._pl）の行へ。画面を切り替えたあとに遅れて来ても、別の週へは書かない */
 function cFlush(el){
   const pl=el._pl||PL; if(!pl) return;
@@ -3551,7 +3692,7 @@ function cFlush(el){
     if(!el.value.trim()) return;
     const id=newId(), iss=el.dataset.iss||id; el.dataset.id=id;
     pl.rows.push({ym:pl.xw.ym,snap8:pl.x,section:sec,item_id:id,issue_id:iss,text:el.value,resolved:false,resolved_at:"",resolved_week:"",author:$("user").textContent||"",updated_at:"",
-      ...(pl.plan?{author_role:pl.roleLabel||"",author_store:pl.me&&pl.me.role==="店長"?pl.me.store:""}:{})});
+      dept:el.dataset.dept||pl.dept,author_role:cmMyRole_(pl,sec),basis:"",item_key:"",item_name:""});
     cmAfterNew_(el,iss,id,pl);
     enqueueSave(id,pl);
     return;
@@ -3559,31 +3700,51 @@ function cFlush(el){
   const it=pl.rows.find(x=>x.item_id===el.dataset.id); if(!it||it.text===el.value) return;
   it.text=el.value; enqueueSave(it.item_id,pl);
 }
-/* 新しい欄を書いたあと（打っている欄は作り直さない）: 消す釦を足す。「＋」の行なら、今週生まれた課題にして、下に次の「＋」の行 */
+/* 新しい欄を書いたあと（打っている欄は作り直さない）: 書いた人と印と消す釦を足す。「＋」の行なら、今週生まれた課題にして、下に次の「＋」の行 */
 function cmAfterNew_(el,iss,id,pl){
   if(!el.isConnected) return;
-  const nr=pl.rows.find(x=>x.item_id===id)||{author:$("user").textContent||""};
-  el.insertAdjacentHTML("afterend",`<div class="cmmeta">${cmWho_(nr)}${cmDelBtn_(id)}</div>`);
+  const nr=pl.rows.find(x=>x.item_id===id)||{author:$("user").textContent||"",item_id:id};
+  el.insertAdjacentHTML("afterend",`<div class="cmmeta">${cmMeta_(nr,true)}${cmDelBtn_(id)}</div>`);
   const tr=el.closest("tr"); if(!tr||tr.dataset.new!=="1") return;
   tr.dataset.new=""; tr.dataset.iss=iss;
-  tr.querySelectorAll("textarea.cmcell").forEach(t=>{ if(!t.dataset.id) t.dataset.iss=iss; });
+  const ds=tr.querySelector(".cmdsel"); if(ds) ds.remove();   // 書く所は、書いた時に決まる（課題の部門）
+  tr.querySelectorAll("textarea.cmcell").forEach(t=>{ if(!t.dataset.id){ t.dataset.iss=iss; t.dataset.dept=nr.dept||pl.dept; } });
   const n=[...tr.parentNode.querySelectorAll("tr[data-iss]")].filter(r=>!r.classList.contains("cmrep")).length;
   const mk=tr.querySelector(".cmmark"); if(mk) mk.textContent=MARKS[n-1]||String(n);
   const rs=tr.querySelector(".cmrs"); if(rs&&pl.o&&pl.o.res) rs.innerHTML=`<button type="button" class="btn cmres" data-cres="${esc(iss)}" data-on="1">✓ 済</button>`;
-  tr.insertAdjacentHTML("afterend",cmNewRow_(pl.pair||pair_(),pl.o||{edA:false}));
+  tr.insertAdjacentHTML("afterend",cmNewRow_(pair_(),pl.o||{edA:false}));
   const nx=tr.nextElementSibling; if(nx) nx.querySelectorAll("textarea.cmcell").forEach(t=>{ t._pl=pl; });
 }
-function enqueueSave(id,pl){
-  pl=pl||PL; if(pl&&pl.plan) return planSave_(id,pl);   // 計画の単品の欄（送り先だけ違う）
+/* 「＋」の行の書く所（店全体か部門）を替えた: まだ書いていない欄の部門だけ替える */
+document.addEventListener("change",e=>{
+  const s=e.target.closest&&e.target.closest("select[data-cdept]"); if(!s) return;
+  const tr=s.closest("tr"); if(!tr) return;
+  tr.querySelectorAll("textarea.cmcell").forEach(t=>{ if(!t.dataset.id) t.dataset.dept=s.value; });
+});
+/* 送る（印＝{basis} を替えたときだけ足す）。キーは行の部門（店全体の行・ほかの部門の行はその部門のキー） */
+function enqueueSave(id,pl,meta){
+  pl=pl||PL;
   const it=pl&&pl.rows.find(x=>x.item_id===id); if(!it) return;
-  const key={ym:it.kym||it.ym,snap8:it.ksnap8||it.snap8,area:pl.area,store:pl.store,dept:pl.dept};   // 保存時点の場所・週を固定（後で画面を切り替えても正しい週へ書く）。週の途中の行は書いた週のキーのまま
+  const key={ym:it.kym||it.ym,snap8:it.ksnap8||it.snap8,area:pl.area,store:pl.store,dept:it.dept||pl.dept};   // 保存時点の場所・週を固定（後で画面を切り替えても正しい週へ書く）。週の途中の行は書いた週のキーのまま
+  const m=Object.assign({role:cmClaim_()},meta||{});
   cmIndicator("saving","保存中…");
   saveQ=saveQ.then(async()=>{
     try{
-      await capi("upsertComment",key,it.section,it.item_id,it.text,null,it.issue_id||"");   // 済は送らない（済・戻すは resolveComment）
+      const r=await capi("upsertComment",key,it.section,it.item_id,it.text,null,it.issue_id||"",m);   // 済は送らない（済・戻すは resolveComment）
+      if(r&&r.role) it.author_role=r.role;
       cmIndicator("ok","✓ 自動保存 "+new Date().toTimeString().slice(0,5));
-    }catch(e){ if(cmDefer_(e,()=>enqueueSave(id,pl))) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,60)); }   // ログインの切れ目: 入り直したあと、そのときの字で送る
+    }catch(e){ if(cmDefer_(e,()=>enqueueSave(id,pl,meta))) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,60)); }   // ログインの切れ目: 入り直したあと、そのときの字で送る
   });
+}
+/* 見ている数字の札を1回押す: 受払 → 年間計画 → 印なし。表は描き直さない（打っている欄を壊さない）・札と帯だけ替えて送る */
+function cBasis_(id){
+  const pl=PL; if(!pl) return;
+  const r=pl.rows.find(x=>x.item_id===id); if(!r||!cmMine_(r)) return;
+  const nx=BASIS_NEXT[r.basis||""]; r.basis=nx; if(nx!=="年間計画"){ r.item_key=""; r.item_name=""; }
+  const c=BASIS_CLS[nx]||"";
+  document.querySelectorAll("#cpanel [data-cbasis]").forEach(b=>{ if(b.dataset.cbasis!==id) return; b.className="cmbs "+c; b.textContent=nx||"＋印"; });
+  document.querySelectorAll("#cpanel textarea.cmcell").forEach(t=>{ if(t.dataset.id!==id) return; t.classList.remove("u","k"); if(c) t.classList.add(c); });
+  enqueueSave(id,pl,{basis:nx});
 }
 /* 消すのは、その欄（その週に書いた行）だけ。前の週の PD は消さない（PO 2026-10-16 Q5）。
    消した行はシートに印付きで残る（サーバーが消さずに印を付ける・記録も残る）。 */
@@ -3596,24 +3757,24 @@ function cDel(id){
   drawComments();
   const job=async()=>{
     try{ await capi("deleteComment",id); toast("消しました（記録には残ります）"); }
-    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; toast("消せませんでした："+String(e&&e.message||e).slice(0,40),true); if(PL===pl) renderComments(); }
+    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; toast("消せませんでした："+String(e&&e.message||e).slice(0,40),true); if(PL===pl) pl.viewer?vRenderBody():renderComments(); }
   };
   saveQ=saveQ.then(job);
 }
 /* 済・戻す（課題ごと）。済＝その週の A に出している行に「この週に済」。戻す＝その課題の済を外す（済の週と済の報告の週だけ出る） */
 function cResolve(iss,flag){
-  const pl=PL; if(!pl||!canResolve_()) return;
+  const pl=PL; if(!pl||!canResolve_()||!cmCanRes_(iss)) return;
   const v=cmView_(), it=v.live.concat(v.born,v.report).find(o=>o.key===iss); if(!it) return;
   const row=flag?it.target:(it.holder||it.target); if(!row) return;
   const P=pair_(), x=pl.x;
   pl.rows.forEach(r=>{ if((r.section===P.a||r.section===P.pd)&&(r.issue_id||r.item_id)===iss){ r.resolved=false; r.resolved_at=""; r.resolved_week=""; } });
   if(flag){ row.resolved=true; row.resolved_week=x; }
   drawComments();
-  const key={ym:row.kym||row.ym,snap8:row.ksnap8||row.snap8,area:pl.area,store:pl.store,dept:pl.dept};
+  const key={ym:row.kym||row.ym,snap8:row.ksnap8||row.snap8,area:pl.area,store:pl.store,dept:row.dept||pl.dept};
   cmIndicator("saving","保存中…");
   const job=async()=>{
     try{ await capi("resolveComment",key,row.section,row.item_id,flag,x); cmIndicator("ok",(flag?"✓ 済にしました ":"戻しました ")+new Date().toTimeString().slice(0,5)); }
-    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,60)); if(PL===pl) renderComments(); }
+    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,60)); if(PL===pl) pl.viewer?vRenderBody():renderComments(); }
   };
   saveQ=saveQ.then(job);
 }
@@ -3719,19 +3880,12 @@ function histLand_(o){
   if(!o.more) navToast_("🕘 週ごとの履歴（"+lbl8_(PL.x)+" の週まで）");
 }
 
-/* ══ 計画の単品の PDCA（2026-12-16・web-2026-12-16a）══
+/* ══ 計画の単品（?plan=・2026-12-16a・12-18a から見るだけ）══
    計画実行システムの単品の行の「💬 PDCA」から ?plan=<年度|全社かエリア|単品のコード> で開く（品名・部門は #n=…&d=…・字として出すだけ）。
-   読むのは開いたときの1回（getPlanPlace＝その単品の全部の場所〈全体・店〉と週）。場所・週を替えても窓口へ行かない。
-   書く・済・消すは、今のヒッスルの A・PD の欄と同じ部品（cmTableHtml_・cFlush・saveQ）。送り先だけ計画の操作（upsertPlanComment ほか）。
-   だれが書けるかは窓口が毎回メールから決める（画面の印は見た目だけ）: 店長＝自分の店の行／本部・管理者＝全体と全部の店。
-   週＝暦の週（月〜日）。書けるのは窓口が決めた今週だけ（前の週は見るだけ）。前の週までの PD が次の週の A に継承される（今のヒッスルと同じ・4週まで）。
-   店の並び＝窓口が返す順（共通の並び _共通\店の並び\store_order.csv）。値で並べ替えない・コメントの無い店も同じ位置に「—」。 */
+   12-18a: 単品ごとに書く欄はやめた（PO 12/17「店長が書きたいのは単品の PDCA ではない」）。前の単品ごとの A・PD は店×部門の流れへ写した。
+   この画面は、流れの行のうち、この単品の印（📋）の付いた行を、場所（全体〈エリア合計〉→ 店＝共通の並びの順）ごとに見せるだけ。読むのは開いたときの1回（getPlanPlace）。 */
 const PLAN_BACK_URL="https://acoop-ai.github.io/keikaku-release/";   // 来た所（計画）へ戻る札の行き先。決まった1つ（URL の値では替えない）
-const PLAN_ROLE_OF={buyer:"バイヤー",unei:"運営部",lead:"責任者"};   // 入口で選んだ担当 → 書いた人の役割の名前（本部の人だけ。窓口が決まった名前だけ受ける）
-const PLAN_WMAX=8;      // 前の週は8週まで見られる（窓口が返す12週のうち、A の継承に4週を使う）
-const PLAN_PAIR={a:"A",pd:"PD"};
-const PLAN={key:"",info:{n:"",d:""},data:null,by:{},short:{},area:{},place:"",wi:0,depth:0,roleLabel:"本部",t0:0,ready:false};
-let PPL=null;   // いま開いている場所の行と週（cFlush・cmAfterNew_ が使う形・plan＝true）
+const PLAN={key:"",info:{n:"",d:""},data:null,by:{},short:{},area:{},t0:0,ready:false};
 function planKeyOfUrl_(){
   try{ const k=new URLSearchParams(location.search).get("plan")||""; return /^\d{4}\|[^|\s]{1,20}\|[0-9A-Za-z]{1,20}$/.test(k)?k:""; }catch(e){ return ""; }
 }
@@ -3740,20 +3894,7 @@ function planInfoOfHash_(){
     const cut=s=>String(s||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,60);
     return {n:cut(h.get("n")),d:cut(h.get("d"))}; }catch(e){ return {n:"",d:""}; }
 }
-function planAdd8_(s,days){ s=String(s); const d=new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8))+days*864e5);
-  return String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0"); }
-function planWeek_(wi){ return wi===0?PLAN.data.x:PLAN.data.prevW[wi-1]; }
-function planWeekLbl_(x){ return lblJa_(planAdd8_(x,-6))+"〜"+lblJa_(x); }
-function planName_(place){ return place===""?"全体":(PLAN.short[place]||place); }
-function planCanWrite_(place){ const me=PLAN.data&&PLAN.data.me; if(!me||PLAN.wi!==0) return false; return !!me.writeAll||(!!me.writeStore&&place===me.writeStore); }
-function planView_(place,wi){ return pdcaWeek_(PLAN.by[place]||[],PLAN_PAIR,PLAN.data.prevW.slice(wi),planWeek_(wi)); }
-/* 書いた人の役割の札（店長は店の名前つき）。役割の無い行（今のヒッスルの行）には何も出さない */
-function planRoleTag_(r){
-  const ro=String(r&&r.author_role||""); if(!ro) return "";
-  const cls=ro==="店長"?"mgr":ro==="管理者"?"adm":"hq";
-  const st=ro==="店長"&&r.author_store?"（"+(PLAN.short[r.author_store]||r.author_store)+"）":"";
-  return `<span class="prole ${cls}">${esc(ro+st)}</span>`;
-}
+function planName_(place){ return place===""?"全体（エリア合計）":(PLAN.short[place]||place); }
 function domReady_(){ return document.readyState==="loading"?new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true})):Promise.resolve(); }
 
 /* 開く: 枠（固定の帯・左の場所・本文）を先に出し、窓口へ1回 */
@@ -3771,11 +3912,11 @@ async function renderPlan_(){
 }
 function planShell_(){
   return `<div class="navbar pnav" id="planNav">`+
-    `<button type="button" class="btn back" id="pBack" onclick="planBack_()" disabled title="この画面の中で、ひとつ前に見ていた場所・週へ戻ります">← ひとつ前に戻る</button>`+
+    `<button type="button" class="btn back" id="pBack" onclick="planBack_()" title="ひとつ前の画面へ戻ります">← ひとつ前に戻る</button>`+
     `<button type="button" class="btn" id="pTop" onclick="planTop_()" title="いちばん上へ">↑ TOP</button>`+
     `<a class="btn pfrom" id="pFrom" href="${esc(PLAN_BACK_URL)}" title="計画実行システム（上位単品の年間販売計画）へ戻ります">← 計画へ戻る</a>`+
     `<button type="button" class="btn pmenu" id="pMenu" onclick="planMenu_()" aria-expanded="false" aria-controls="planSide">☰ 場所</button>`+
-    `<div class="crumbs" id="pCrumbs"><span class="ctx">計画の単品の PDCA</span></div></div>`+
+    `<div class="crumbs" id="pCrumbs"><span class="ctx">計画の単品の A・PD</span></div></div>`+
     `<div class="plan" id="planApp"><nav class="pside" id="planSide" aria-label="場所（全体と店）"></nav><section id="planMain" aria-live="polite"></section></div>`;
 }
 function planNavFit_(){ const n=$("planNav"); if(n) document.documentElement.style.setProperty("--pnavH",(n.offsetHeight+10)+"px"); }
@@ -3785,27 +3926,23 @@ async function planLoad_(){
   host.innerHTML="";
   const job=capi("getPlanPlace",PLAN.key,smarecoFresh_());
   await domReady_();
-  const w=window.Mitsubachi?Mitsubachi.wait(host,{text:"この単品のコメントを読み込んでいます…"}):null;
+  const w=window.Mitsubachi?Mitsubachi.wait(host,{text:"この単品の A・PD を読み込んでいます…"}):null;
   let r=null;
   try{ r=await Promise.race([job,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("30秒たっても返事がありません。通信を確かめて、もう一度読み込んでください。"),{retry:true})),30000))]); }
   catch(e){ if(w) w.end(); if(e&&e.sessionExpired){ host.innerHTML=SESS_NOTE; return; } planFail_(e,planRetryable_(e)); return; }
   if(w) w.end();
   if(r&&r.need){ planNeed_(r); return; }   // 開けない人（スマレコに登録が無い・申請中など）: どうすれば開けるかだけ
   planAccept_(r);
-  const st=history.state&&history.state.hplan;
-  if(st&&st.key===PLAN.key&&(st.place in PLAN.by)){ PLAN.place=st.place; PLAN.wi=Math.min(PLAN_WMAX,Math.max(0,+st.wi||0)); PLAN.depth=+st.d||0; }
-  else{ PLAN.place=r.me.writeStore||""; PLAN.wi=0; PLAN.depth=0; try{ history.replaceState({hplan:{key:PLAN.key,place:PLAN.place,wi:0,d:0}},""); }catch(e){} }
   PLAN.ready=true;
   drawPlan_();
-  const L=(window.__planlog=window.__planlog||[]); L.push({ev:"open",ms:Math.round(performance.now()-PLAN.t0),gas:window.__gasN||0,rows:r.rows.length});
+  const L=(window.__planlog=window.__planlog||[]); L.push({ev:"open",ms:Math.round(performance.now()-PLAN.t0),gas:window.__gasN||0,rows:(r.rows||[]).length});
 }
 function planAccept_(r){
   PLAN.data=r; PLAN.by={"":[]}; PLAN.short={}; PLAN.area={};
   if(!PLAN.info.n&&r.item) PLAN.info={n:String(r.item.name||"").slice(0,60),d:String(r.item.dept||"").slice(0,60)};   // スマレコから戻ったとき（#n= が無い）は、窓口が計画の一覧から返す品名
   (r.stores||[]).forEach(s=>{ PLAN.by[s.code]=[]; PLAN.short[s.code]=s.short; PLAN.area[s.code]=s.area; });
-  (r.rows||[]).forEach(x=>{ if(PLAN.by[x.store]) PLAN.by[x.store].push(x); });
-  const me=r.me||{}, pr=loadPref_().role;
-  PLAN.roleLabel=me.role==="本部"?(PLAN_ROLE_OF[ROLE_ALIAS[pr]||pr]||"本部"):(me.role||"");
+  (r.rows||[]).forEach(x=>{ const p=String(x.place||""); if(PLAN.by[p]) PLAN.by[p].push(x); });
+  Object.keys(PLAN.by).forEach(p=>PLAN.by[p].sort((a,b)=>String(b.snap8).localeCompare(String(a.snap8))||(a.section==="A"?-1:1)-(b.section==="A"?-1:1)));
 }
 function planRetryable_(e){ return !!(e&&(e.retry||e.slow||e instanceof TypeError||/^HTTP 5\d\d/.test(String(e.message||"")))); }
 /* 読めなかった: 通信・混雑・時間切れ＝ハチと「もう一度」／断られた・鍵が違う＝字だけ（やり直しても変わらない） */
@@ -3815,193 +3952,60 @@ function planFail_(e,retry){
   if(retry&&window.Mitsubachi){ host.innerHTML=""; Mitsubachi.error(host,{title:e&&e.slow?"時間がかかっています":"読み込めませんでした",text:m,retryLabel:"もう一度",onRetry:()=>planLoad_()}); return; }   // 30 秒で打ち切った（gsCall）も「もう一度」
   host.innerHTML=`<div class="perr">${esc(m)}<br><a class="btn" href="${esc(PLAN_BACK_URL)}" style="text-decoration:none;display:inline-block">← 計画へ戻る</a></div>`;
 }
-
-/* 描く（場所・週を替えたときも同じ。窓口へは行かない） */
-function drawPlan_(o){
-  o=o||{};
+/* 描く: 左＝場所（押すとその場所の行へ）・右＝場所ごとの行（新しい週から）。書く所は無い */
+function drawPlan_(){
   if(!PLAN.data) return;
-  const t0=performance.now();
-  document.querySelectorAll("#planApp textarea.cmcell").forEach(t=>{ if(t._t){ clearTimeout(t._t); t._t=0; cFlush(t); } });   // 打ちかけの字を先に送る（描き直しで消さない）
-  const d=PLAN.data, me=d.me||{}, place=PLAN.place, wi=PLAN.wi, x=planWeek_(wi), now=wi===0;
-  const v=planView_(place,wi), can=planCanWrite_(place);
-  PPL={plan:true,key:PLAN.key,store:place,rows:PLAN.by[place],x:x,xw:{ym:"",snap8:x},pair:PLAN_PAIR,o:null,me:me,roleLabel:PLAN.roleLabel,
-    can:can,view:()=>planView_(place,0),redraw:why=>drawPlan_({why})};
-  const opt={edA:can&&!!v.canWriteA,edPD:can,res:can,labels:SEC_SETS["商品部詳細"],badges:true,tb:true};
-  PPL.o=opt;
-  // 左: 場所の木（全体 → エリアごとの店・共通の並びの順）
-  const marks={}, sum=[];
-  [""].concat(d.stores.map(s=>s.code)).forEach(p=>{ const pv=p===place?v:planView_(p,wi); marks[p]=planMark_(pv,PLAN.by[p],x); sum.push([p,pv]); });
-  let sh=`<div class="pshead">場所（押すと右に出ます）</div>`+planPlaceBtn_("",marks[""],me), lastArea="";
-  d.stores.forEach(s=>{ if(s.area!==lastArea){ lastArea=s.area; sh+=`<div class="parea">${esc(s.area)}</div>`; } sh+=planPlaceBtn_(s.code,marks[s.code],me); });
-  sh+=`<div class="plegend">✎ この週に書いた<br>● 課題が出ている<br>— コメントなし</div>`;
-  const side=$("planSide"); if(side){ const sc=side.scrollTop; side.innerHTML=sh; side.scrollTop=sc; }
-  // 帯: いまここ
+  const d=PLAN.data, places=[""].concat((d.stores||[]).map(s=>s.code));
+  const n=p=>(PLAN.by[p]||[]).length;
+  let sh=`<div class="pshead">場所（押すと右の行へ）</div>`, lastArea="";
+  places.forEach(p=>{
+    const ar=p===""?"":(PLAN.area[p]||"");
+    if(p!==""&&ar!==lastArea){ lastArea=ar; sh+=`<div class="parea">${esc(ar)}</div>`; }
+    sh+=`<button type="button" class="pplace" data-pjump="pp_${esc(p||"all")}" data-pplace="${esc(p)}" ${n(p)?"":"disabled"} title="${esc(planName_(p))}・${n(p)?n(p)+" 行":"行なし"}"><span class="pnm">${esc(planName_(p))}</span><span class="pmk${n(p)?" w":""}">${n(p)||"—"}</span></button>`;
+  });
+  const side=$("planSide"); if(side) side.innerHTML=sh;
   const k=PLAN.key.split("|");
-  const cr=$("pCrumbs");
-  if(cr) cr.innerHTML=`<span class="ctx">計画の単品の PDCA</span><span class="crumb cur">${esc(PLAN.info.n||k[2])}</span><span class="sep">›</span><span class="crumb cur">${esc(planName_(place))}</span><span class="sep">›</span><span class="crumb cur">${esc(lbl8_(planAdd8_(x,-6)))}〜${esc(lbl8_(x))} の週</span>`;
-  const bk=$("pBack"); if(bk) bk.disabled=!(PLAN.depth>0);
-  // 本文
-  const whoTag=me.role==="店長"?`<span class="prole mgr">店長（${esc(me.storeShort||me.store)}）</span>`:me.role==="管理者"?`<span class="prole adm">管理者</span>`:`<span class="prole hq">${esc(PLAN.roleLabel||"本部")}</span>`;
-  const canTxt=me.writeAll?"全体と全部の店の欄に書けます":me.writeStore?`書けるのは、あなたの店（${esc(me.storeShort||me.writeStore)}）の欄だけです（ほかの店は見るだけ）`:me.store?`あなたの店（${esc(me.storeShort||me.store)}）はこの単品の店に入っていないため、見るだけです`:"見るだけです";
+  const cr=$("pCrumbs"); if(cr) cr.innerHTML=`<span class="ctx">計画の単品の A・PD</span><span class="crumb cur">${esc(PLAN.info.n||k[2])}</span>`;
   let h=`<div class="phead"><h2>${esc(PLAN.info.n||"単品 "+k[2])}</h2><span class="pkey" title="単品の鍵（年度｜エリア｜コード）">${esc(k[0])}年度｜${esc(k[1])}｜${esc(k[2])}</span>${PLAN.info.d?`<span class="pdept">${esc(PLAN.info.d)}</span>`:""}</div>`+
-    `<div class="pwho">${whoTag}<span>${canTxt}</span></div>`+
-    `<div class="pweek"><button type="button" class="btn" data-pweek="${wi+1}" ${wi>=PLAN_WMAX?"disabled":""} title="前の週を見ます（前の週は見るだけ）">◀ 前の週</button>`+
-    `<span class="pwl">${esc(planWeekLbl_(x))} の週</span>${now?`<span class="pwnow">今週・書けます</span>`:`<span class="pwpast">前の週・見るだけ</span>`}`+
-    `<button type="button" class="btn" data-pweek="${wi-1}" ${wi<=0?"disabled":""}>次の週 ▶</button>${now?"":`<button type="button" class="btn" data-pweek="0">今週へ</button>`}</div>`;
-  h+=`<div class="pcols"><div class="cmcard" id="pcard"><div class="cmhead"><b>${esc(planName_(place))} の A・PD</b>`+
-    (can?`<span class="cmwho can">✎ あなたが書ける欄</span>`:`<span class="cmwho cant">閲覧のみ</span>`)+
-    `<span class="lb">${esc(planWeekLbl_(x))} の週</span><span class="lb" id="cmsave"></span></div>`+
-    cmTableHtml_(v,PLAN_PAIR,opt);
-  if(can) h+=`<div class="lb" style="margin-top:6px">セルに直接入力すると自動保存されます。書いた内容は、次の週に A として残ります（書き直すまで）。「✓ 済」は課題ごとの完了の記録です。🗑 で消せるのは、この週に書いた欄だけです。</div>`;
-  else if(!now) h+=`<div class="lb" style="margin-top:6px">前の週は見るだけです（書くのは今週の欄）。</div>`;
-  else h+=`<div class="lb" style="margin-top:6px">${me.role==="店長"&&me.writeStore?`この欄は見るだけです。あなたの店（${esc(me.storeShort||me.store)}）の欄は、左の場所から開けます。`:"この欄は見るだけです。"}</div>`;
-  h+=cmTailHtml_(v,{monthEnd:false},true)+`</div>`;
-  h+=`<div id="psumBox">${planSumHtml_(sum,x)}</div></div>`;
+    `<div class="pwho"><span class="cmwho cant">見るだけ</span><span>この単品の 📋 の札の付いた A・PD です。書く・直すのは、ヒッスルの店×部門の A・PD の欄（本部の商品部詳細・店の入口）です。</span></div>`;
+  h+=`<div class="cmcard" id="pcard"><table class="psum pv"><colgroup><col class="c1"><col class="c2"><col class="c3"><col><col class="c5"></colgroup>`+
+    `<thead><tr><th>場所</th><th>週</th><th>欄</th><th>A・PD</th><th>書いた人</th></tr></thead><tbody>`;
+  let any=false; lastArea="";
+  places.forEach(p=>{
+    const rows=PLAN.by[p]||[]; if(!rows.length) return; any=true;
+    const ar=p===""?"":(PLAN.area[p]||"");
+    if(p!==""&&ar!==lastArea){ lastArea=ar; h+=`<tr class="parearow"><td colspan="5">${esc(ar)}</td></tr>`; }
+    rows.forEach((r,i)=>{
+      h+=`<tr${i===0?` id="pp_${esc(p||"all")}"`:""}><td>${i===0?esc(planName_(p)):""}</td><td>${esc(lbl8_(r.snap8))}</td><td>${r.section==="A"?"A":"PD"}</td>`+
+        `<td><div class="cmtext cmb ${cmBand_(r)}">${esc(r.text)}</div>${r.dept&&r.dept!==PLAN.info.d?`<div class="pmore">${esc(r.dept)}</div>`:""}</td>`+
+        `<td>${cmWho_(r)}<div class="pmore">${esc(String(r.updated_at||"").slice(5,16))}${r.resolved?"・✓ 済":""}</div></td></tr>`;
+    });
+  });
+  h+=`</tbody></table><div id="psumEmpty"></div></div>`;
   const host=$("planMain"); if(!host) return;
   host.innerHTML=h;
-  host.querySelectorAll("textarea.cmcell").forEach(t=>{ t._pl=PPL; });
-  if(!(d.rows||[]).length&&window.Mitsubachi){   // まだ1つも無い: 場所ごとの表の上に、ひとこと（ハチは止めた絵・次の一手）
-    const box=$("psumEmpty");
-    if(box) Mitsubachi.empty(box,{title:"まだコメントがありません",text:can?"A・PD の欄に書くと、ここに場所ごとに並びます。":"店長・バイヤーが書くと、ここに場所ごとに並びます。",
-      actionLabel:can?"書く欄へ":undefined,onAction:can?()=>{ const t=host.querySelector("#pcard textarea.cmcell"); if(t){ t.focus(); t.scrollIntoView({block:"center"}); } }:undefined});
-  }
+  if(!any){ const tb=host.querySelector("table.psum"); if(tb) tb.remove();
+    const box=$("psumEmpty"); if(box&&window.Mitsubachi) Mitsubachi.empty(box,{title:"まだありません",text:"この単品の札の付いた A・PD はありません。"}); else if(box) box.textContent="この単品の札の付いた A・PD はありません。"; }
   planNavFit_();
-  if(o.land==="card"){ const c=$("pcard"); if(c) glideTo_(c.getBoundingClientRect().top+window.scrollY-stickyH_()-12,()=>flash_(c)); }
-  const L=(window.__planlog=window.__planlog||[]); L.push({ev:o.why||"draw",ms:Math.round(performance.now()-t0),gas:window.__gasN||0});
-  if(L.length>200) L.splice(0,L.length-200);
 }
-function planMark_(v,rows,x){
-  if((rows||[]).some(r=>String(r.snap8)===String(x)&&String(r.text||"").trim())) return {c:"w",t:"✎",tip:"この週に書いた"};
-  if(v.live.length||v.born.length) return {c:"o",t:"●",tip:"課題が出ている（この週はまだ書いていない）"};
-  return {c:"",t:"—",tip:"コメントなし"};
+/* 左の場所を押した: その場所の行へ（固定の帯の下に）。狭い窓では場所の一覧を閉じる。窓口へは行かない */
+function planJump_(id){
+  const el=$(id); if(!el) return; planMenu_(false);
+  const hd=document.querySelector("header"), nb=$("planNav");
+  glideTo_(el.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-(nb?nb.offsetHeight:0)-8,()=>flash_(el));
 }
-function planPlaceBtn_(code,mk,me){
-  const on=code===PLAN.place, mine=!!me.writeStore&&code===me.writeStore;
-  return `<button type="button" class="pplace${on?" on":""}" data-pplace="${esc(code)}" ${on?'aria-current="true"':""} title="${esc(planName_(code))}・${esc(mk.tip)}">`+
-    `<span class="pnm">${esc(planName_(code))}</span>${mine?`<span class="pme">自店</span>`:""}<span class="pmk ${mk.c}">${mk.t}</span></button>`;
-}
-/* 場所ごとの週（この単品）: 場所 × いま出ている課題・この週の PD・書いた人。並び＝全体 → 共通の並び（エリアの見出しつき） */
-function planSumHtml_(sum,x){
-  const d=PLAN.data;
-  let h=`<div class="cmcard"><div class="psumhead"><b>場所ごとの ${esc(lbl8_(planAdd8_(x,-6)))}〜${esc(lbl8_(x))} の週</b><span class="lb">行を押すと、その場所の A・PD を開きます</span></div>`;
-  if(!(d.rows||[]).length) h+=`<div id="psumEmpty"></div>`;
-  h+=`<table class="psum"><colgroup><col style="width:92px"><col><col><col style="width:132px"></colgroup>`+
-    `<thead><tr><th>場所</th><th>A（いま出ている課題）</th><th>この週の PD</th><th>書いた人</th></tr></thead><tbody>`;
-  let lastArea=null;
-  const cut=s=>{ s=String(s||"").replace(/\s+/g," "); return s.length>70?s.slice(0,70)+"…":s; };
-  sum.forEach(([p,v])=>{
-    const ar=p===""?"":(PLAN.area[p]||"");
-    if(p!==""&&ar!==lastArea){ lastArea=ar; h+=`<tr class="parearow"><td colspan="4">${esc(ar)}</td></tr>`; }
-    const its=v.live.concat(v.born);
-    const aText=its.length?(its[0].a?its[0].a.text:its[0].head):"";
-    const pdRows=its.flatMap(it=>it.pdRows).filter(r=>String(r.text||"").trim());
-    const last=planLastRow_(PLAN.by[p],x);
-    h+=`<tr class="pgo${p===PLAN.place?" pcur":""}" data-pplace="${esc(p)}" tabindex="0"><td>${esc(planName_(p))}</td>`+
-      `<td>${aText?esc(cut(aText))+(its.length>1?`<div class="pmore">ほか ${its.length-1} 件</div>`:""):`<span class="pnone">—</span>`}</td>`+
-      `<td>${pdRows.length?esc(cut(pdRows.map(r=>r.text).join(" ／ "))):`<span class="pnone">—</span>`}</td>`+
-      `<td>${last?(planRoleTag_(last)||esc(last.author||""))+`<div class="pmore">${esc(String(last.updated_at||"").slice(5,16))}</div>`:`<span class="pnone">—</span>`}</td></tr>`;
-  });
-  return h+`</tbody></table></div>`;
-}
-/* その場所で、この週までに書かれたいちばん新しい行（字のある行） */
-function planLastRow_(rows,x){
-  let best=null;
-  (rows||[]).forEach(r=>{ if(String(r.snap8)>String(x)||!String(r.text||"").trim()) return;
-    if(!best||String(r.updated_at||"")>=String(best.updated_at||"")) best=r; });
-  return best;
-}
-/* 場所・週を替える（窓口へは行かない・← ひとつ前に戻る で戻れる） */
-function planGo_(patch,why){
-  if(!PLAN.ready) return;
-  const nx=Object.assign({place:PLAN.place,wi:PLAN.wi},patch);
-  if(!(nx.place in PLAN.by)) return;
-  nx.wi=Math.min(PLAN_WMAX,Math.max(0,+nx.wi||0));
-  if(nx.place===PLAN.place&&nx.wi===PLAN.wi){ planMenu_(false); if(why==="place"){ const c=$("pcard"); if(c) glideTo_(c.getBoundingClientRect().top+window.scrollY-stickyH_()-12,()=>flash_(c)); } return; }
-  PLAN.place=nx.place; PLAN.wi=nx.wi; PLAN.depth++;
-  try{ history.pushState({hplan:{key:PLAN.key,place:PLAN.place,wi:PLAN.wi,d:PLAN.depth}},""); }catch(e){}
-  planMenu_(false);
-  drawPlan_({why:why,land:why==="place"?"card":""});
-}
-function planBack_(){ if(PLAN.depth>0) history.back(); }
+function planBack_(){ if(history.length>1) history.back(); else location.href=PLAN_BACK_URL; }
 function planTop_(){ glideTo_(0,()=>{}); const s=$("planSide"); if(s) s.scrollTop=0; }
 function planMenu_(open){ const s=$("planSide"), b=$("pMenu"); if(!s) return; const on=open==null?!s.classList.contains("open"):!!open; s.classList.toggle("open",on); if(b) b.setAttribute("aria-expanded",on?"true":"false"); }
-window.addEventListener("popstate",e=>{
-  if(S.viewMode!=="plan"||!PLAN.ready) return;
-  const h=e.state&&e.state.hplan; if(!h||h.key!==PLAN.key||!(h.place in PLAN.by)) return;
-  PLAN.place=h.place; PLAN.wi=Math.min(PLAN_WMAX,Math.max(0,+h.wi||0)); PLAN.depth=+h.d||0;
-  drawPlan_({why:"back",land:"card"}); navToast_("← ひとつ前の場所へ戻りました");
-});
-document.addEventListener("click",e=>{
-  if(S.viewMode!=="plan") return;
-  const q=s=>e.target.closest&&e.target.closest(s);
-  const pw=q("[data-pweek]"); if(pw){ if(!pw.disabled) planGo_({wi:+pw.dataset.pweek},"week"); return; }
-  const pp=q("[data-pplace]"); if(pp){ planGo_({place:pp.dataset.pplace},"place"); return; }
-});
-document.addEventListener("keydown",e=>{
-  if(S.viewMode!=="plan"||(e.key!=="Enter"&&e.key!==" ")) return;
-  const tr=e.target.closest&&e.target.closest("tr[data-pplace]"); if(!tr) return;
-  e.preventDefault(); planGo_({place:tr.dataset.pplace},"place");
-});
-/* 送る（enqueueSave から。何回届いても1行＝番号はこの端末で付ける・窓口が同じ番号を上書きする） */
-function planSave_(id,pl){
-  const it=pl&&pl.rows.find(x=>x.item_id===id); if(!it) return;
-  cmIndicator("saving","保存中…");
-  saveQ=saveQ.then(async()=>{
-    try{
-      const r=await capi("upsertPlanComment",pl.key,pl.store,it.section,it.item_id,it.text,it.issue_id||"",pl.roleLabel||"");
-      if(r&&r.role) it.author_role=r.role;
-      cmIndicator("ok","✓ 自動保存 "+new Date().toTimeString().slice(0,5));
-    }catch(e){ if(cmDefer_(e,()=>planSave_(id,pl))) return; cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,70)); }
-  });
-}
-function planDel_(id,pl){
-  pl=pl||PPL; if(!pl||!pl.can) return;
-  const r=pl.rows.find(x=>x.item_id===id); if(!r) return;
-  if(!confirm(`この欄（${r.section==="A"?"A":"PD"}・${planWeekLbl_(r.snap8)} の週）を消します。\n前の週の PD は消えません（記録にも残ります）。よろしいですか？`)) return;
-  const arr=pl.rows, i=arr.indexOf(r); if(i>=0) arr.splice(i,1);
-  pl.redraw("del");
-  const job=async()=>{
-    try{ await capi("deletePlanComment",pl.key,pl.store,id); toast("消しました（記録には残ります）"); }
-    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return; toast("消せませんでした："+String(e&&e.message||e).slice(0,50),true); if(i>=0) arr.splice(i,0,r); pl.redraw("del-undo"); }
-  };
-  saveQ=saveQ.then(job);
-}
-function planResolve_(iss,flag,pl){
-  pl=pl||PPL; if(!pl||!pl.can) return;
-  const v=pl.view(), it=v.live.concat(v.born,v.report).find(o=>o.key===iss); if(!it) return;
-  const row=flag?it.target:(it.holder||it.target); if(!row) return;
-  const before=pl.rows.map(r=>[r,r.resolved,r.resolved_at,r.resolved_week]);
-  pl.rows.forEach(r=>{ if((r.section==="A"||r.section==="PD")&&(r.issue_id||r.item_id)===iss){ r.resolved=false; r.resolved_at=""; r.resolved_week=""; } });
-  if(flag){ row.resolved=true; row.resolved_week=pl.x; }
-  pl.redraw("res");
-  cmIndicator("saving","保存中…");
-  const job=async()=>{
-    try{ await capi("resolvePlanComment",pl.key,pl.store,row.section,row.item_id,!!flag); cmIndicator("ok",(flag?"✓ 済にしました ":"戻しました ")+new Date().toTimeString().slice(0,5)); }
-    catch(e){ if(cmDefer_(e,()=>{ saveQ=saveQ.then(job); })) return;
-      before.forEach(([r,a,b,c])=>{ r.resolved=a; r.resolved_at=b; r.resolved_week=c; }); pl.redraw("res-undo"); cmIndicator("err","⚠ 保存失敗："+String(e&&e.message||e).slice(0,70)); }
-  };
-  saveQ=saveQ.then(job);
-}
-/* ローカル開発の見本（作り物の店・この端末だけ）。だれが書けるかの確かめは窓口の試験（test_plan_1216a.js） */
+/* ローカル開発の見本（作り物の店・この端末だけ）。行は手元の流れ（mock_comments）の 📋 の札の付いた行 */
 function mockPlan_(fn,args){
-  let rows=[]; try{ rows=JSON.parse(localStorage.getItem("mock_plan")||"[]"); }catch(e){ rows=[]; }
-  const save=()=>localStorage.setItem("mock_plan",JSON.stringify(rows));
-  const t=new Date(), sun=new Date(t.getFullYear(),t.getMonth(),t.getDate()+((7-t.getDay())%7));
-  const x=String(sun.getFullYear())+String(sun.getMonth()+1).padStart(2,"0")+String(sun.getDate()).padStart(2,"0");
+  const rows=mockRows().filter(r=>!r.deleted_at&&r.item_key&&["A","PD"].includes(r.section));
   const stores=[{code:"901",short:"店A",area:"エリア1"},{code:"902",short:"店B",area:"エリア1"},{code:"903",short:"店C",area:"エリア2"},{code:"904",short:"店D",area:"エリア2"}];
+  const row=r=>({ym:String(r.year_month),snap8:String(r.snapshot8),section:r.section,item_id:r.item_id,text:r.text,author:r.author||"",author_role:r.author_role||"",basis:r.basis||"",
+    item_key:r.item_key,item_name:r.item_name||"",updated_at:r.updated_at||"",resolved:!!r.resolved,area:r.area,store:r.store||"",dept:r.dept,place:r.store?"901":""});
+  if(fn==="getPlanStore") return Promise.resolve(Object.assign(mockPlanBlock_(""),{rows:rows.map(row)}));
   const key=String(args[0]||"");
-  if(fn==="getPlanStore") return Promise.resolve(mockPlanBlock_(""));
-  if(fn==="getPlanPlace") return Promise.resolve({key,area:key.split("|")[1]||"",x,prevW:Array.from({length:12},(_,i)=>planAdd8_(x,-7*(i+1))),stores,
-    me:{role:"本部",store:"",storeShort:"",writeAll:true,writeStore:""},rows:rows.filter(r=>r.k===key&&!r.deleted_at)});
-  if(fn==="upsertPlanComment"){ const [k,st,sec,id,text,iss,rl]=args, role=["バイヤー","運営部","責任者","店長"].includes(rl)?rl:"本部"; const r=rows.find(o=>o.item_id===id);
-    if(r){ if(r.k!==k||r.store!==st||r.section!==sec) return Promise.reject(new Error("このコメントは、この画面の欄のものではありません")); r.text=text; r.updated_at=mockNow(); }
-    else rows.push({k,store:st,snap8:x,section:sec,item_id:id,issue_id:iss||"",text,resolved:false,resolved_at:"",resolved_week:"",author:"ローカル開発",author_role:role,author_store:role==="店長"?st:"",updated_at:mockNow()});
-    save(); return Promise.resolve({item_id:id,role}); }
-  if(fn==="resolvePlanComment"){ const [k,st,,id,flag]=args, h=rows.find(o=>o.item_id===id); if(!h) return Promise.reject(new Error("このコメントが見つかりません"));
-    const iss=h.issue_id||h.item_id; rows.forEach(r=>{ if(r.k===k&&r.store===st&&(r.issue_id||r.item_id)===iss){ const on=flag&&r===h; r.resolved=on; r.resolved_week=on?x:""; r.resolved_at=on?mockNow():""; } });
-    save(); return Promise.resolve({item_id:id,resolved:flag}); }
-  if(fn==="deletePlanComment"){ const h=rows.find(o=>o.item_id===args[2]); if(h&&!h.deleted_at) h.deleted_at=mockNow(); save(); return Promise.resolve({deleted:!!h}); }
-  return null;
+  return Promise.resolve({key,area:key.split("|")[1]||"",stores,me:{role:"本部",store:"",storeShort:""},item:null,rows:rows.filter(r=>r.item_key===key).map(row)});
 }
 
 /* ══ スマレコの名簿で決める（12-16b・web-2026-12-16b）══
@@ -4028,14 +4032,12 @@ function planNeed_(r){
   const L=(window.__planlog=window.__planlog||[]); L.push({ev:"need",need:st,ms:Math.round(performance.now()-PLAN.t0),gas:window.__gasN||0});
 }
 
-/* ══ 店の入口（?mode=viewer）の計画の単品（12-16b・PO「店長が使う入口は店の入口」）══
+/* ══ 店の入口（?mode=viewer）の計画の単品（12-16b・12-18a から見るだけ）══
    部門を選ぶと、その店のその部門の単品（全社の品と、その店のエリアの品・計画の行の順）が、自店舗の A・PD と同じ1回の読み（getCommentPlace）で届く。
    「📋 計画の単品（全部門）」を選ぶと、全部の部門の単品を1回（getPlanStore）で読む。
-   行を押すと、その行のすぐ下に、その単品のこの店の A・PD が開く（欄・自動保存・済・消すは ?plan= の画面と同じ部品）。
-   書けるのは窓口が決めた人だけ（店長＝スマレコの名簿の所属の店・本部と管理者）。ほかの人は見るだけ。書く操作は窓口が毎回確かめる。 */
+   単品ごとに、この店の流れの 📋 の札の付いた行（前の単品ごとの A・PD を写した行）を出す。書くのは、上の自店舗の A・PD の欄 */
 const VPLAN_ALL="__plan__", VPLAN_LABEL="📋 計画の単品（全部門）";
-const VP={blk:null,by:{},open:"",dept:"",roleLabel:"",seq:0};
-let VPL=null;   // いま開いている単品の欄（cFlush・planSave_・planDel_・planResolve_ が使う形・plan＝true）
+const VP={blk:null,by:{},dept:"",seq:0};
 function vDeptOpts_(cur){ return `<option value="${ALL_DEPT}" ${isAll_(cur)?"selected":""}>全部門（計）</option>`+S.meta.departments.map(d=>`<option value="${esc(d)}" ${d===cur?"selected":""}>${esc(d)}</option>`).join("")+`<option value="${VPLAN_ALL}" ${cur===VPLAN_ALL?"selected":""}>${esc(VPLAN_LABEL)}</option>`; }
 function vDeptLabel_(){ return S.dept===VPLAN_ALL?"計画の単品":deptLabel_(S.dept); }
 /* 部門の札・印刷の題: 中分類を絞っているときは（ベーカリーを除く）を足す（本部の上の帯と同じ字＝catxBand_） */
@@ -4043,83 +4045,35 @@ function vDeptFull_(){ const bm=catxBand_(); return vDeptLabel_()+(bm?"（"+bm+"
 function vChips_(){ const c=document.querySelector('.asgbar .chip.d'); if(c){ c.textContent=vDeptFull_(); c.classList.toggle("cx",!!catxBand_()); } }
 /* 中分類の一覧の右の数の出どころ（いちばん上に描いた表＝店を1つ選んでいれば、その店） */
 function vWhere_(){ const s=(S.stores||[]).find(x=>x.slug===S.storeTab); return s?s.short:"エリア合計"; }
-function vplanAccept_(blk,dept){
+/* blk＝窓口の計画の単品・rows＝印の付いた行（部門のときは今の欄の行・全部門のときは blk.rows） */
+function vplanAccept_(blk,dept,rows){
   VP.blk=blk||null; VP.by={}; VP.dept=dept||"";
   if(!blk||blk.none) return;
   (blk.items||[]).forEach(it=>{ VP.by[it.key]=[]; });
-  (blk.rows||[]).forEach(r=>{ if(VP.by[r.key]) VP.by[r.key].push(r); });
-  if(blk.store) PLAN.short[blk.store]=blk.storeShort;
-  const me=blk.me||{}, pr=loadPref_().role;
-  if(me.store&&me.storeShort) PLAN.short[me.store]=me.storeShort;
-  VP.roleLabel=me.role==="本部"?(PLAN_ROLE_OF[ROLE_ALIAS[pr]||pr]||"本部"):(me.role||"");
-  if(VP.open&&!VP.by[VP.open]) VP.open="";
+  (rows||blk.rows||[]).forEach(r=>{ if(r.item_key&&VP.by[r.item_key]&&(r.section==="A"||r.section==="PD")) VP.by[r.item_key].push(r); });
+  Object.keys(VP.by).forEach(k=>VP.by[k].sort((a,b)=>String(b.snap8).localeCompare(String(a.snap8))));
 }
-function vplanCan_(){ const b=VP.blk, me=b&&b.me; return !!me&&(!!me.writeAll||(!!me.writeStore&&me.writeStore===b.store)); }
-function vplanView_(key){ const b=VP.blk; return pdcaWeek_(VP.by[key]||[],PLAN_PAIR,b.prevW,b.x); }
-/* 書けない人への1行（名簿に無い店長＝スマレコの登録へ・申請中・ほかの店の店長） */
-function vplanNeedHtml_(b,can){
-  const me=b.me||{};
-  if(can) return "";
-  if(me.need==="register") return `<div class="vpneed" data-need="register">店長の方は、スマレコに登録すると、この店の欄に書けます。<a class="btn primary" id="vReg" href="${esc(smarecoRegUrl_(""))}">スマレコで登録する →</a></div>`;
-  if(me.need&&me.need!=="other") return `<div class="vpneed" data-need="${esc(me.need)}">${esc(me.msg||"")}</div>`;
-  if(me.role==="店長"&&me.store&&me.store!==b.store) return `<div class="vpneed">あなたの店（${esc(me.storeShort||me.store)}）の欄は、上の「店舗」であなたのお店を選ぶと書けます。</div>`;
-  return "";
-}
-function vplanDraw_(o){
-  o=o||{};
+function vplanDraw_(){
   const box=$("vplanBox"); if(!box) return;
-  const t0=performance.now();
-  box.querySelectorAll("textarea.cmcell").forEach(t=>{ if(t._t){ clearTimeout(t._t); t._t=0; cFlush(t); } });   // 打ちかけの字を先に送る（描き直しで消さない）
-  const b=VP.blk; VPL=null;
+  const b=VP.blk;
   if(!b||b.none==="dept"||(b.none==="off"&&VP.dept)){ box.innerHTML=""; return; }   // 計画の無い部門（ベーカリーなど）・計画の単品を出していない窓口は何も出さない
   const title=`📋 計画の単品（${esc(b.storeShort||"")}${VP.dept?"／"+esc(VP.dept):"・全部門"}）`;
   if(b.none){ box.innerHTML=`<div class="cmcard vplan" id="vplan"><div class="cmhead"><b>📋 計画の単品</b></div><div class="vpnote">${b.none==="store"?"この店の計画の単品は出せません（店の一覧にありません）。":b.none==="off"?"計画の単品は、いま出していません。":"いま、計画の単品を読めません。少し待ってから、もう一度開いてください。"}</div></div>`; return; }
-  const can=vplanCan_(), x=b.x, items=b.items||[];
-  let h=`<div class="cmcard vplan" id="vplan"><div class="cmhead"><b>${title}</b>`+
-    (can?`<span class="cmwho can">✎ この店の欄に書けます</span>`:`<span class="cmwho cant">閲覧のみ</span>`)+
-    `<span class="lb">${esc(planWeekLbl_(x))} の週</span><span class="lb" id="cmsave"></span></div>`+vplanNeedHtml_(b,can);
+  const items=b.items||[];
+  let h=`<div class="cmcard vplan" id="vplan"><div class="cmhead"><b>${title}</b><span class="cmwho cant">見るだけ</span></div>`;
   if(!items.length){ box.innerHTML=h+`<div class="vpnote">この${VP.dept?"部門":"店"}の計画の単品は、まだありません。</div></div>`; return; }
-  h+=`<div class="vpnote">上位単品の年間販売計画の単品です。行を押すと、すぐ下にこの店の A・PD が開きます${can?"（その場で書けます）":""}。</div>`+
-    `<table class="psum vpl"><colgroup><col style="width:28%"><col><col><col style="width:132px"></colgroup>`+
-    `<thead><tr><th>単品</th><th>A（いま出ている課題）</th><th>この週の PD</th><th>書いた人</th></tr></thead><tbody>`;
-  const cut=s=>{ s=String(s||"").replace(/\s+/g," "); return s.length>70?s.slice(0,70)+"…":s; };
+  h+=`<div class="vpnote">上位単品の年間販売計画の単品です。右は、この店の A・PD のうち 📋 の札の付いた行（前の単品ごとの A・PD を写した行）です。書くのは上の A・PD の欄です。</div>`+
+    `<table class="psum vpl"><colgroup><col style="width:30%"><col></colgroup><thead><tr><th>単品</th><th>この店の A・PD（📋 の札・新しい順）</th></tr></thead><tbody>`;
+  const cut=s=>{ s=String(s||"").replace(/\s+/g," "); return s.length>80?s.slice(0,80)+"…":s; };
   let lastDept=null;
   items.forEach(it=>{
-    if(!VP.dept&&it.dept!==lastDept){ lastDept=it.dept; h+=`<tr class="parearow"><td colspan="4">${esc(it.dept)}</td></tr>`; }
-    const rows=VP.by[it.key]||[], v=vplanView_(it.key), mk=planMark_(v,rows,x), open=VP.open===it.key;
-    const its=v.live.concat(v.born), aText=its.length?(its[0].a?its[0].a.text:its[0].head):"";
-    const pdRows=its.flatMap(q=>q.pdRows).filter(r=>String(r.text||"").trim()), last=planLastRow_(rows,x);
-    const k=it.key.split("|");
-    h+=`<tr class="pgo${open?" pcur":""}" data-vpkey="${esc(it.key)}" tabindex="0" aria-expanded="${open?"true":"false"}" title="${esc(mk.tip)}・押すと A・PD を${open?"閉じます":"開きます"}">`+
-      `<td><span class="pmk ${mk.c}">${mk.t}</span>${esc(it.name||k[2])}<div class="pmore">${k[1]==="全社"?"全社の品":"エリアの品"}・${open?"▲ 閉じる":"▼ 開く"}</div></td>`+
-      `<td>${aText?esc(cut(aText))+(its.length>1?`<div class="pmore">ほか ${its.length-1} 件</div>`:""):`<span class="pnone">—</span>`}</td>`+
-      `<td>${pdRows.length?esc(cut(pdRows.map(r=>r.text).join(" ／ "))):`<span class="pnone">—</span>`}</td>`+
-      `<td>${last?(planRoleTag_(last)||esc(last.author||""))+`<div class="pmore">${esc(String(last.updated_at||"").slice(5,16))}</div>`:`<span class="pnone">—</span>`}</td></tr>`;
-    if(open) h+=`<tr class="vpedit"><td colspan="4">${vplanEditorHtml_(it,v,can,b)}</td></tr>`;
+    if(!VP.dept&&it.dept!==lastDept){ lastDept=it.dept; h+=`<tr class="parearow"><td colspan="2">${esc(it.dept)}</td></tr>`; }
+    const rows=VP.by[it.key]||[], k=it.key.split("|");
+    const href="?plan="+encodeURIComponent(it.key)+"#n="+encodeURIComponent(it.name||"")+"&d="+encodeURIComponent(it.dept||"");
+    h+=`<tr data-vpkey="${esc(it.key)}"><td>${esc(it.name||k[2])}<div class="pmore">${k[1]==="全社"?"全社の品":"エリアの品"}・<a href="${esc(href)}" title="この単品の全部の店を見ます">全部の店 →</a></div></td><td>`+
+      (rows.length?rows.slice(0,3).map(r=>`<div class="vprow"><span class="pmore">${esc(lbl8_(r.snap8))} ${r.section==="A"?"A":"PD"}</span> ${esc(cut(r.text))} <span class="vpwho">${cmWho_(r)}</span></div>`).join("")+(rows.length>3?`<div class="pmore">ほか ${rows.length-3} 行</div>`:""):`<span class="pnone">—</span>`)+`</td></tr>`;
   });
-  h+=`</tbody></table><div class="plegend vpleg">✎ この週に書いた　● 課題が出ている　— コメントなし</div></div>`;
-  box.innerHTML=h;
-  if(VPL) box.querySelectorAll("tr.vpedit textarea.cmcell").forEach(t=>{ t._pl=VPL; });
-  if(o.land&&VP.open){ const tr=[...box.querySelectorAll("tr[data-vpkey]")].find(r=>r.dataset.vpkey===VP.open); if(tr) glideTo_(tr.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>{}); }
-  const L=(window.__planlog=window.__planlog||[]); L.push({ev:"v-"+(o.why||"draw"),ms:Math.round(performance.now()-t0),gas:window.__gasN||0});
-  if(L.length>200) L.splice(0,L.length-200);
-}
-/* 開いた単品の欄（?plan= の画面と同じ表・自動保存）。全部の店・前の週は ?plan= の画面で */
-function vplanEditorHtml_(it,v,can,b){
-  const opt={edA:can&&!!v.canWriteA,edPD:can,res:can,labels:SEC_SETS["商品部詳細"],badges:true,tb:false};
-  VPL={plan:true,key:it.key,store:b.store,rows:VP.by[it.key],x:b.x,xw:{ym:"",snap8:b.x},pair:PLAN_PAIR,o:opt,me:b.me||{},roleLabel:VP.roleLabel,
-    can:can,view:()=>vplanView_(it.key),redraw:why=>vplanDraw_({why})};
-  const href="?plan="+encodeURIComponent(it.key)+"#n="+encodeURIComponent(it.name||"")+"&d="+encodeURIComponent(it.dept||"");
-  return `<div class="vped"><div class="cmhead"><b>${esc(it.name||"")} の A・PD（${esc(b.storeShort||"")}）</b>`+
-    `<a class="lb" href="${esc(href)}" title="この単品の全部の店と、前の週を見ます">全部の店・前の週を見る →</a></div>`+
-    cmTableHtml_(v,PLAN_PAIR,opt)+
-    (can?`<div class="lb" style="margin-top:6px">セルに直接入力すると自動保存されます。書いた内容は、次の週に A として残ります（書き直すまで）。「✓ 済」は課題ごとの完了の記録です。🗑 で消せるのは、この週に書いた欄だけです。</div>`:"")+
-    cmTailHtml_(v,{monthEnd:false},true)+`</div>`;
-}
-function vplanToggle_(key){
-  if(!VP.blk||!VP.by[key]) return;
-  VP.open=VP.open===key?"":key;
-  vplanDraw_({why:VP.open?"open":"close",land:!!VP.open});
+  box.innerHTML=h+`</tbody></table></div>`;
 }
 /* 計画の単品（全部門）: その店の単品を1回で読む */
 async function vplanLoadAll_(store,seq,on){
@@ -4132,27 +4086,11 @@ async function vplanLoadAll_(store,seq,on){
   if(seq!==VP.seq) return;
   vplanAccept_(r,""); vplanDraw_();
 }
-document.addEventListener("click",e=>{
-  if(S.viewMode!=="viewer") return;
-  const t=e.target.closest&&e.target.closest("[data-vpkey]"); if(!t) return;
-  e.preventDefault(); vplanToggle_(t.dataset.vpkey);
-});
-document.addEventListener("keydown",e=>{
-  if(S.viewMode!=="viewer"||(e.key!=="Enter"&&e.key!==" ")) return;
-  const tr=e.target.closest&&e.target.closest("tr[data-vpkey]"); if(!tr) return;
-  e.preventDefault(); vplanToggle_(tr.dataset.vpkey);
-});
 /* 見本（手元の開発だけ）: 店の入口の計画の単品（作り物の単品・作り物の店 901） */
 function mockPlanBlock_(dept){
   const DEPTS=["農産","畜産","水産","惣菜","日配","グロッサリー"]; if(dept&&!DEPTS.includes(dept)) return {none:"dept"};
-  let rows=[]; try{ rows=JSON.parse(localStorage.getItem("mock_plan")||"[]"); }catch(e){ rows=[]; }
-  const t=new Date(), sun=new Date(t.getFullYear(),t.getMonth(),t.getDate()+((7-t.getDay())%7));
-  const x=String(sun.getFullYear())+String(sun.getMonth()+1).padStart(2,"0")+String(sun.getDate()).padStart(2,"0");
   const items=[]; (dept?[dept]:DEPTS).forEach((d,i)=>{ for(let j=1;j<=2;j++) items.push({key:"2027|全社|49000000"+String(i*10+j).padStart(5,"0"),name:"見本の単品 "+d+j,dept:d}); });
-  const keys={}; items.forEach(it=>{ keys[it.key]=1; });
-  return {store:"901",storeShort:"見本の店",area:"エリア1",year:2027,x,prevW:Array.from({length:12},(_,i)=>planAdd8_(x,-7*(i+1))),items,
-    rows:rows.filter(r=>keys[r.k]&&r.store==="901"&&!r.deleted_at).map(r=>Object.assign({key:r.k},r)),
-    me:{role:"店長",store:"901",storeShort:"見本の店",writeAll:false,writeStore:"901",need:"",msg:""}};
+  return {store:"901",storeShort:"見本の店",area:"エリア1",year:2027,items,me:{role:"店長",store:"901",storeShort:"見本の店",writeAll:false,writeStore:"901",need:"",msg:""}};
 }
 
 function toast(msg,bad){
@@ -5176,16 +5114,20 @@ function vCatDraw_(){ const c=$("vCat"); if(c) c.innerHTML=catBtnHtml_(); }
 async function vChangeYm(y){ S.ym=y; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,y,S.snap);S.stores=r.stores||[];}catch(e){} await vLoadSnaps(); vRenderBody(); }
 async function vChangeSnap(v){ S.snap=v; beeWait_($("vbody"),"お店の表を読んでいます…"); try{const r=await API.stores(S.area,S.ym,v);S.stores=r.stores||[];}catch(e){} vRenderBody(); }
 
-/* 店舗の方の閲覧・印刷（商品部の欄）。本部と同じ決まり（pdcaWeek_）・済の報告まで出す（🕘 履歴は出さない）・書けない */
-async function viewerApd_(store,plan){
-  const r=await loadPlace_({ym:S.ym,snap8:s8(S.snap),snap:S.snap,area:S.area,store:store,dept:S.dept},PDCA_LOOKBACK+1,plan?Object.assign({plan:1},smarecoFresh_()||{}):null);
-  if(plan) vplanAccept_(r.plan||null,S.dept);
+/* 店舗の方の閲覧・印刷（商品部の欄）。本部と同じ決まり（pdcaWeek_）・済の報告まで出す（🕘 履歴は出さない）。
+   live＝店を1つ選んだときの自店の欄（12-18a）: 本部と同じ部品（drawComments）で出す＝窓口が書けると返した人（名簿の店長＝自店）はその場で書ける。ほかは見るだけ。
+   全部門のときは店全体の欄（店全体の行と、店長が始めた課題） */
+async function viewerApd_(store,plan,live){
+  const dept=isAll_(S.dept)?CMT_WIDE:S.dept;
+  const r=await loadPlace_({ym:S.ym,snap8:s8(S.snap),snap:S.snap,area:S.area,store:store,dept:dept},PDCA_LOOKBACK+1,plan?Object.assign({plan:1},smarecoFresh_()||{}):null);
+  if(plan) vplanAccept_(r.plan||null,S.dept,r.rows);
+  if(live&&store){ r.viewer=true; PL=r; return `<div id="cpanel"></div>`; }
   const P={a:"A",pd:"PD"}, v=pdcaWeek_(r.rows,P,r.weeks.map(w=>w.snap8),r.x);
-  return cmTableHtml_(v,P,{edA:false,edPD:false,res:false,labels:SEC_SETS["商品部詳細"],badges:false,tb:false})+cmTailHtml_(v,r,false);
+  return cmTableHtml_(v,P,{edA:false,edPD:false,res:false,labels:SEC_SETS["商品部詳細"],badges:false,tb:false,dept:dept})+cmTailHtml_(v,r,false);
 }
 async function vRenderBody(){
   const b=$("vbody"); if(!b) return; beeWait_(b,"お店の表を読んでいます…");   // 店・部門・年月を替えた時から続く待ちは1つ（2つ作らない）
-  const seq=++VP.seq; VP.blk=null; VPL=null; VT.seq++;
+  const seq=++VP.seq; VP.blk=null; if(PL&&PL.viewer) PL=null; VT.seq++;
   if(CXP.open) catClose_(false);
   cxReset_(); vCatDraw_(); vToolsDraw_();   // 中分類の釦・表の上の1行（表の中身・凡例・速報の注意）は本部と同じ部品
   if(S.dept===VPLAN_ALL){   // 計画の単品（全部門）: その店の単品だけを1回で読む
@@ -5199,9 +5141,10 @@ async function vRenderBody(){
   const nodata=beeEmptyHtml_("この条件の実績データがありません","");
   const all=isAll_(S.dept), dl=deptLabel_(S.dept);
   const tbl=async st=>`<div class="vtbl" data-vt="${esc(st)}">${await vTblHtml_(st)}</div>`;
-  const apd=(store,plan)=>all?Promise.resolve(allDeptNote_()):viewerApd_(store,plan);   // 全部門: A・PD は部門ごと（部門を選ぶ近道）
+  // A・PD: 部門＝その部門の欄（店全体の行も出る）／全部門＝店を1つ選んでいれば店全体の欄と部門の近道・エリア合計と全店は部門の近道
+  const apd=(store,plan,live)=>all?(live&&store?viewerApd_(store,false,true).then(h=>h+`<div style="margin-top:8px">${allDeptNote_()}</div>`):Promise.resolve(allDeptNote_())):viewerApd_(store,plan,live);
   const areaHtml=async()=>{ const t=await tbl("__total__"), a=await apd(""); return section(`エリア合計（${S.area}／${dl}）`,"a",S.area,t+`<div style="margin-top:10px"></div>`+a); };
-  const storeHtml=async(st,plan)=>{ const t=await tbl(st.slug), a=await apd(st.full,plan); return section(`${all?"自店舗・全部門":"自店舗・自部門"}（${st.short}／${dl}）`,"s",st.short,t+`<div style="margin-top:10px"></div>`+a); };
+  const storeHtml=async(st,plan,live)=>{ const t=await tbl(st.slug), a=await apd(st.full,plan,live); return section(`${all?"自店舗・全部門":"自店舗・自部門"}（${st.short}／${dl}）`,"s",st.short,t+`<div style="margin-top:10px"></div>`+a); };
   try{
     if(S.storeTab==="__area__"){ const h=await areaHtml(); if(seq!==VP.seq) return; beePut_(b,h); vAfterTables_(); }
     else if(S.storeTab==="__all__"){   // 全店: 本文の所のハチのカードに、何店目かを出す（幕は出さない＝選ぶ帯は出したまま）
@@ -5215,8 +5158,8 @@ async function vRenderBody(){
       beePut_(b,area+parts.map(p=>`<div class="page-break"></div>`+p).join("")); vAfterTables_();
     }
     else { const store=S.stores.find(x=>x.slug===S.storeTab); if(!store){ beePut_(b,nodata); return; }
-      const sh=await storeHtml(store,!all), ah=await areaHtml(); if(seq!==VP.seq) return;
-      beePut_(b,sh+(all?"":`<div id="vplanBox"></div>`)+ah); if(!all) vplanDraw_(); vAfterTables_(); }
+      const sh=await storeHtml(store,!all,true), ah=await areaHtml(); if(seq!==VP.seq) return;
+      beePut_(b,sh+(all?"":`<div id="vplanBox"></div>`)+ah); if(PL&&PL.viewer) drawComments(); if(!all) vplanDraw_(); vAfterTables_(); }
   }catch(e){ if(seq!==VP.seq) return; beeFail_(b,e,()=>vRenderBody()); }
 }
 /* 店舗用の入口の表1つ（本部の商品部詳細と同じ部品 detailTblHtml_）。st＝店の slug か "__total__"（エリア合計） */
