@@ -267,7 +267,7 @@
   #loginWait .mb-wait,#loginWait .mb-err{margin-top:10px;}
   .beeempty .mb-empty{margin:6px 0;}
   /* ヒッスル利用ガイド（上の帯の右から開く・2026-11-12 作り直し）: 左＝目次（節の見出しから組み立てる）／右＝本文。双方向に連動・番号は台本で振る（data-n）。
-     狭い画面（〜760px）は目次を上の1行のチップに。写真は guide-img（作り物のデータの画面）に番号の丸 */
+     狭い画面（〜760px）は目次を上の1行のチップに。写真（作り物のデータの画面）と番号の丸は、窓口からログインのあとで受け取る（12-18b） */
   header .ghelp{margin-left:10px;padding:4px 10px;font-size:14px;white-space:nowrap;border-color:var(--sky700);color:var(--sky800);background:var(--sky50);font-weight:600;}
   header .ghelp:hover{background:var(--sky100);}
   #guide{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;}
@@ -294,8 +294,11 @@
   #guide ul{margin:4px 0 6px 20px;padding:0;}
   /* 写真（作り物のデータの画面）と番号の丸。丸の番号は、すぐ下の手順（ol.gsteps）の番号と同じ */
   #guide figure.gshot{margin:8px 0 6px;}
-  #guide .gshot-box{position:relative;display:inline-block;max-width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.08);}
-  #guide .gshot-box img{display:block;max-width:100%;height:auto;}
+  #guide .gshot-box{position:relative;display:inline-block;vertical-align:top;max-width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.08);background:#f1f5f9;}
+  /* 写真は窓口から後で届く（12-18b）: 枠は写真の大きさ（width と aspect-ratio）で先に取る＝届いても本文が動かない。届くまで写真と丸は隠し、0.3 秒を超えたら枠の真ん中にハチ */
+  #guide .gshot-box img{position:absolute;inset:0;display:block;width:100%;height:100%;visibility:hidden;}
+  #guide .gshot-box .gpin{visibility:hidden;} #guide .gshot-box.ok img,#guide .gshot-box.ok .gpin{visibility:visible;}
+  #guide .gshot-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;} #guide .gshot-box.ok .gshot-wait{display:none;}
   #guide .gpin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;font-size:13px;line-height:24px;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);}
   #guide figure.gshot figcaption{font-size:11.5px;color:var(--muted);margin-top:3px;}
   #guide ol.gsteps{list-style:none;counter-reset:gst;margin:6px 0 10px;padding:0;}
@@ -744,11 +747,11 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-18a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-18b</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
-  <button class="btn ghelp" onclick="openGuide()" title="ヒッスル利用ガイド（使い方）を開きます">📖 利用ガイド</button>
+  <button class="btn ghelp" id="gHelpBtn" onclick="openGuide()" title="ヒッスル利用ガイド（使い方）を開きます">📖 利用ガイド</button>
 </header>
 <div id="navtoast"></div>
 <div class="page" id="page">
@@ -820,7 +823,7 @@ function saveSession_(s){
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
   MEM_ONLY=true;
 }
-function clearStoredToken_(){ appSession=null; MEM_ONLY=false; try{ localStorage.removeItem(SESSION_KEY); localStorage.removeItem(OLD_TOKEN_KEY); }catch(e){} try{ jgcClearAll_(); }catch(e){} }   // ログインの切れ目: 端末に覚えた前回の表も消す
+function clearStoredToken_(){ appSession=null; MEM_ONLY=false; try{ localStorage.removeItem(SESSION_KEY); localStorage.removeItem(OLD_TOKEN_KEY); }catch(e){} try{ jgcClearAll_(); }catch(e){} try{ gimgClear_(); }catch(e){} }   // ログインの切れ目: 端末に覚えた前回の表・ガイド（本文と写真）も消す
 /* いま使える札（端末の札が正: ほかのタブで同じアカウントに入り直した札は使う）。切れていれば null。
    ほかのタブでログアウトした・別のアカウントで入った（端末の札が無い・メールが違う）ときは、このタブも使わない（SESS.other に印＝知らせの字を分ける） */
 function liveSession_(){
@@ -881,7 +884,7 @@ async function startSessionCall_(googleTok){
 function acceptSession_(r){
   const em=String(r.email).trim().toLowerCase();
   if(em!==authedEmail){   // アカウントが替わった: 前のアカウントで覚えた物・出した物を使わない（ガイドは役割で中身が違う・管理者だけの帯・前回の担当）
-    JCACHE.clear(); PF.started=false; PF.p=null; PF.key=""; _guideCache=null; S._prefDone=false;
+    JCACHE.clear(); PF.started=false; PF.p=null; PF.key=""; _guideCache=null; S._prefDone=false; try{ gimgClear_(); }catch(e){}   // ガイドの写真の覚えも（12-18b）
     ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
     try{ fbarSet_("noticeCopy",""); fbarSet_("noticeUp",""); }catch(e){}
   }
@@ -987,7 +990,7 @@ function beeFail_(host,e,retry,o){
     host.innerHTML=""; if(o.place!=="inline") beeFit_(host); Mitsubachi.error(host,Object.assign({title,text,place:o.place},typeof retry==="function"?{retryLabel:"もう一度",onRetry:()=>retry()}:{},typeof o.close==="function"?{closeLabel:"閉じる",onClose:()=>o.close()}:{})); });
 }
 /* 窓口の読み（読むだけの操作）は 30 秒で打ち切る＝困り顔と「もう一度」へ。書く操作（送る・作る・消す）は打ち切らない */
-const GS_READ=new Set(["getJson","getCommentPlace","getCommentsSheetUrl","getDataFreshness","getMyRights","getPlanPlace","getPlanStore","getGuide","driveList"]), GS_READ_MS=30000;
+const GS_READ=new Set(["getJson","getCommentPlace","getCommentsSheetUrl","getDataFreshness","getMyRights","getPlanPlace","getPlanStore","getGuide","getGuideImg","driveList"]), GS_READ_MS=30000;
 function slowErr_(){ const e=new Error("30 秒たっても返事がありません（通信が混んでいるか、つながりにくいようです）"); e.slow=true; return e; }
 /* 30 秒で打ち切る fetch（返事の中身を読み終わるまで数える） */
 async function fetchJson30_(url,init){
@@ -4637,29 +4640,181 @@ async function verReload_(){
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") verCheck_("later"); });
 window.addEventListener("pageshow",e=>{ if(e.persisted) verCheck_("later"); });   // 「戻る」で前の画面がそのまま戻った（boot は動かない）
-/* ===== ヒッスル利用ガイド（2026-11-12 作り直し）=====
+/* ===== ヒッスル利用ガイド（2026-11-12 作り直し・12-18b 写真も窓口の中へ）=====
    本文はサーバー（Guide.html＝唯一の原本）にあり、ログインした人だけが getGuide で受け取る。読む人（本部・店舗・管理者）は窓口がアカウントで決め、
    その人の節だけを届ける（画面は「店舗用の入口から開いた」ことだけを伝える）。フロント（GitHub Pages で公開）には本文を置かない＝ここは入れ物だけ。
    入れ物: 左の目次（節の見出しから組み立てる）＋本文・双方向に連動（目次を押した節は、自分で送るまで優先）・番号は台本で振る（data-n）・
-   写真＝guide-img/shots.json（作り物のデータの画面・番号の丸の位置。tools の写真の台本が作る）・上の帯に「← 戻る」「↑ いちばん上」・Esc／背景で閉じる。
-   ポータルなどから ?guide=1 で開くと、ログインのあと（入口が出たら）1回だけ自動で開く */
+   上の帯に「← 戻る」「↑ TOP」・Esc／背景で閉じる。ポータルなどから ?guide=1 で開くと、ログインのあと（入口が出たら）1回だけ自動で開く。
+   写真（12-18b・PO 2026-12-17「すべてのガイドをいまのまま内側に入れる」）: 写真・写真の説明・番号の丸の位置も窓口の中（GuideImg.html）にあり、
+   その人に届けた節の写真だけを受け取る（公開の側には置かない）。速さ: 開く1本（getGuide）に、はじめの写真が入る・同時に残りの写真を前と後ろの2本（rest1・rest2）で頼む
+   （開いたころには、どの節の写真も届いている）。写真を枠に入れるのは、節が近づいたとき（2画面先・前の版の lazy と同じ）。取りこぼした写真は、節が近づいた／目次にさわった
+   ときに先に頼む・ほかは手が空いたら1本ずつ。利用ガイドの釦にさわったら、押す前に本文を頼む。
+   覚え: このタブの中だけ（ページの中＋sessionStorage・ログインの札の印つき）。ログアウト・アカウントが替わったら消す */
 var _guideCache = null;
-let GSHOTS=null;
 const GUIDE_FOR={hq:"本部向け",store:"店舗向け"};
-async function guideShots_(){
-  if(GSHOTS) return GSHOTS;
-  try{ const r=await fetch("guide-img/shots.json",{cache:"no-cache"}); GSHOTS=r.ok?await r.json():{}; }catch(e){ GSHOTS={}; }
-  return GSHOTS;
+const GIMG={meta:{},want:"",mem:new Map(),fly:new Set(),none:new Set(),fail:new Map(),restP:null,io:null,vis:null,gen:0,run:0,saveTm:0};
+const GIMG_SS="hissuru_gimg_v1", GIMG_SS_MAX=2500000, GIMG_MIMES=new Set(["image/webp","image/png"]), GIMG_NAME=/^[a-z0-9-]{1,40}$/, GIMG_B64=/^[A-Za-z0-9+/]+=*$/;
+const GPRE={p:null,want:""};
+function guideWant_(){ return S.viewMode==="viewer"?"store":"hq"; }   // 店舗用の入口から開いたら店舗向けを頼む（窓口は、本部のアカウントのときだけ本部向けを返す）
+/* 窓口から届いた写真の一覧を確かめて持つ（名前・大きさ・字の数・版・種類が決まりの形の物だけ） */
+function gimgMeta_(x){
+  const out={}; if(!x||typeof x!=="object") return out;
+  Object.keys(x).forEach(n=>{ const s=x[n]; if(!GIMG_NAME.test(n)||!s||typeof s!=="object") return;
+    const w=+s.w, h=+s.h, len=+s.n;
+    if(!(w>0&&w<10000&&h>0&&h<10000&&Number.isInteger(len)&&len>0)||!GIMG_MIMES.has(s.mime)||!/^[0-9a-f]{8}$/.test(String(s.v))) return;
+    out[n]={w,h,n:len,v:String(s.v),mime:s.mime,alt:String(s.alt||""),pts:Array.isArray(s.pts)?s.pts.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]]):[]}; });
+  return out;
 }
-/* ローカルの見本だけ: 手元の Guide.html を読み、窓口と同じ決まりで節を分ける（本番は窓口から受け取る） */
+/* ログインの札の印（札そのものは覚えに書かない）。札が替わったら前の覚えは使わない */
+function gimgAcct_(){ const t=IS_GAS?String((appSession&&appSession.t)||""):"local"; if(!t) return ""; let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+"."+t.length; }
+function gimgKey_(n){ const m=GIMG.meta[n]; return m?n+"@"+m.v:""; }
+function gimgHas_(n){ const k=gimgKey_(n); return !!k&&GIMG.mem.has(k); }
+function gimgPut_(n,b){ const m=GIMG.meta[n]; if(!m||typeof b!=="string"||b.length!==m.n||!GIMG_B64.test(b)) return false; GIMG.mem.set(gimgKey_(n),b); return true; }
+function gimgSsLoad_(){ try{ const a=gimgAcct_(), o=a?JSON.parse(sessionStorage.getItem(GIMG_SS)||"null"):null; if(o&&o.a===a&&o.d&&typeof o.d==="object") return o; }catch(e){} return null; }
+function gimgRestore_(){ if(GIMG.mem.size) return; const o=gimgSsLoad_(); if(o) Object.keys(o.d).forEach(k=>{ if(typeof o.d[k]==="string") GIMG.mem.set(k,o.d[k]); }); }
+/* 覚えに書く（手が空いてから1回・大きすぎる分は書かない・書けない端末はページの中だけ） */
+function gimgSsSaveSoon_(){
+  clearTimeout(GIMG.saveTm);
+  GIMG.saveTm=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{ const a=gimgAcct_(); if(!a) return;
+    try{ const d={}; let n=0; GIMG.mem.forEach((b,k)=>{ if(n+b.length<=GIMG_SS_MAX){ d[k]=b; n+=b.length; } });
+      const o=gimgSsLoad_(), m=Object.assign({},o&&o.m); if(GIMG.want) m[GIMG.want]=Object.keys(GIMG.meta).filter(x=>!GIMG.none.has(x)).map(gimgKey_);
+      sessionStorage.setItem(GIMG_SS,JSON.stringify({a,d,m})); }catch(e){ try{ sessionStorage.removeItem(GIMG_SS); }catch(_){} } }),700);
+}
+function gimgClear_(){ GIMG.mem.clear(); GIMG.meta={}; GIMG.none.clear(); GIMG.fail.clear(); GIMG.gen++; GIMG.restP=null; GPRE.p=null; _guideCache=null; clearTimeout(GIMG.saveTm); try{ sessionStorage.removeItem(GIMG_SS); }catch(e){} }
+/* ローカルの見本だけ: 手元の Guide.html を読み、窓口と同じ決まりで節を分ける・写真は手元の GuideImg.html（本番は窓口から受け取る） */
+let GIMG_LOCAL=null;
+async function gimgLocalFile_(){
+  if(GIMG_LOCAL) return GIMG_LOCAL;
+  let t=""; try{ const r=await fetch("GuideImg.html",{cache:"no-store"}); t=r.ok?(await r.text()).replace(/\r\n/g,"\n"):""; }catch(e){}
+  const m=/(^|\n)@meta (\{[^\n]*\})\n/.exec(t), imgs={}; let meta={}; try{ meta=m?JSON.parse(m[2]):{}; }catch(e){}
+  t.split("\n").forEach(l=>{ const x=/^@img ([a-z0-9-]{1,40}) (\S+)$/.exec(l); if(x) imgs[x[1]]=x[2]; });
+  return (GIMG_LOCAL={meta,imgs});
+}
 async function guideLocal_(want){
   const r=await fetch("Guide.html",{cache:"no-store"}); if(!r.ok) throw new Error("Guide.html を読めません（ローカル）");
   let h=(await r.text()).replace(/<!--[\s\S]*?-->/g,"");
   const keep=f=>String(f).split(/\s+/).indexOf(want)>=0;
   h=h.replace(/<section\b([^>]*)>[\s\S]*?<\/section>/g,(all,a)=>{ const m=/data-for="([^"]*)"/.exec(a); return (!m||keep(m[1]))?all:""; });
   h=h.replace(/<(div|p|li|ol|ul|table)\b([^>]*\sdata-for="([^"]*)"[^>]*)>[\s\S]*?<\/\1>/g,(all,t,a,f)=>keep(f)?all:"");
-  return {html:h,audience:want,admin:false,guide:"(ローカル)"};
+  const L=await gimgLocalFile_(), shots={};
+  [...h.matchAll(/data-shot="([a-z0-9-]{1,40})"/g)].forEach(m=>{ if(Object.prototype.hasOwnProperty.call(L.meta,m[1])) shots[m[1]]=L.meta[m[1]]; });
+  return {html:h,audience:want,admin:false,guide:"(ローカル)",shots,imgs:{}};
 }
+async function gimgLocalAsk_(names){
+  const L=await gimgLocalFile_(), out={imgs:{},later:[]};
+  if(Array.isArray(names)) names.slice(0,8).forEach(n=>{ if(Object.prototype.hasOwnProperty.call(L.imgs,n)&&GIMG.meta[n]) out.imgs[n]=L.imgs[n]; });
+  return out;
+}
+/* 本文と写真の一覧（＋はじめの写真）を受け取る。押す前（釦にさわった）と開いたときで、同じ物を2本頼まない（約束を使い回す） */
+function guideFetch_(want){
+  if(_guideCache&&_guideCache.want===want) return Promise.resolve(_guideCache);
+  if(GPRE.p&&GPRE.want===want) return GPRE.p;
+  gimgRestore_();
+  const gen=GIMG.gen;
+  const p=(IS_GAS?gsCall("getGuide",want):guideLocal_(want)).then(g=>{
+    if(gen!==GIMG.gen) throw new Error("ログインが替わりました。もう一度 開いてください");
+    const c={want,html:(g&&g.html)||"",aud:(g&&g.audience)||want,admin:!!(g&&g.admin),ver:(g&&g.guide)||"",shots:gimgMeta_(g&&g.shots)};
+    GIMG.meta=c.shots; GIMG.want=want; GIMG.none.clear(); GIMG.fail.clear();
+    const im=(g&&g.imgs)||{}; Object.keys(im).forEach(n=>gimgPut_(n,im[n]));
+    _guideCache=c; if(GPRE.p===p) GPRE.p=null;
+    if(Object.keys(im).length) gimgSsSaveSoon_();
+    return c; });
+  GPRE.p=p; GPRE.want=want;
+  p.catch(()=>{ if(GPRE.p===p) GPRE.p=null; });
+  return p;
+}
+/* 残りの写真（はじめの写真の次から）を、本文と同時に前と後ろの2本で頼む。前に受け取った写真が覚えに全部あれば頼まない */
+function gimgRest_(want,p){
+  if(GIMG.restP) return;
+  if(_guideCache&&_guideCache.want===want&&Object.keys(GIMG.meta).every(n=>gimgHas_(n)||GIMG.none.has(n))) return;
+  const o=gimgSsLoad_(), ks=o&&o.m&&o.m[want];
+  if(Array.isArray(ks)&&ks.length&&ks.every(k=>GIMG.mem.has(k))) return;
+  const gen=GIMG.gen;
+  const part=k=>Promise.all([IS_GAS?gsCall("getGuideImg",want,k):Promise.resolve({imgs:{},later:[]}),p]).then(([r])=>{ if(gen===GIMG.gen&&GIMG.want===want) gimgTake_(r); }).catch(()=>{});
+  const rp=Promise.all([part("rest1"),part("rest2")]).finally(()=>{ if(GIMG.restP===rp) GIMG.restP=null; gimgIdle_(); });
+  GIMG.restP=rp;
+}
+/* 届いた写真を覚えて出す。頼んだのに返らなかった写真（届けていない節・欠けた写真）は、図なしで言葉だけにする */
+function gimgTake_(r,asked){
+  const im=(r&&r.imgs)||{}, later=Array.isArray(r&&r.later)?r.later.filter(n=>typeof n==="string"&&GIMG.meta[n]):[];
+  Object.keys(im).forEach(n=>{ if(gimgPut_(n,im[n])){ GIMG.fail.delete(n); gimgShow_(n); } });
+  (asked||[]).forEach(n=>{ if(!gimgHas_(n)&&later.indexOf(n)<0){ GIMG.none.add(n); gimgGone_(n); } });
+  gimgSsSaveSoon_();
+  gimgIdle_();
+}
+async function gimgAsk_(names){
+  const gen=GIMG.gen, want=GIMG.want; names.forEach(n=>GIMG.fly.add(n));
+  let r=null, err=null;
+  try{ r=IS_GAS?await gsCall("getGuideImg",want,names):await gimgLocalAsk_(names); }catch(e){ err=e; }
+  names.forEach(n=>GIMG.fly.delete(n));
+  if(gen!==GIMG.gen||want!==GIMG.want) return;
+  if(err){ names.forEach(n=>{ GIMG.fail.set(n,err); gimgFailShow_(n); }); return; }
+  gimgTake_(r,names);
+}
+/* 要る写真を頼む（節が近づいた・目次にさわった・押した）。続きの写真を頼んでいる間は、届くのを待ってから（同じ写真を2回頼まない） */
+function gimgNeed_(names){
+  if(GIMG.restP){ GIMG.restP.then(()=>gimgNeed_(names)); return; }
+  const ask=[...new Set(names)].filter(n=>GIMG.meta[n]&&!gimgHas_(n)&&!GIMG.fly.has(n)&&!GIMG.none.has(n)&&!GIMG.fail.has(n));
+  for(let i=0;i<ask.length;i+=8) gimgAsk_(ask.slice(i,i+8));
+}
+/* 残りの写真は、手が空いたら上から1本ずつ（ガイドを閉じたら止める） */
+function gimgIdle_(){
+  if(GIMG.run||GIMG.restP||!$("guide")) return;
+  const left=()=>Object.keys(GIMG.meta).filter(n=>!gimgHas_(n)&&!GIMG.fly.has(n)&&!GIMG.none.has(n)&&!GIMG.fail.has(n));
+  if(!left().length) return;
+  GIMG.run=1;
+  const go=()=>{ const b=$("guide")?left().slice(0,8):[]; if(!b.length){ GIMG.run=0; return; } gimgAsk_(b).finally(()=>{ GIMG.run=0; gimgIdle_(); }); };
+  if(window.requestIdleCallback) requestIdleCallback(go,{timeout:600}); else setTimeout(go,150);
+}
+/* 写真を枠に入れる（data: の字で・名前は決まりの形だけ）。入れるのは近づいた枠だけ（開いた直後に全部の写真を描かない）。入ったら丸を出し、待ちのハチを止める */
+function gimgShow_(n){
+  const m=GIMG.meta[n], b=m&&GIMG.mem.get(gimgKey_(n)), body=$("gBody");
+  if(!b||!body) return false;
+  if(b.length!==m.n||!GIMG_B64.test(b)){ GIMG.mem.delete(gimgKey_(n)); return false; }
+  body.querySelectorAll('.gshot-box[data-shot="'+n+'"]').forEach(box=>{
+    if(box.classList.contains("ok")||box._src||!box._near) return;
+    const img=box.querySelector("img"); if(!img) return; box._src=1;
+    img.onload=()=>{ box.classList.add("ok"); beeEnd_(box.querySelector(".gshot-wait")); if(GIMG.io){ GIMG.io.unobserve(box); GIMG.vis.unobserve(box); } };
+    img.onerror=()=>{ box._src=0; GIMG.mem.delete(gimgKey_(n)); GIMG.none.add(n); gimgGone_(n); };
+    img.src="data:"+m.mime+";base64,"+b;
+  });
+  return true;
+}
+function gimgGone_(n){ const body=$("gBody"); if(body) body.querySelectorAll('.gshot-box[data-shot="'+n+'"]').forEach(box=>{ const f=box.closest("figure"); beeEnd_(box.querySelector(".gshot-wait")); if(f) f.remove(); }); }
+/* 見えている枠の写真が 0.3 秒を超えて届かないときだけ、枠の真ん中にハチ。受け取れなかったら困り顔と「もう一度」 */
+function gimgWaitOn_(box){
+  if(box.classList.contains("ok")) return;
+  const n=box.dataset.shot, host=box.querySelector(".gshot-wait"); if(!host) return;
+  if(GIMG.fail.has(n)){ gimgFailShow_(n); return; }
+  if(!host._bee&&!host.firstChild) beeWait_(host,"写真を読み込んでいます…",{place:"inline"});
+}
+function gimgFailShow_(n){
+  const body=$("gBody"), e=GIMG.fail.get(n); if(!body||!e) return;
+  body.querySelectorAll('.gshot-box[data-shot="'+n+'"]').forEach(box=>{
+    const host=box.querySelector(".gshot-wait"); if(!host||box.classList.contains("ok")) return;
+    beeFail_(host,e,()=>{ GIMG.fail.delete(n); host.innerHTML=""; beeWait_(host,"写真を読み込んでいます…",{place:"inline"}); gimgNeed_([n]); },{title:"写真を読めませんでした",place:"inline"});
+  });
+}
+function gimgWatch_(body,boxes){
+  gimgUnwatch_();
+  if(typeof IntersectionObserver!=="function"){ boxes.forEach(b=>{ b._near=1; gimgShow_(b.dataset.shot); }); gimgNeed_(boxes.map(b=>b.dataset.shot)); return; }
+  GIMG.io=new IntersectionObserver(es=>{ const ns=[];   // 2画面先まで近づいた枠: 覚えにあれば入れる・無ければ先に頼む
+    es.forEach(e=>{ const x=e.target, n=x.dataset.shot; x._near=e.isIntersecting; if(!e.isIntersecting) return; if(!gimgShow_(n)) ns.push(n); });
+    if(ns.length) gimgNeed_(ns); },{root:body,rootMargin:"200% 0px"});
+  GIMG.vis=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) gimgWaitOn_(e.target); }),{root:body});
+  boxes.forEach(b=>{ if(!b.classList.contains("ok")){ GIMG.io.observe(b); GIMG.vis.observe(b); } });
+  gimgIdle_();
+}
+function gimgUnwatch_(){ if(GIMG.io) GIMG.io.disconnect(); if(GIMG.vis) GIMG.vis.disconnect(); GIMG.io=GIMG.vis=null; }
+/* 目次にさわった・押した節の写真を先に頼む */
+function gimgSec_(id){ const s=document.getElementById(id); if(!s) return; const ns=[...s.querySelectorAll(".gshot-box[data-shot]")].filter(b=>!b.classList.contains("ok")).map(b=>b.dataset.shot); if(ns.length) gimgNeed_(ns); }
+/* 押す前の先読み: 利用ガイドの釦にさわったら（0.12 秒とどまった・選んだ・押し始めた）本文を頼む。ログインしていないときは頼まない */
+(function(){ const f=()=>{ const b=$("gHelpBtn"); if(!b) return; let tm=0;
+  const go=()=>{ clearTimeout(tm); tm=0; try{ if(IS_GAS&&!liveSession_()) return; guideFetch_(guideWant_()).catch(()=>{}); }catch(e){} };
+  b.addEventListener("pointerenter",()=>{ clearTimeout(tm); tm=setTimeout(go,120); });
+  b.addEventListener("pointerleave",()=>{ clearTimeout(tm); tm=0; });
+  b.addEventListener("focus",go); b.addEventListener("pointerdown",go); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",f); else f(); })();
 async function openGuide(){
   closeGuide();
   const o=document.createElement("div");
@@ -4668,7 +4823,7 @@ async function openGuide(){
     `<div class="ghead"><span style="font-size:20px">📖</span>`+
     `<div><h2>ヒッスル利用ガイド</h2><div class="gsub"><span class="gfor" id="gFor"></span><span id="gVer">${esc(BUILD)}</span></div></div>`+
     `<span class="gnav"><button class="btn" id="gBackBtn" disabled onclick="gBack_()" title="目次で移る前の場所へ戻ります">← 戻る</button>`+
-    `<button class="btn" onclick="gTop_()" title="ガイドのいちばん上へ">↑ いちばん上</button>`+
+    `<button class="btn" onclick="gTop_()" title="ガイドのいちばん上へ">↑ TOP</button>`+
     `<button class="btn gclose" onclick="closeGuide()">閉じる</button></span></div>`+
     `<div class="glayout"><nav class="gtoc" id="gToc" aria-label="目次"></nav>`+
     `<div class="gbody" id="gBody" tabindex="-1"></div></div></div>`;
@@ -4678,19 +4833,16 @@ async function openGuide(){
   const body=$("gBody");
   body.focus&&body.focus();
   const t0=performance.now(), w=beeWait_(body,"ヒッスル利用ガイドを読み込んでいます…");   // 本文の所の真ん中（読んであれば 0.3 秒より前に終わる＝出さない）
-  // 店舗用の入口から開いたら店舗向けを頼む（窓口は、本部のアカウントのときだけ本部向けを返す）
-  const want=S.viewMode==="viewer"?"store":"hq";
+  const want=guideWant_();
   try{
-    if(!_guideCache||_guideCache.want!==want){
-      const g=IS_GAS?await gsCall("getGuide",want):await guideLocal_(want);
-      _guideCache={want,html:(g&&g.html)||"",aud:(g&&g.audience)||want,admin:!!(g&&g.admin),ver:(g&&g.guide)||""};
-    }
-    const shots=await guideShots_();
-    if(!$("guide")) return;
-    beePut_(body,_guideCache.html);
-    guideBuild_(body,shots);
-    $("gFor").textContent=(GUIDE_FOR[_guideCache.aud]||"")+(_guideCache.admin?"・管理者":"");
-    if(_guideCache.ver) $("gVer").textContent=_guideCache.ver+"・"+BUILD;
+    const p=guideFetch_(want);
+    gimgRest_(want,p);   // 続きの写真を、本文と同時に頼む
+    const c=await p;
+    if(!$("guide")||$("gBody")!==body) return;
+    beePut_(body,c.html);
+    guideBuild_(body,c.shots);
+    $("gFor").textContent=(GUIDE_FOR[c.aud]||"")+(c.admin?"・管理者":"");
+    if(c.ver) $("gVer").textContent=c.ver+"・"+BUILD;
     window.__guideMs=Math.round(performance.now()-t0);   // 開いてから本文と写真の枠が出るまで（速さを数えるため）
   }catch(e){
     w.end();
@@ -4698,7 +4850,7 @@ async function openGuide(){
     if($("guide")) beeFail_(body,e,()=>openGuide(),{title:"ヒッスル利用ガイドを読めませんでした"});
   }
 }
-/* 本文を組み立てる: 節に番号と id・目次・写真（番号の丸）・目次と本文の連動 */
+/* 本文を組み立てる: 節に番号と id・目次・写真（枠は先に・写真は窓口から後で・番号の丸）・目次と本文の連動 */
 function guideBuild_(body,shots){
   const secs=[...body.querySelectorAll(":scope > section")];
   const toc=$("gToc");
@@ -4706,18 +4858,23 @@ function guideBuild_(body,shots){
     h.dataset.n=String(i+1); s.id="gsec"+(i+1);
     const adm=/\badmin\b/.test(s.dataset.for||"")&&!/\b(hq|store)\b/.test(s.dataset.for||"");
     return `<a href="#" data-g="gsec${i+1}"><span class="n">${i+1}</span><span>${esc(h.textContent)}</span>${adm?'<span class="gadm">管理者</span>':""}</a>`; }).join("");
+  const boxes=[];
   body.querySelectorAll("figure.gshot[data-shot]").forEach(f=>{
-    const s=shots&&Object.prototype.hasOwnProperty.call(shots,f.dataset.shot)?shots[f.dataset.shot]:null;
-    if(!s||!/^guide-img\/[a-z0-9-]+\.(webp|png)(\?v=[0-9a-f]+)?$/.test(String(s.src))){ f.remove(); return; }   // 写真が無い名前は、図なしで言葉だけ
-    const pins=(s.pts||[]).map((p,i)=>`<span class="gpin" style="left:${+p[0]}%;top:${+p[1]}%" aria-hidden="true">${i+1}</span>`).join("");
-    f.innerHTML=`<div class="gshot-box"><img src="${esc(s.src)}" width="${+s.w}" height="${+s.h}" alt="${esc(s.alt||"画面の写真")}" loading="lazy">${pins}</div>`+
+    const n=f.dataset.shot||"", s=GIMG_NAME.test(n)&&shots&&Object.prototype.hasOwnProperty.call(shots,n)?shots[n]:null;
+    if(!s||GIMG.none.has(n)){ f.remove(); return; }   // 写真が無い名前は、図なしで言葉だけ
+    const pins=s.pts.map((p,i)=>`<span class="gpin" style="left:${p[0]}%;top:${p[1]}%" aria-hidden="true">${i+1}</span>`).join("");
+    f.innerHTML=`<div class="gshot-box" data-shot="${n}" style="width:${s.w}px;aspect-ratio:${s.w}/${s.h}"><img width="${s.w}" height="${s.h}" alt="${esc(s.alt||"画面の写真")}" decoding="async">${pins}<div class="gshot-wait"></div></div>`+
       `<figcaption>画面の写真（作り物の見本のデータ）。赤い丸の番号は、下の説明の番号です</figcaption>`;
+    boxes.push(f.firstChild);
   });
   GUIDE.secs=secs; GUIDE.pin=null; GUIDE.back=[]; gBackState_();
   toc.onclick=e=>{ const a=e.target.closest&&e.target.closest("a[data-g]"); if(!a) return; e.preventDefault(); gGo_(a.dataset.g,true); };
+  const pre=e=>{ const a=e.target.closest&&e.target.closest("a[data-g]"); if(a) gimgSec_(a.dataset.g); };   // 目次にさわったら、その節の写真を先に頼む
+  toc.onpointerover=pre; toc.onfocusin=pre; toc.onpointerdown=pre;
   body.onscroll=()=>{ if(GUIDE.raf) return; GUIDE.raf=requestAnimationFrame(()=>{ GUIDE.raf=0; gSpy_(); }); };
   ["wheel","touchstart","keydown","mousedown"].forEach(t=>body.addEventListener(t,()=>{ GUIDE.pin=null; },{passive:true}));   // 自分で送ったら、目次で選んだ節の優先をやめる
   gSpy_();
+  gimgWatch_(body,boxes);
 }
 const GUIDE={secs:[],pin:null,back:[],raf:0};
 /* 目次の光: 目次で選んだ節を優先・ふだんは上から見えている節・いちばん下まで送ったら最後の節 */
@@ -4743,6 +4900,7 @@ function gScrollTo_(y,after){
 }
 function gGo_(id,fromToc){
   const body=$("gBody"), s=document.getElementById(id); if(!body||!s) return;
+  gimgSec_(id);   // その節の写真を先に頼む（まだなら）
   GUIDE.back.push(body.scrollTop); gBackState_();
   if(fromToc) GUIDE.pin=id;
   const y=body.scrollTop+(s.getBoundingClientRect().top-body.getBoundingClientRect().top)-8;
@@ -4757,6 +4915,7 @@ const GUIDE_Q=(()=>{ try{ const u=new URL(location.href); if(u.searchParams.get(
   try{ sessionStorage.setItem("hissuru_open_guide","1"); }catch(e){} return true; }catch(e){ return false; } })();
 function guideAuto_(){ let f=GUIDE_Q; try{ f=sessionStorage.getItem("hissuru_open_guide")==="1"; sessionStorage.removeItem("hissuru_open_guide"); }catch(e){} if(f) openGuide(); }
 function closeGuide(){
+  gimgUnwatch_();
   const o=$("guide"); if(o) o.remove();
   document.removeEventListener("keydown",guideEsc_);
 }
