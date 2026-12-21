@@ -765,7 +765,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-21a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-21b</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -4140,8 +4140,9 @@ async function renderDataManage(){
       `<div id="dmPick"></div>`+
       `<div class="lb" style="margin-top:6px">PCのファイルを選んで上げます（管理者は、ドライブからも選べます。スプレッドシートはxlsxへ自動変換）。ファイル名は自由\u2014\u2014名前から<b>年度・エリアを自動判定</b>し「{年度}_{エリア}.xlsx」へ正規化して取込みます。何度でも<b>積み上げ</b>OK、同じファイル・同じ 年度\u00D7エリア の<b>重複は自動排除</b>。<b>東北は3エリア（北東北・宮城・山形）が1冊のままでOK</b>（取込時に自動分割）。判定できなかった行（赤）だけ年度・エリアを選んでください。</div>`+
       `<div id="dmBudQ" style="margin-top:6px"></div><div id="dmBudMsg"></div></div>`;
+  const rp=myRights_().catch(()=>null);   // 管理者かは、取り込みの状況と同時に聞く（待ってから聞くと、Dr.Sum のカードが往復1回ぶん遅れて出る・12-21b）
   await ipOpen0_();   // 取り込みの状況（前に読んだ物を先に出し、1回読む）
-  try{ const r=await myRights_(); const b=$("dmDriveBtns"); if(b&&r&&r.admin) b.style.display=""; if(r&&r.admin&&r.drsum) drsMount_(r.drsum); }catch(e){ /* 出さないまま（サーバーも通さない） */ }
+  const r=await rp; const b=$("dmDriveBtns"); if(b&&r&&r.admin) b.style.display=""; if(r&&r.admin&&r.drsum) drsMount_(r.drsum);   // 失敗は出さないまま（サーバーも通さない）
 }
 /* ══ 取り込みの状況（11-16a・PO 11/16「アップロードしたやつを常に優先し、先に表示してから裏でやってほしい」）══
    本部 PC の取り込み（HQ の HISSURU_PRIORITY_V1・11/16 本番）は、status.json の progress に「いまの状態」を書く（回の始まりと段の区切りで、status.json だけを軽く送る）:
@@ -5176,11 +5177,11 @@ function drsSave_(){ try{ localStorage.setItem(DRS_KEY,JSON.stringify({areas:DRS
 function drsMount_(url){
   const host=$("dmDrs"); if(!host) return;
   try{ const u=new URL(String(url)); if(!/^https?:$/.test(u.protocol)) return; DRS.url=u.href; DRS.origin=u.origin; }catch(e){ return; }
-  const o=drsOpt_(), t8=drsToday8_(), S0=drsLastSun_(t8), Mon=f8_(addD_(d8_(S0),-6));
+  const o=drsOpt_(), t8=drsToday8_(), S0=drsLastSun_(t8);
   const yms=[]; for(let ym=t8.slice(0,6);ym>="202404";ym=drsPrevYm_(ym)) yms.push(ym);
   host.innerHTML=`<div class="drs" id="drsBox"><div class="drshd">🔄 Dr.Sum から取る<span class="lb">管理者だけ。Dr.Sum を開いて、お気に入り「🐝 ヒッスルへ送る」を1回押すと、店ごとの受払表を取って、そのままアップロードします（閉店した店は取りません）。</span></div>`+
     `<div class="drsrow"><span class="ukeseg drsseg" role="group" aria-label="取るエリア" title="押す＝そのエリアだけ・Ctrl＋押す＝足す／外す"><span class="lb">エリア</span>${DRS_AREAS.map(a=>`<button type="button" data-drsa="${esc(a)}">${esc(a)}</button>`).join("")}</span>`+
-      `<span class="ukeseg" role="group" aria-label="いつの分"><span class="lb">いつ</span><button type="button" data-drsm="week">前週（${drsMd_(Mon)}〜${drsMd_(S0)}）</button><button type="button" data-drsm="month">月をまとめて</button></span>`+
+      `<span class="ukeseg" role="group" aria-label="いつの分"><span class="lb">いつ</span><button type="button" data-drsm="week">${drsMd_(S0)} まで（${+S0.slice(4,6)}/1〜）</button><button type="button" data-drsm="month">月をまとめて</button></span>`+
       `<select id="drsYm" aria-label="取る月">${yms.map(ym=>`<option value="${ym}">${drsYmTxt_(ym)}</option>`).join("")}</select></div>`+
     `<div class="drsrow"><label class="drsck" id="drsM052L"><input type="checkbox" id="drsM052"><span id="drsM052T">月末確定も</span></label>`+
       `<label class="drsck"><input type="checkbox" id="drsPy"><span>前年の週も</span></label><span class="grow"></span>`+
@@ -5231,7 +5232,7 @@ async function drsGo_(btn){
   const o=drsOpt_(), p=drsJobs_(o,S.meta,drsToday8_());
   if(!p.jobs.length){ toast("取る物はありません（全部届いています）"); return; }
   Object.assign(DRS,{id:"j"+Date.now().toString(36),jobs:p.jobs,acked:false,total:0,n:0,got:[],skip:0,fail:[],why:"",st:"open",t0:Date.now(),tLast:Date.now(),up:{ok:0,ng:0,ms:[],err:""},base:null});
-  DRS.lab=o.areas.join("・")+(o.mode==="month"?"・"+drsYmTxt_(o.ym):"・前週")+(o.m052?"・月末確定":"")+(o.py?"・前年の週":"");
+  DRS.lab=o.areas.join("・")+(o.mode==="month"?"・"+drsYmTxt_(o.ym):"・"+drsMd_(drsLastSun_(drsToday8_()))+" まで")+(o.m052?"・月末確定":"")+(o.py?"・前年の週":"");
   const w=window.open(DRS.url,"hissuru_drsum");
   if(!w){ DRS.st="idle"; drsPaint_("ポップアップが止められて、Dr.Sum を開けませんでした。ブラウザのアドレス欄の右の印から、このページのポップアップを許してください。"); return; }
   DRS.w=w;
