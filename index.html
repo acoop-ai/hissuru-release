@@ -201,6 +201,24 @@
   .allnote .btn .lm{cursor:inherit;margin-left:5px;}
   .cmbtns{display:flex;gap:4px;margin-top:2px;} .cmbtns .btn{padding:2px 8px;font-size:12px;}
   .cmadd{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;}
+  /* Dr.Sum から取る（12-21a・管理者だけ）: 選ぶ物は左・する操作（釦）は右。結果は釦のすぐ下 */
+  .drs{border:1px solid #fcd34d;background:#fffbeb;border-radius:10px;padding:10px 12px;margin:2px 0 12px;}
+  .drshd{font-weight:600;font-size:14px;} .drshd .lb{font-weight:400;font-size:12.5px;margin-left:8px;}
+  .drsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;}
+  .drsrow .grow{flex:1 1 auto;}
+  .drsseg button.on{cursor:pointer;}
+  .drsck{display:inline-flex;align-items:center;gap:5px;font-size:14px;min-height:32px;cursor:pointer;padding:0 4px;}
+  .drsck input{width:17px;height:17px;}
+  .drsck.dis{color:#94a3b8;cursor:default;}
+  #drsYm{min-height:32px;font-size:14px;}
+  .drsplan{margin-top:8px;font-size:13px;color:#334155;line-height:1.7;}
+  .drsplan .have{color:#64748b;} .drsplan b{color:#0f172a;}
+  .drssteps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .drssteps span{border:1px solid #cbd5e1;border-radius:6px;padding:2px 10px;font-size:13px;background:#fff;color:#64748b;}
+  .drssteps span.now{border-color:#d97706;color:#92400e;font-weight:700;background:#fff7ed;}
+  .drssteps span.ok{border-color:#86efac;color:#166534;background:#f0fdf4;}
+  .drsmsg{margin-top:6px;font-size:14px;}
+  .drsng{margin-top:4px;font-size:12.5px;color:#b91c1c;max-height:140px;overflow:auto;}
   .cmcell{width:100%;min-height:26px;border:none;background:transparent;font-family:inherit;font-size:13px;line-height:1.5;resize:none;padding:2px 3px;outline:none;box-sizing:border-box;display:block;}
   .cmcell:focus{background:#fff;box-shadow:0 0 0 2px #7dd3fc inset;border-radius:4px;}
   .badge.bd-ok{background:#dcfce7;color:#166534;}
@@ -747,7 +765,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-18b</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-21a</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -3259,8 +3277,9 @@ function mockApi(fn,args){
     if(ex&&!ex.deleted_at){ ex.deleted_at=mockNow(); ex.deleted_by="ローカル開発"; }
     mockSave(rows); return Promise.resolve({deleted:!!ex}); }
   if(fn==="uploadInbox") return Promise.resolve({ok:true,name:args[1],by:"ローカル開発",at:"(モック)"});
+  if(fn==="uploadInboxBatch"){ (window.__mockBatches=window.__mockBatches||[]).push(args); return Promise.resolve({ok:true,names:(args[1]||[]).map(x=>x.name),by:"ローカル開発",at:"(モック)"}); }
   if(fn==="getCommentsSheetUrl") return Promise.resolve("");  // ローカルは正本Sheetへのリンクなし（実IDは公開しない）
-  if(fn==="getMyRights") return Promise.resolve({hq:true,admin:true});
+  if(fn==="getMyRights") return Promise.resolve({hq:true,admin:true,drsum:window.__drsumMock||""});   // Dr.Sum の場所は書かない（試験が入れる）
   if(fn==="buildPdcaSheet"){ window.__lastSpec=args[0]; return Promise.resolve({url:"https://docs.google.com/spreadsheets/d/MOCK_"+encodeURIComponent(args[0].fileName)+"/edit",id:"mock"}); }
   return Promise.reject(new Error("mock未対応: "+fn));
 }
@@ -4109,6 +4128,7 @@ async function renderDataManage(){
   v.innerHTML=`<div class="chips"><span>\u2699\uFE0F</span><b>データ管理</b><span class="lb">受払CSV・年度予算の取込（アップロード後、HQ側が自動処理）</span></div>`+
     `<div class="cmcard"><div class="cmsechead">\uD83D\uDCCA 取込状況</div><div id="dmIp" aria-live="polite"></div><div class="ipsubhead">前の回の結果（本部 PC の取り込み）</div><div id="dmStatus" class="lb"></div></div>`+
     `<div class="cmcard"><div class="cmsechead">\uD83D\uDCE5 受払CSV 取込</div>`+
+      `<div id="dmDrs"></div>`+
       `<div class="cmadd"><input type="file" id="dmUke" multiple accept=".csv"><button class="btn primary" id="dmUkeBtn" onclick="dmUpUke(this)">アップロード</button></div>`+
       `<div id="dmUkeTrack" aria-live="polite"></div><div id="dmUkeMsg"></div>`+
       `<div class="lb" style="margin-top:6px">アップロードすると、本部 PC が上げた分を先に作って画面に出し、関係する前年比などはそのあと裏で作ります（すぐ下に段で出ます）。中身が同じファイルは自動で除外されます。同じ店・同じ時点のデータがすでにあるときは、送る前に「上書きしますか」と確かめます。</div>`+
@@ -4121,7 +4141,7 @@ async function renderDataManage(){
       `<div class="lb" style="margin-top:6px">PCのファイルを選んで上げます（管理者は、ドライブからも選べます。スプレッドシートはxlsxへ自動変換）。ファイル名は自由\u2014\u2014名前から<b>年度・エリアを自動判定</b>し「{年度}_{エリア}.xlsx」へ正規化して取込みます。何度でも<b>積み上げ</b>OK、同じファイル・同じ 年度\u00D7エリア の<b>重複は自動排除</b>。<b>東北は3エリア（北東北・宮城・山形）が1冊のままでOK</b>（取込時に自動分割）。判定できなかった行（赤）だけ年度・エリアを選んでください。</div>`+
       `<div id="dmBudQ" style="margin-top:6px"></div><div id="dmBudMsg"></div></div>`;
   await ipOpen0_();   // 取り込みの状況（前に読んだ物を先に出し、1回読む）
-  try{ const r=await myRights_(); const b=$("dmDriveBtns"); if(b&&r&&r.admin) b.style.display=""; }catch(e){ /* 出さないまま（サーバーも通さない） */ }
+  try{ const r=await myRights_(); const b=$("dmDriveBtns"); if(b&&r&&r.admin) b.style.display=""; if(r&&r.admin&&r.drsum) drsMount_(r.drsum); }catch(e){ /* 出さないまま（サーバーも通さない） */ }
 }
 /* ══ 取り込みの状況（11-16a・PO 11/16「アップロードしたやつを常に優先し、先に表示してから裏でやってほしい」）══
    本部 PC の取り込み（HQ の HISSURU_PRIORITY_V1・11/16 本番）は、status.json の progress に「いまの状態」を書く（回の始まりと段の区切りで、status.json だけを軽く送る）:
@@ -4394,7 +4414,7 @@ function ipTopHtml_(){
     return `<div class="ipline"><span class="spin dark"></span>本部 PC の状況を読み込んでいます…${IP.late?' <span class="ipslow" style="color:#92400e;font-weight:600">時間がかかっています（通信を確かめています）</span>':""}</div>`;
   }
   const p=ipP_(st); if(!p) return "";   // HQ が台本を戻したとき: 前の回の結果だけ（11-12a までと同じ）
-  if(T&&!T.finished) return `<div class="ipline">${T.error?"⚠️":'<span class="spin dark"></span>'}<b>あなたが上げた分：</b>${esc(ipNowTxt_(T))}　<a href="#" data-jump="${T.kind==="budget"?"dmBudTrack":"dmUkeTrack"}">↓ くわしくは「${T.kind==="budget"?"年度予算":"受払CSV 取込"}」の下</a></div>`;
+  if(T&&!T.finished) return `<div class="ipline">${T.error?"⚠️":'<span class="spin dark"></span>'}<b>あなたが上げた分：</b>${esc(ipNowTxt_(T))}　<a href="#" data-jump="${ipBox_(T)}">↓ くわしくは「${T.kind==="budget"?"年度予算":T.box==="drsIp"?"Dr.Sum から取る":"受払CSV 取込"}」の下</a></div>`;
   const s=String(p.state||"");
   if(s&&s!=="idle") return ipAllHtml_(st);
   const yr=ipYr_(st), base=String(st.checked_at||p.updated_at||""), ls=p.last_shown||{}, rp=st.regen_pending||{};
@@ -4409,7 +4429,7 @@ function ipPaint_(){
   if(top&&!IP.st&&(IP.busy||!IP.rerr)) beeWait_(top,"本部 PC の状況を読み込んでいます…");
   else if(top&&!IP.st&&IP.rerr) beeFail_(top,IP.rerr==="通信"?{slow:true}:new Error("本部 PC の状況（status.json）を読めませんでした（"+IP.rerr+"）"),()=>ipRead_());
   else if(top) beePut_(top,ipTopHtml_());
-  const T=IP.T, box=T&&$(T.kind==="budget"?"dmBudTrack":"dmUkeTrack");
+  const T=IP.T, box=T&&$(ipBox_(T));
   if(box) box.innerHTML=ipTrackHtml_(T);
   IP.sig=ipSig_(Date.now()); ipTexts_(Date.now());
 }
@@ -4525,11 +4545,16 @@ function ipMetaHas_(m,u){
   return (((m&&m.snapshots)||{})[ym]||[]).includes(id);
 }
 /* 上げたら追いかけ始める（送ったあとに1回読む＝11-12a までと同じ1往復） */
-async function ipStart_(kind,names,units){
+/* 12-21a（Dr.Sum から取る）: base＝送り始める前に読んだ status.json（送っている間に本部 PC が一部を取り込んでも、その回を数える）・
+   box＝段を出す所（押した釦のすぐ下。無ければ受払・予算の釦の下）。前の回を別の所に出していたら消す */
+const ipBox_=T=>T.box||(T.kind==="budget"?"dmBudTrack":"dmUkeTrack");
+async function ipStart_(kind,names,units,base,box){
   if(!names||!names.length) return;
   let st=null;
   try{ st=await loadJson("status.json","status.json"); }catch(e){ if(e&&e.sessionExpired) return; }
-  IP.T=ipTrackNew_(kind,names,units,st||IP.st||{});
+  const old=IP.T&&ipBox_(IP.T);
+  IP.T=ipTrackNew_(kind,names,units,base||st||IP.st||{}); IP.T.box=box||"";
+  if(old&&old!==ipBox_(IP.T)&&$(old)) $(old).innerHTML="";
   if(st) await ipApply_(st); else ipPaint_();
   ipPlan_();
 }
@@ -4809,7 +4834,7 @@ function gimgUnwatch_(){ if(GIMG.io) GIMG.io.disconnect(); if(GIMG.vis) GIMG.vis
 /* 目次にさわった・押した節の写真を先に頼む */
 function gimgSec_(id){ const s=document.getElementById(id); if(!s) return; const ns=[...s.querySelectorAll(".gshot-box[data-shot]")].filter(b=>!b.classList.contains("ok")).map(b=>b.dataset.shot); if(ns.length) gimgNeed_(ns); }
 /* 押す前の先読み: 利用ガイドの釦にさわったら（0.12 秒とどまった・選んだ・押し始めた）本文を頼む。ログインしていないときは頼まない */
-(function(){ const f=()=>{ const b=$("gHelpBtn"); if(!b) return; let tm=0;
+(function(){ const f=()=>{ const b=$("gHelpBtn"); if(!b||typeof b.addEventListener!=="function") return; let tm=0;
   const go=()=>{ clearTimeout(tm); tm=0; try{ if(IS_GAS&&!liveSession_()) return; guideFetch_(guideWant_()).catch(()=>{}); }catch(e){} };
   b.addEventListener("pointerenter",()=>{ clearTimeout(tm); tm=setTimeout(go,120); });
   b.addEventListener("pointerleave",()=>{ clearTimeout(tm); tm=0; });
@@ -5091,6 +5116,220 @@ async function dmUpUke(btn){
   }
   // 11-16a: 上げた分の取り込みの状況を、アップロードの釦のすぐ下に段で出す（送った名前と、CSV の1行目のエリア・年月・時点で追いかける）
   if(ok){ toast(ok+" 件をアップロードしました（取り込みの状況は、すぐ下に出ます）"); ipStart_("uke",sent,ipUnitsOf_(infos.filter(x=>sent.includes(x.name)))); }
+}
+/* ══ Dr.Sum から取る（12-21a・管理者だけ）══
+   PO 12/21: 前週はいつも・月末確定と前年の週はチェックで選ぶ／前週＝月〜日・きのう以前でいちばん近い日曜まで／閉店した店は取らない（Dr.Sum の 05-3 で
+   新店・既存店だけ）／ヒッスルの釦 → Dr.Sum を開く → お気に入り「🐝 ヒッスルへ送る」（src/drsum_send.js）→ そのまま自動でアップロード。
+   ・Dr.Sum の場所は窓口が管理者にだけ返す（getMyRights の drsum）。公開の画面に書かない。
+   ・やりとりは postMessage だけ。送る相手は開いた窓（DRS.w）・宛先は Dr.Sum の場所。受けるのは、その窓から・その場所からの物だけ。
+   ・届いた CSV は1行目（店・日・エリア）を確かめて持ち、Dr.Sum が読み終えたら 10本ずつ窓口へ（uploadInboxBatch）→ いつもの取り込みの段（ipStart_）。
+     同じ店・同じ日は同じ名前（窓口が入れ替える）・本部は同じ中身を取り込まない＝何回押しても1本。上書きと旧分類の確かめは出さない（選んだ物だけ取るため）。
+   ・夜の処理の時間（1:00〜2:30・4:30〜6:45）は始めない。 */
+const DRS_AREAS=["北関東","首都圏","北東北","宮城","山形"];   // Dr.Sum で取れるエリア（お気に入りと同じ並び）
+const DRS_KEY="hissuru_drs_v1", DRS_BATCH=10, DRS_BATCH_B64=1500000, DRS_MAX_FILE=2*1024*1024, DRS_WAIT_MAX=30*60*1000, DRS_QUIET=60*1000;
+const DRS={url:"",origin:"",o:null,w:null,id:"",timer:0,st:"idle",jobs:[],lab:"",acked:false,total:0,n:0,got:[],skip:0,fail:[],why:"",t0:0,tLast:0,up:{ok:0,ng:0,ms:[],err:""},base:null,paintH:0};
+const drsNight_=d=>{ const m=d.getHours()*60+d.getMinutes(); return (m>=60&&m<150)||(m>=270&&m<405); };
+const drsToday8_=()=>{ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); };
+/* きのう以前でいちばん近い日曜（月曜に押せば前の日・日曜に押せば7日前） */
+const drsLastSun_=t8=>{ const y=addD_(d8_(t8),-1); return f8_(addD_(y,-y.getUTCDay())); };
+const drsPrevYm_=ym=>{ const y=+ym.slice(0,4), m=+ym.slice(4,6); return m===1?(y-1)+"12":y+String(m-1).padStart(2,"0"); };
+const drsYmTxt_=ym=>`${ym.slice(0,4)}年${+ym.slice(4,6)}月`;
+const drsMd_=d8=>`${+d8.slice(4,6)}/${+d8.slice(6,8)}`;
+/* 何を取るか（純関数・試験 tests/test_drsum_1221a.js）。o＝{areas, mode:"week"|"month", ym, m052, py}・meta＝meta.json・t8＝きょう
+   → {jobs:[{k:"05-4",a,d,py}|{k:"05-2",a,ym}], have:[{a,d}], S, ym052}。すでにある日（meta の snapshots_by_area）は取らない */
+function drsJobs_(o,meta,t8){
+  const by=meta&&meta.snapshots_by_area, hasBy=!!(by&&typeof by==="object"&&!Array.isArray(by)&&Object.keys(by).length);
+  const has=(a,d8)=>hasBy&&((((by[a]||{})[d8.slice(0,6)])||[]).includes(d8+"235959"));
+  const S=drsLastSun_(t8), areas=DRS_AREAS.filter(a=>((o&&o.areas)||[]).includes(a)), month=o&&o.mode==="month";
+  let ds=[];
+  if(month){ const ym=String(o.ym||""); if(/^\d{6}$/.test(ym)) for(let d=d8_(ym+"01");f8_(d).slice(0,6)===ym;d=addD_(d,1)) if(d.getUTCDay()===0&&f8_(d)<=S) ds.push(f8_(d)); }
+  else for(let k=0;k<UP_WEEKS;k++) ds.push(f8_(addD_(d8_(S),-7*k)));
+  ds.sort().reverse();
+  const jobs=[], have=[], base={};
+  ds.forEach(d=>areas.forEach(a=>{
+    const older=!month&&d!==S;            // 前週のほかは、抜けている週だけ（エリアごとに確かめられるときだけ）
+    if(has(a,d)){ if(!older) have.push({a,d}); if(!older) (base[a]=base[a]||[]).push(d); return; }
+    if(older&&!hasBy) return;
+    jobs.push({k:"05-4",a,d}); (base[a]=base[a]||[]).push(d);
+  }));
+  if(month) areas.forEach(a=>{ base[a]=ds.slice(); });
+  const curYm=t8.slice(0,6), ym052=month?(String(o.ym||"")<curYm?String(o.ym):""):drsPrevYm_(curYm);
+  if(o&&o.m052&&ym052) areas.forEach(a=>jobs.push({k:"05-2",a,ym:ym052}));
+  if(o&&o.py) areas.forEach(a=>{
+    const b=(base[a]||[]).slice().sort(); if(!b.length) return;
+    const p=new Set(b.map(d=>f8_(addD_(d8_(d),-364)))); p.add(f8_(addD_(d8_(b[0]),-371)));   // 前年の週の差を取るため、いちばん前の週の前の日曜も
+    [...p].sort().reverse().forEach(d=>{ if(!has(a,d)) jobs.push({k:"05-4",a,d,py:true}); });
+  });
+  return {jobs,have,S,ym052};
+}
+function drsOpt_(){
+  let a=null; try{ a=JSON.parse(localStorage.getItem(DRS_KEY)||"null"); }catch(e){}
+  if(!DRS.o){
+    let areas=(a&&Array.isArray(a.areas))?a.areas.filter(x=>DRS_AREAS.includes(x)):[];
+    if(!areas.length){ const m=S.meta||{}, by=m.snapshots_by_area; areas=by&&typeof by==="object"?upAreasActive_(drsToday8_(),by,m.areas).filter(x=>DRS_AREAS.includes(x)):[]; }
+    if(!areas.length) areas=["北関東","首都圏"];
+    DRS.o={areas,mode:"week",ym:drsToday8_().slice(0,6),m052:false,py:false};
+  }
+  return DRS.o;
+}
+function drsSave_(){ try{ localStorage.setItem(DRS_KEY,JSON.stringify({areas:DRS.o.areas})); }catch(e){} }
+function drsMount_(url){
+  const host=$("dmDrs"); if(!host) return;
+  try{ const u=new URL(String(url)); if(!/^https?:$/.test(u.protocol)) return; DRS.url=u.href; DRS.origin=u.origin; }catch(e){ return; }
+  const o=drsOpt_(), t8=drsToday8_(), S0=drsLastSun_(t8), Mon=f8_(addD_(d8_(S0),-6));
+  const yms=[]; for(let ym=t8.slice(0,6);ym>="202404";ym=drsPrevYm_(ym)) yms.push(ym);
+  host.innerHTML=`<div class="drs" id="drsBox"><div class="drshd">🔄 Dr.Sum から取る<span class="lb">管理者だけ。Dr.Sum を開いて、お気に入り「🐝 ヒッスルへ送る」を1回押すと、店ごとの受払表を取って、そのままアップロードします（閉店した店は取りません）。</span></div>`+
+    `<div class="drsrow"><span class="ukeseg drsseg" role="group" aria-label="取るエリア" title="押す＝そのエリアだけ・Ctrl＋押す＝足す／外す"><span class="lb">エリア</span>${DRS_AREAS.map(a=>`<button type="button" data-drsa="${esc(a)}">${esc(a)}</button>`).join("")}</span>`+
+      `<span class="ukeseg" role="group" aria-label="いつの分"><span class="lb">いつ</span><button type="button" data-drsm="week">前週（${drsMd_(Mon)}〜${drsMd_(S0)}）</button><button type="button" data-drsm="month">月をまとめて</button></span>`+
+      `<select id="drsYm" aria-label="取る月">${yms.map(ym=>`<option value="${ym}">${drsYmTxt_(ym)}</option>`).join("")}</select></div>`+
+    `<div class="drsrow"><label class="drsck" id="drsM052L"><input type="checkbox" id="drsM052"><span id="drsM052T">月末確定も</span></label>`+
+      `<label class="drsck"><input type="checkbox" id="drsPy"><span>前年の週も</span></label><span class="grow"></span>`+
+      `<button class="btn primary" id="drsGo" onclick="drsGo_(this)">Dr.Sum へ取得しに行く ↗</button></div>`+
+    `<div id="drsPlan" class="drsplan"></div><div id="drsTrack" aria-live="polite"></div><div id="drsIp" aria-live="polite"></div></div>`;
+  $("drsYm").value=o.ym;
+  host.querySelectorAll("[data-drsa]").forEach(b=>b.onclick=e=>{
+    const a=b.dataset.drsa, add=e.ctrlKey||e.metaKey||e.shiftKey;
+    let s=add?(o.areas.includes(a)?o.areas.filter(x=>x!==a):o.areas.concat(a)):[a];
+    if(!s.length) s=[a];
+    o.areas=DRS_AREAS.filter(x=>s.includes(x)); drsSave_(); drsPlanPaint_();
+  });
+  host.querySelectorAll("[data-drsm]").forEach(b=>b.onclick=()=>{ o.mode=b.dataset.drsm; drsPlanPaint_(); });
+  $("drsYm").onchange=()=>{ o.ym=$("drsYm").value; drsPlanPaint_(); };
+  $("drsM052").onchange=()=>{ o.m052=$("drsM052").checked; drsPlanPaint_(); };
+  $("drsPy").onchange=()=>{ o.py=$("drsPy").checked; drsPlanPaint_(); };
+  drsPlanPaint_(); drsPaint_();
+}
+/* 選んだ物と、取る物の一覧（エリアごとに1行・すでに届いている日は薄く） */
+function drsPlanPaint_(){
+  const host=$("drsPlan"); if(!host) return;
+  const o=drsOpt_(), t8=drsToday8_(), p=drsJobs_(o,S.meta,t8), month=o.mode==="month";
+  document.querySelectorAll("[data-drsa]").forEach(b=>{ const on=o.areas.includes(b.dataset.drsa); b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  document.querySelectorAll("[data-drsm]").forEach(b=>{ const on=b.dataset.drsm===o.mode; b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  const ym=$("drsYm"); if(ym) ym.hidden=!month;
+  const can052=!!(month?(o.ym<t8.slice(0,6)):true), m052=$("drsM052"), y052=month?o.ym:drsPrevYm_(t8.slice(0,6));
+  if(m052){ m052.disabled=!can052; if(!can052){ m052.checked=false; o.m052=false; } $("drsM052L").classList.toggle("dis",!can052);
+    $("drsM052T").textContent=can052?`月末確定も（${+y052.slice(4,6)}月）`:"月末確定も（その月が終わってから）"; }
+  const lines=o.areas.map(a=>{
+    const j=p.jobs.filter(x=>x.a===a), w=j.filter(x=>x.k==="05-4"&&!x.py).map(x=>drsMd_(x.d)), m=j.filter(x=>x.k==="05-2"), y=j.filter(x=>x.py).map(x=>x.d.slice(0,4)+"/"+drsMd_(x.d));
+    const hv=p.have.filter(x=>x.a===a).map(x=>drsMd_(x.d));
+    const parts=[];
+    if(w.length) parts.push(`週 ${w.join("・")}`);
+    if(hv.length) parts.push(`<span class="have">✓ ${hv.join("・")} は届いています</span>`);
+    if(!w.length&&!hv.length&&!month) parts.push(`<span class="have">週はありません</span>`);
+    if(m.length) parts.push(`月末確定 ${+m[0].ym.slice(4,6)}月`);
+    if(y.length) parts.push(`前年 ${y.join("・")}`);
+    return `<div><b>${esc(a)}</b>　${parts.join("　")}</div>`;
+  });
+  const night=drsNight_(new Date()), go=$("drsGo");
+  if(go&&!DRS.timer&&DRS.st!=="send") go.disabled=night||!p.jobs.length;
+  host.innerHTML=lines.join("")+(night?`<div class="have">夜の処理の時間（1:00〜2:30・4:30〜6:45）は取りに行けません。</div>`:!p.jobs.length?`<div class="have">取る物はありません（全部届いています）。</div>`:"");
+}
+async function drsGo_(btn){
+  if(DRS.timer){ try{ if(DRS.w&&!DRS.w.closed) DRS.w.focus(); }catch(e){} return; }
+  if(DRS.st==="send") return;
+  if(drsNight_(new Date())){ toast("夜の処理の時間（1:00〜2:30・4:30〜6:45）は取りに行けません",true); return; }
+  const o=drsOpt_(), p=drsJobs_(o,S.meta,drsToday8_());
+  if(!p.jobs.length){ toast("取る物はありません（全部届いています）"); return; }
+  Object.assign(DRS,{id:"j"+Date.now().toString(36),jobs:p.jobs,acked:false,total:0,n:0,got:[],skip:0,fail:[],why:"",st:"open",t0:Date.now(),tLast:Date.now(),up:{ok:0,ng:0,ms:[],err:""},base:null});
+  DRS.lab=o.areas.join("・")+(o.mode==="month"?"・"+drsYmTxt_(o.ym):"・前週")+(o.m052?"・月末確定":"")+(o.py?"・前年の週":"");
+  const w=window.open(DRS.url,"hissuru_drsum");
+  if(!w){ DRS.st="idle"; drsPaint_("ポップアップが止められて、Dr.Sum を開けませんでした。ブラウザのアドレス欄の右の印から、このページのポップアップを許してください。"); return; }
+  DRS.w=w;
+  DRS.timer=setInterval(drsTick_,1000); drsTick_();
+  drsPaint_(); drsPlanPaint_();
+  loadJson("status.json","status.json").then(st=>{ DRS.base=st; },()=>{});   // 送り始める前の取り込みの状況（追いかけの起点・待たない）
+}
+function drsPost_(o){ try{ if(DRS.w&&!DRS.w.closed) DRS.w.postMessage(o,DRS.origin); }catch(e){} }
+/* 1秒ごと: 受けたと言われるまで一覧を送る（宛先は Dr.Sum の場所だけ＝ログインの画面などほかの場所には届かない）・閉じた窓を見る */
+function drsTick_(){
+  if(!DRS.w||DRS.w.closed){ drsEnd_(DRS.acked?"closed":"closed0"); return; }
+  if(!DRS.acked){
+    if(Date.now()-DRS.t0>DRS_WAIT_MAX){ drsEnd_("wait"); return; }
+    drsPost_({t:"hs-jobs",v:1,id:DRS.id,jobs:DRS.jobs,lab:DRS.lab});
+  }
+  drsPaintSoon_();
+}
+window.addEventListener("message",e=>{
+  if(!DRS.timer||!DRS.origin||e.origin!==DRS.origin||e.source!==DRS.w) return;
+  const d=e.data; if(!d||typeof d!=="object"||d.v!==1) return;
+  if(d.t==="ds-ready"){ if(!DRS.acked) drsPost_({t:"hs-jobs",v:1,id:DRS.id,jobs:DRS.jobs,lab:DRS.lab}); return; }
+  if(d.id!==DRS.id) return;
+  DRS.tLast=Date.now();
+  if(d.t==="ds-ack"){ DRS.acked=true; DRS.st="fetch"; }
+  else if(d.t==="ds-start") DRS.total=Math.max(0,+d.total||0);
+  else if(d.t==="ds-file"){ DRS.n++; drsTake_(d); }
+  else if(d.t==="ds-skip"){ DRS.n++; DRS.skip++; }
+  else if(d.t==="ds-fail"){ DRS.n++; drsFail_(d,String(d.why||"読めませんでした").slice(0,120)); }
+  else if(d.t==="ds-end"){ drsEnd_(String(d.why||"").slice(0,200)); return; }
+  drsPaintSoon_();
+});
+function drsFail_(d,why){ DRS.fail.push(`${String(d.store||"").slice(0,40)} ${d.k==="05-2"?drsYmTxt_(String(d.ym||"")):String(d.d||"")}：${why}`); }
+function drsText_(buf){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("\uFFFD")) t=new TextDecoder("shift_jis").decode(buf); return t.replace(/^\uFEFF/,""); }
+/* 届いた1本を確かめて持つ: 頼んだ仕事・1行目の店と日・エリア（東北の3エリアはグループ２名）が合う物だけ */
+function drsTake_(d){
+  const job=DRS.jobs[d.ji];
+  if(!job||!(d.buf instanceof ArrayBuffer)||d.buf.byteLength<50||d.buf.byteLength>DRS_MAX_FILE){ drsFail_(d,"中身の形が違います"); return; }
+  const l1=drsText_(d.buf).split(/\r?\n/)[0]||"", store=String(d.store||"");
+  const g1=(l1.match(/\[グループ[１1]名\]\s*=\s*([^\s)　]+)/)||[])[1]||"", g2=(l1.match(/\[グループ[２2]名\]\s*=\s*([^\s)　]+)/)||[])[1]||"";
+  const area=["北東北","宮城","山形"].includes(g2)?g2:g1;
+  const when=job.k==="05-4"?`[年月日] = ${job.d}`:`[年月] = ${job.ym}`;
+  if(!/^抽出条件/.test(l1)||!store||!l1.includes(`[店舗名] = ${store}`)||!l1.includes(when)||area!==job.a){ drsFail_(d,"1行目が頼んだ店・日・エリアと違います"); return; }
+  const t=job.k==="05-4"?job.d:job.ym, name=`DrSum_${job.k}_${job.a}_${t}_${store.replace(/[\\/:*?"<>|\s\u0000-\u001f]/g,"_")}.csv`;
+  if(DRS.got.some(x=>x.name===name)) return;   // 同じ物が2回届いたら1本
+  DRS.got.push({name,buf:d.buf,sent:false,info:{area:job.a,ym:t.slice(0,6),day:job.k==="05-4"?t:"",kind:job.k,store,name}});
+}
+function drsB64_(buf){ const u=new Uint8Array(buf); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+/* Dr.Sum が読み終えた（か、止まった・窓が閉じた）→ 届いた物を 10本ずつ送る → 取り込みの段へ */
+async function drsEnd_(why){
+  if(DRS.timer){ clearInterval(DRS.timer); DRS.timer=0; }
+  if(why==="closed0"||why==="wait"){ DRS.st="idle"; DRS.why=why; drsPaint_(); drsPlanPaint_(); return; }
+  DRS.why=why; await drsSend_();
+}
+async function drsSend_(){
+  if(DRS.st==="send") return;
+  DRS.st="send"; drsPaint_(); drsPlanPaint_();
+  const q=DRS.got.filter(x=>!x.sent);
+  for(let i=0;i<q.length;){
+    const part=[]; let sz=0;
+    while(i<q.length&&part.length<DRS_BATCH){ const b=q[i].b64||(q[i].b64=drsB64_(q[i].buf)); if(part.length&&sz+b.length>DRS_BATCH_B64) break; part.push(q[i]); sz+=b.length; i++; }
+    const t0=performance.now();
+    try{ await capi("uploadInboxBatch","uke",part.map(x=>({name:x.name,b64:x.b64}))); part.forEach(x=>{ x.sent=true; }); DRS.up.ok+=part.length; DRS.up.err=""; }
+    catch(e){ DRS.up.ng+=part.length; DRS.up.err=String(e&&e.message||e).slice(0,160); }
+    DRS.up.ms.push(Math.round(performance.now()-t0));
+    drsPaint_();
+  }
+  DRS.st="done";
+  const sent=DRS.got.filter(x=>x.sent);
+  drsPaint_(); drsPlanPaint_();
+  if(sent.length){ toast(sent.length+" 本をアップロードしました（本部 PC の取り込みは、すぐ下に出ます）"); ipStart_("uke",sent.map(x=>x.name),ipUnitsOf_(sent.map(x=>x.info)),DRS.base,"drsIp"); }
+}
+function drsStop_(){ drsPost_({t:"hs-stop",v:1,id:DRS.id}); toast("やめるよう Dr.Sum に伝えました（いま読んでいる1本のあと止まります）"); }
+function drsPaintSoon_(){ if(DRS.paintH) return; DRS.paintH=requestAnimationFrame(()=>{ DRS.paintH=0; drsPaint_(); }); }
+/* いまの段と数（釦のすぐ下）。知らせは1秒に何回も来る＝字だけ替え、釦は段が変わったときだけ作り直す（押している間に作り直すと押したことが消える・12/21 の試験） */
+function drsPaint_(msg){
+  const host=$("drsTrack"); if(!host) return;
+  if(!host.querySelector("[data-drs=msg]")) host.innerHTML=`<div class="drssteps" data-drs="steps"></div><div class="drsmsg"><span data-drs="msg"></span> <span data-drs="btn"></span></div><div class="drsng" data-drs="ng"></div>`;
+  const put=(k,h)=>{ const e=host.querySelector(`[data-drs=${k}]`); if(e.innerHTML!==h) e.innerHTML=h; return e; };
+  const st=DRS.st, got=DRS.got.length, sent=DRS.got.filter(x=>x.sent).length, unsent=got-sent;
+  const step=(t,on,ok)=>`<span class="${ok?"ok":on?"now":""}">${ok?"✓ ":""}${t}</span>`;
+  const sec=Math.round((Date.now()-DRS.t0)/1000), quiet=st==="fetch"&&Date.now()-DRS.tLast>DRS_QUIET;
+  let steps=`${step("① Dr.Sum で お気に入りを押す",st==="open",DRS.acked)}${step("② Dr.Sum から取る",st==="fetch",DRS.acked&&(st==="send"||st==="done"))}${step("③ ヒッスルへ送る",st==="send",st==="done"&&!unsent)}`;
+  let m="", btn="";
+  if(msg){ steps=""; m=`⚠️ ${esc(msg)}`; }
+  else if(st==="idle"){ steps="";
+    m=DRS.why==="closed0"?"⚠️ お気に入りを押す前に、Dr.Sum のタブが閉じられました。もう一度「Dr.Sum へ取得しに行く」を押してください。":DRS.why==="wait"?"⚠️ 30 分待っても、Dr.Sum でお気に入りが押されなかったので、やめました。":""; }
+  else if(st==="open"){ m="Dr.Sum を開きました。<b>Dr.Sum の画面で、お気に入り「🐝 ヒッスルへ送る」を押してください。</b>ログインの画面が出たら、先にログインしてください。"; btn=`<button class="btn" onclick="drsGo_()">Dr.Sum のタブへ</button>`; }
+  else if(st==="fetch"){ m=`取った <b>${got}</b>${DRS.total?` / ${DRS.total}`:""} 本（データ無し ${DRS.skip}${DRS.fail.length?`・読めない ${DRS.fail.length}`:""}）・${sec} 秒${quiet?"・<b>Dr.Sum からの知らせが 60 秒ありません</b>（Dr.Sum のタブを確かめてください）":""}`; btn=`<button class="btn" onclick="drsStop_()">やめる</button>`; }
+  else {
+    const ms=DRS.up.ms.length?Math.round(DRS.up.ms.reduce((a,b)=>a+b,0)/DRS.up.ms.length/100)/10:0;
+    const why=DRS.why==="login"?"Dr.Sum のログインが切れたので、途中で止まりました。":DRS.why==="night"?"夜の処理の時間に入ったので、途中で止まりました。":DRS.why==="stopped"?"途中でやめました。":DRS.why==="closed"?"Dr.Sum のタブが閉じられたので、そこまでの分を送ります。":DRS.why==="menu"?"Dr.Sum のメニューに帳票が見つかりませんでした。":DRS.why?`Dr.Sum で止まりました（${esc(DRS.why)}）。`:"";
+    m=`${why?`⚠️ ${why}<br>`:""}${st==="send"?"送っています…":"送り終わりました。"} 送った <b>${sent}</b> / ${got} 本（データ無し ${DRS.skip}${DRS.fail.length?`・読めない ${DRS.fail.length}`:""}）${ms?`・1回 ${ms} 秒`:""}${st==="done"&&sent?"。本部 PC の取り込みは、すぐ下に出ます。":""}`+
+      `${st==="done"&&unsent?`<br><b>送れなかった物が ${unsent} 本あります</b>（${esc(DRS.up.err)}）`:""}`;
+    if(st==="done"&&unsent) btn=`<button class="btn primary" onclick="drsSend_()">もう一度送る</button>`;
+  }
+  put("steps",steps).hidden=!steps; put("msg",m); put("btn",btn);
+  put("ng",(!msg&&DRS.fail.length)?`${DRS.fail.slice(0,50).map(x=>"・"+esc(x)).join("<br>")}${DRS.fail.length>50?`<br>…ほか ${DRS.fail.length-50} 本`:""}`:"").hidden=msg||!DRS.fail.length;
+  host.hidden=!m;
 }
 /* \u2500\u2500 予算取込キュー: ファイル選択のたびに積み上げ、名前から年度・エリアを自動判定して
      「{年度}_{エリア}.xlsx」へ正規化。同一ファイル・同一 年度\u00D7エリア は自動排除。
@@ -5681,6 +5920,11 @@ function wkNoDataHtml_(st,dept,i){
   let j=i-1; while(j>=0&&s.s[j]==null) j--;
   return `<div class="note">${esc(subj)}は、この週の数字がありません（受払表の回が無い週・前に数字がある週: ${esc(wl(j))}）。${go(j)}</div>`;
 }
+/* 前年同週が実の週か（12-21a・本部 PC の pyr。無い版の週の表は全部推定と読む） */
+const wkPyReal_=(s,i)=>!!(s&&s.pyr&&s.pyr[i]);
+function wkPyLeg_(s){ const W=WK.meta.weeks; let any=false,est=false;   // 線は全部の週を描く
+  for(let j=0;j<W.length;j++) if(s&&s.py&&s.py[j]!=null){ any=true; if(!wkPyReal_(s,j)) est=true; }
+  return any&&est?"（推定を含む）":""; }
 function wkKpiHtml_(st,dept){
   const s=wkSer_(st,dept), i=wkWi_();
   if(!s||s.s[i]==null) return wkNoDataHtml_(st,dept,i);
@@ -5690,7 +5934,7 @@ function wkKpiHtml_(st,dept){
   const fix=s.fix&&s.fix[i]?` <span class="q-src" title="9/8 の抜けを人が補った受払表の回を含む週">人が補った数字</span>`:"";
   const t1=`<div class="wk-kpi"><div class="h">今週の売上${est}${fix}</div><div class="v">${wkK_(s.s[i])}<small>千円</small></div>`+
     `<div class="rows"><span class="k">先週比</span><span class="x ${cls(r1)}">${wkFp_(r1)}</span><span class="k">前4週の平均比</span><span class="x ${cls(r4)}">${wkFp_(r4)}</span>`+
-    `<span class="k">前年同週比 <span class="tag est">推定</span></span><span class="x ${cls(ry)}">${wkFp_(ry)}</span></div>`+
+    `<span class="k">前年同週比${ry!=null&&!wkPyReal_(s,i)?' <span class="tag est" title="前年の月末確定を日数で割った推定（前年のその週の受払表が無い）">推定</span>':""}</span><span class="x ${cls(ry)}">${wkFp_(ry)}</span></div>`+
     `<div class="foot">前4週の平均 ${wkK_(s.p4[i])} 千円${WK.meta.weeks[i].pyest?"・前年は推定の月を含む":""}</div></div>`;
   const gr=wkMv_(s,i,"gpr"), g4=wkPrev4_(s,i,"gpr");
   const t2=`<div class="wk-kpi"><div class="h">今週の粗利 ${wkGcTag_(s.gc[i])}</div><div class="v">${wkK_(s.g[i])}<small>千円</small></div>`+
@@ -5782,7 +6026,7 @@ function wkTrendHtml_(st,dept){
   if((m==="g"||m==="gpr")&&s&&s.gc[i]) concl+=`（${wkGcLabel_(s.gc[i]).replace(/（.*$/,"")}）`;
   const leg=m==="g"?`<span><span class="sw" style="background:#2a78d6"></span>確定（棚卸の回で確かめた・帳簿）</span><span><span class="sw" style="background:#9ec5f4"></span>確定（棚卸の回までの合計を週に割り振り）</span><span><svg width="14" height="10"><rect x="0.5" y="0.5" width="13" height="9" fill="url(#wkhatch)" stroke="#2a78d6" stroke-dasharray="2 2"/></svg>暫定（直近の確定の率 × 売上）</span><span><span class="ln" style="border-color:#eb6834"></span>4週の移動平均</span>`
     :m==="gpr"?`<span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#2a78d6"/></svg>確定（棚卸の回・帳簿）</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="#fff" stroke="#2a78d6" stroke-width="2"/></svg>確定（まとめて割り振り）</span><span><span class="ln" style="border-color:#2a78d6;border-top-style:dashed"></span>暫定</span><span><span class="ln" style="border-color:#334155;border-top-width:3px"></span>月末確定の粗利率（月ごと）</span><span><span class="ln" style="border-color:#eb6834"></span>4週の移動平均</span>`
-    :m==="s"?`<span><span class="sw" style="background:#2a78d6"></span>今年の週の売上</span><span><span class="sw" style="background:#9ec5f4"></span>按分した週（推定）</span><span><span class="ln" style="border-color:#eb6834"></span>4週の移動平均</span><span><span class="ln" style="border-color:#1baf7a;border-top-style:dashed"></span>前年同週（推定）</span>`
+    :m==="s"?`<span><span class="sw" style="background:#2a78d6"></span>今年の週の売上</span><span><span class="sw" style="background:#9ec5f4"></span>按分した週（推定）</span><span><span class="ln" style="border-color:#eb6834"></span>4週の移動平均</span><span><span class="ln" style="border-color:#1baf7a;border-top-style:dashed"></span>前年同週${wkPyLeg_(s)}</span>`
     :`<span><span class="ln" style="border-color:#2a78d6"></span>${WK_MLABEL[m]}</span><span><span class="ln" style="border-color:#eb6834"></span>4週の移動平均</span>`;
   const tabs=["s","g","gpr","dr","wr"].map(x=>`<button class="${m===x?"on":""}"${m===x?"":wkGo_({wmetric:x},"","グラフ","wkc:trend")}>${WK_MLABEL[x]}</button>`).join("");
   return `<div class="wk-card" data-k="wkc:trend"><h3>週の推移 — ${esc(wkStoreName_(st))}・${esc(dept===WK_ALL?"全部門（計）":dept)}</h3>`+
@@ -5828,7 +6072,7 @@ function wkDrawTrend_(st,dept){
     let h=`<b>${wkMd_(w.start)}(月)〜${wkMd_(w.end)}(日)</b>　<span class="m">第${w.wk}週・${s.days[i]||"—"}日ぶん</span><hr>`;
     h+=`売上 <b>${wkK_(s.s[i])}</b> 千円（前4週の平均比 ${wkFp_(wkPc_(s.s[i],s.p4[i]))}）<br>粗利 <b>${wkK_(s.g[i])}</b> 千円・粗利率 ${wkFp_(wkMv_(s,i,"gpr"))}　${esc(wkGcLabel_(s.gc[i]))}<br>`;
     h+=`値引率 ${wkFp_(wkMv_(s,i,"dr"),2)}・廃棄率 ${wkFp_(wkMv_(s,i,"wr"),2)}<br>4週の移動平均（${WK_MLABEL[m]}）${wkIsRate_(m)?wkFp_(ma[i]):wkK_(ma[i])+" 千円"}`;
-    if(m==="s") h+=`<br>前年同週（推定）${wkK_(s.py[i])} 千円`;
+    if(m==="s") h+=`<br>前年同週${s.py[i]!=null&&!wkPyReal_(s,i)?"（推定）":""} ${wkK_(s.py[i])} 千円`;
     if(w.ev) h+=`<hr>催事：${esc(w.ev)}`;
     const nt=[]; if(s.days[i]&&s.days[i]<7) nt.push(s.days[i]+"日ぶんしかない週"); if(s.sp[i]>0) nt.push("按分（推定）"); if(s.fix&&s.fix[i]) nt.push("人が補った受払表の回を含む");
     return h+`<hr><span class="m">使った受払：${esc(s.src[i]||"")}${nt.length?"<br>注記："+esc(nt.join("／")):""}</span>`; });
@@ -5949,7 +6193,7 @@ function wkTableHtml_(){
   const cols=[]; for(let j=Math.max(0,i-7);j<=i;j++) cols.push(j);
   const R=wkRows_(), hitsHere=wkHitsNow_(null);
   const head=`<tr><th class="h">${esc(R.title)}<span class="u">単位：${unit}</span></th>`+cols.map(j=>`<th class="${j===i?"sel":""}">${wkMd_(W[j].start)}〜${wkMd_(W[j].end)}<span class="u">第${W[j].wk}週</span></th>`).join("")+
-    `<th>前4週の平均<span class="u">${unit}</span></th><th>今週と前4週<span class="u">${wkIsRate_(m)?"差 pt":"%"}</span></th><th>前年同週比<span class="u">推定・売上だけ</span></th><th>気になる所<span class="u">この週</span></th></tr>`;
+    `<th>前4週の平均<span class="u">${unit}</span></th><th>今週と前4週<span class="u">${wkIsRate_(m)?"差 pt":"%"}</span></th><th>前年同週比<span class="u">売上だけ</span></th><th>気になる所<span class="u">この週</span></th></tr>`;
   const cell=(s,j)=>{ const v=wkMv_(s,j,m);
     if(v==null) return `<td class="na ${j===i?"sel":""}"${!s.p4&&s.bc&&s.bc[j]?' title="分類の切替をまたぐ週。旧分類から新分類へ移った額が入るので、カテゴリは比べない（部門の計は正しい）"':""}>—</td>`;
     const est=s.sp&&(s.sp[j]>0||s.days[j]<7), gE=(m==="g"||m==="gpr")&&s.gc&&(s.gc[j]==="E"||s.gc[j]==="P");
@@ -5958,7 +6202,7 @@ function wkTableHtml_(){
   const body=R.rows.map(r=>{ const s=r.s, a=wkPrev4_(s,i,m), v=wkMv_(s,i,m);
     const rr=wkIsRate_(m)?(v!=null&&a!=null?v-a:null):wkPc_(v,a), py=(m==="s"&&s.py)?wkPc_(s.s[i],s.py[i]):null;
     return `<tr class="${r.total?"total":r.sub?"subtotal":""} ${r.go?"go":""}"${r.go?wkGo_(r.go,r.k,"行"):""}><td class="h">${r.go?`<span class="gl">${esc(r.label)}</span><span class="gch">›</span>`:esc(r.label)}</td>`+cols.map(j=>cell(s,j)).join("")+
-      `<td class="cmp">${a==null?"—":wkIsRate_(m)?a.toFixed(2):wkK_(a)}</td><td class="cmp">${rr==null?"—":wkIsRate_(m)?wkFpt_(rr,2):rr.toFixed(1)}</td><td class="cmp">${py==null?"—":py.toFixed(1)}</td>`+
+      `<td class="cmp">${a==null?"—":wkIsRate_(m)?a.toFixed(2):wkK_(a)}</td><td class="cmp">${rr==null?"—":wkIsRate_(m)?wkFpt_(rr,2):rr.toFixed(1)}</td><td class="cmp${py!=null&&!wkPyReal_(s,i)?" est":""}"${py!=null&&!wkPyReal_(s,i)?' title="前年の月末確定を日数で割った推定"':""}>${py==null?"—":py.toFixed(1)}</td>`+
       `<td class="cmp">${r.slug?wkChip_(hitsHere,r.slug,r.dept):""}</td></tr>`; }).join("");
   const mb=`<div class="metricbar"><span class="lb">表の数字：</span>`+["s","g","gpr","d","dr","w","wr"].map(x=>`<button class="${m===x?"on":""}"${m===x?"":wkGo_({wtmetric:x},"","表の数字","wkc:table")}>${WK_MLABEL[x]}</button>`).join("")+wkLinkBox_("table")+`</div>`;
   return `<div class="wk-card" data-k="wkc:table"><h3>週の表</h3><div class="cap">選んだ週まで8週。<i>斜体</i>＋「推」は按分した推定、「暫」は粗利の暫定。行を押すと、1段下へ。値引き・売上のマイナス（${WK_MINUS}）は戻し入れ・付け替えで、実際の動きです。</div>`+mb+`<div class="tbl-wrap"><table class="c"><thead>${head}</thead><tbody>${body}</tbody></table></div>`+hidNote_(R.hid,{cols})+`</div>`;
@@ -6259,7 +6503,7 @@ function wkTermsHtml_(){
     `<div><dt>委託・テナント</dt><dd>生産者・テナント・生花など。在庫を持たず、売上に対して率が決まっている（仕入原価は月末にまとめて入る）。週ではいつも率で当てる＝月末確定が届くまでは、その店の過去の月末確定の粗利率 × 売上（「暫」）。累計の画面で委託の粗利に付く「(推定)」と同じ考え方。</dd></div>`+
     `<div><dt>棚卸が入っている</dt><dd>その回に、売上の9割以上を占めるカテゴリの棚卸原価が 0 でない。売上の無いカテゴリは外し、月の売上10万円未満のカテゴリは見ない。店の一覧は持たず、データで決まる。</dd></div>`+
     `<div><dt>差損・差益</dt><dd>帳簿 − 実施。正＝差損（帳簿より少ない）・負＝差益。日配・グロッサリー（売価で在庫を持つ部門）だけにある。</dd></div>`+
-    `<div><dt>前4週の平均・4週の移動平均・前年同週</dt><dd>前4週の平均＝選んだ週の前の4週（今週と同じ範囲の店×カテゴリ）。4週の移動平均＝今週を含む4週。前年同週＝364日前の週（前年の月末確定を日数で割った推定）。</dd></div>`+
+    `<div><dt>前4週の平均・4週の移動平均・前年同週</dt><dd>前4週の平均＝選んだ週の前の4週（今週と同じ範囲の店×カテゴリ）。4週の移動平均＝今週を含む4週。前年同週＝364日前の週。前年のその週の受払表（05-4）がそろっている店は実際の数字、無い店は前年の月末確定を日数で割った推定（「推定」「推」の印）。エリアは、店が全部実際の数字のときだけ印なし。</dd></div>`+
     `</dl></details>`;
 }
 
