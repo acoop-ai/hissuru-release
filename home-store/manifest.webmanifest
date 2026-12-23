@@ -1,0 +1,29 @@
+{
+ "name": "【ヒッスル】店舗PDCA確認",
+ "short_name": "店舗PDCA",
+ "lang": "ja",
+ "id": "/hissuru-release/?mode=viewer",
+ "start_url": "../?mode=viewer",
+ "scope": "../",
+ "display": "browser",
+ "icons": [
+  {
+   "src": "icon-192.png?v=0bd87348",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png?v=0bd87348",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-512.png?v=0bd87348",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
