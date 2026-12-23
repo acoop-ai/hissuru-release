@@ -597,9 +597,50 @@
   .wk .terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:12.5px;line-height:1.7;margin:8px 0 0;}
   .wk .terms dt{font-weight:700;color:#334155;} .wk .terms dd{margin:0 0 6px;color:#475569;}
   .wk details.wkterms summary{cursor:pointer;font-size:13px;font-weight:700;color:#334155;}
+  /* 月末の着地（12-22a）: 札の1枚目・押すとすぐ下に エリア → 部門 → 店 の表。押せる札は青い縁と「▶ 押すと…」の一言 */
+  .wk .wk-kpis.l6{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .wk .wk-kpi.land{cursor:pointer;border-color:#93c5fd;}
+  .wk .wk-kpi.land:hover{background:#f8fbff;} .wk .wk-kpi.land:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+  .wk .wk-kpi.land.open{background:#eff6ff;border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb;}
+  .wk .wk-kpi .go{font-size:12.5px;color:#1d4ed8;font-weight:700;margin-top:6px;}
+  .wk .wk-kpi.land.off{cursor:default;border-color:var(--border);}
+  .wk .lj{font-weight:700;white-space:nowrap;} .wk .lj.p{color:var(--good);} .wk .lj.n{color:var(--bad);} .wk .lj.z{color:#92400e;}
+  .wk .wk-land{border:1px solid #93c5fd;border-radius:12px;background:#fff;padding:10px 12px;margin:-2px 0 12px;}
+  .wk .wk-land .lhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px;}
+  .wk .wk-land .lhead h3{margin:0;font-size:15px;}
+  .wk .wk-land .lmon button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;min-height:30px;}
+  .wk .wk-land .lmon button.on{background:#0f172a;border-color:#0f172a;color:#fff;font-weight:600;}
+  .wk .wk-land .cap{font-size:12.5px;color:#475569;margin:2px 0 8px;line-height:1.6;max-width:60em;}
+  .wk table.lt tr.lrow{cursor:pointer;} .wk table.lt tr.lrow:hover td{background:#f8fbff;}
+  .wk table.lt td.h .mk{display:inline-block;width:1.1em;color:#2563eb;}
+  .wk table.lt tr.lv1 td.h{padding-left:24px;} .wk table.lt tr.lv2 td.h{padding-left:44px;font-weight:500;}
+  .wk table.lt tr.open td{background:#eff6ff;} .wk table.lt tr.open td.h{box-shadow:inset 4px 0 0 #2563eb;}
+  .wk table.lt td.h .sub{display:block;font-size:11.5px;color:#475569;font-weight:400;}
+  .wk table.lt tr.lnote td{white-space:normal;font-size:12.5px;color:#334155;background:#f8fafc;}
+  .wk table.lt td.msg{white-space:normal;color:#475569;text-align:left;}
+  /* 着地の 月｜年度 と、数字を押すと出る推移の小窓（12-22b）: 押せる数字は点線の下線・指を当てると青い面・押している数字は青い縁 */
+  .wk .wk-kpi.land .yr{border-top:1px solid #dbeafe;margin-top:7px;padding-top:6px;font-size:12.5px;line-height:1.65;color:#334155;}
+  .wk .wk-kpi.land .yr b{font-size:15px;color:var(--fg);font-variant-numeric:tabular-nums;} .wk .wk-kpi.land .yr .t{font-weight:700;}
+  .wk table.lt td.gv{cursor:pointer;} .wk table.lt td.gv:hover{background:#dbeafe !important;}
+  .wk table.lt td.gv.on{background:#dbeafe !important;box-shadow:inset 0 0 0 2px #2563eb;}
+  .wk table.lt td.gv button{all:unset;display:inline-block;line-height:24px;margin:-4px 0;cursor:pointer;font-weight:700;text-decoration:underline dotted #2563eb;text-underline-offset:3px;} .wk table.lt td.gv button:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:2px;}
+  #wkpop{position:fixed;z-index:58;width:min(580px,calc(100vw - 16px));box-sizing:border-box;background:#fff;color:var(--fg);border:2px solid #2563eb;border-radius:12px;box-shadow:0 12px 34px rgba(15,23,42,.28);padding:10px 14px 8px;font-size:13px;max-height:calc(100vh - 16px);overflow:auto;}
+  #wkpop:focus{outline:none;}
+  #wkpop .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-right:34px;} #wkpop .ph b{font-size:14px;}
+  #wkpop .ph .sg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  #wkpop .ph .sg button{border:0;background:#fff;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;min-height:28px;color:#334155;} #wkpop .ph .sg button+button{border-left:1px solid var(--border);}
+  #wkpop .ph .sg button.on{background:#0f172a;color:#fff;font-weight:600;} #wkpop .ph .sg button:disabled{color:#94a3b8;cursor:default;background:#f8fafc;}
+  #wkpop .px{position:absolute;right:8px;top:8px;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:15px;line-height:1;cursor:pointer;color:#334155;}
+  #wkpop .pc{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.45;} #wkpop .pc .up{color:var(--good);} #wkpop .pc .dn{color:var(--bad);}
+  #wkpop .pl{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#334155;margin:4px 0 0;} #wkpop .pl svg{vertical-align:middle;margin-right:4px;}
+  #wkpop .pt{font-size:12.5px;font-weight:700;color:#334155;margin:6px 0 0;}
+  #wkpop .pn{font-size:12px;color:#475569;line-height:1.55;margin:4px 0 2px;}
+  #wkpop svg.g{display:block;width:100%;} #wkpop svg text{font-family:inherit;}
   @media (max-width:1100px){ .wk .wk-kpis{grid-template-columns:repeat(3,minmax(0,1fr));} .wk .q-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .wk .terms{grid-template-columns:1fr;} }
   @media (max-width:620px){ .wk .wk-kpis{grid-template-columns:1fr 1fr;} .wk .q-grid{grid-template-columns:1fr;} }
-  @media print{ .wkseg,.findbox,.wk .metricbar,#wktip{display:none !important;} }
+  @media (max-width:1100px){ .wk .wk-kpis.l6{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:620px){ .wk .wk-kpis.l6{grid-template-columns:1fr 1fr;} }
+  @media print{ .wkseg,.findbox,.wk .metricbar,#wktip,#wkpop{display:none !important;} }
   /* ── 中分類を選んだ合計・受払の数（2026-11-01）──
      選ぶ欄（部門の右）・絞り込み中の印は同じ琥珀色で3か所（選ぶ欄の札・上の帯・合計の行の名前）・合計に入れていない行は薄く */
   .catwrap{position:relative;display:inline-flex;align-items:center;gap:6px;}
@@ -765,7 +806,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-21b</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-22b</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -2655,7 +2696,7 @@ function navInit_(){
 }
 function scrollState_(){ const w=document.querySelector("#body .tbl-wrap"); return {y:window.scrollY,tx:w?w.scrollLeft:0,ty:w?w.scrollTop:0}; }
 /* 見方を変える: いまの見方（と、いまの位置・押した所）を履歴に残してから変える */
-function nav_(patch,o){
+function nav_(patch,o){ if(WK.pop) wkPopClose_();
   o=o||{};
   const cur=curNav_()||{v:viewState_(),d:0}, d=cur.d||0;
   const here=Object.assign({},cur,{v:viewState_(),sc:scrollState_(),from:o.from||""});
@@ -5691,7 +5732,8 @@ function wkStoreKey_(){ return (S.mode==="商品部全体"||S.mode==="運営部�
 function wkDeptKey_(){ return (S.mode==="運営部詳細"||S.mode==="運営部全体"||isAll_(S.dept)||!S.dept)?WK_ALL:S.dept; }   // 部門を選んでいない（閲覧者が全部門から来たとき）は全部門
 function wkStoreName_(slug){ if(slug===WK_AREA||slug==="__total__") return "エリア合計"; const a=wkAreaMeta_(); const s=a&&a.stores.find(x=>x.slug===slug); return s?s.name:slug; }
 function wkSer_(st,d){ return WK.A&&WK.A.series[st+"|"+d]; }
-const wkK_=v=>v==null||!isFinite(v)?"—":(v<0?WK_MINUS:"")+Math.round(Math.abs(v)/1000).toLocaleString("ja-JP");
+const wkK_=v=>{ if(v==null||!isFinite(v)) return "—"; const n=Math.round(Math.abs(v)/1000); return (v<0&&n?WK_MINUS:"")+n.toLocaleString("ja-JP"); };   // 千円にして 0 なら「−0」でなく「0」
+const wkKc_=v=>v==null||!isFinite(v)||!Math.round(Math.abs(v)/1000)?"":v<0?"dn":"up";   // 差の色。千円にして 0 なら色なし
 const wkPc_=(a,b)=>(a==null||b==null||!b)?null:a/b*100;
 const wkFp_=(v,d=1)=>v==null||!isFinite(v)?"—":(v<0?WK_MINUS:"")+Math.abs(v).toFixed(d)+"%";
 const wkFpt_=(v,d=1)=>v==null||!isFinite(v)?"—":(v>0?"+":v<0?WK_MINUS:"±")+Math.abs(v).toFixed(d)+"pt";
@@ -5845,7 +5887,11 @@ async function wkView_(seq){
   try{
     let am=wkAreaMeta_(); if(!am) throw new Error("このエリアの週の表はありません。");
     const ordP=storeOrder_(S.area);   // 店の並び（「店を替える」タブと同じ一覧）を、週の表と同時に読む（覚えていれば往復なし）
+    const landP=wkLoadLand_();         // 月末の着地（landing.json）も同時に読む（往復を直列に足さない・覚えていれば往復なし）
+    wkLoadLandY_();                    // 年度の着地と推移は待たない（画面が先・届いたら札と表に入れる）
     WK.A=await wkLoad_(am.file); if(seq!==NAV.seq) return;
+    await landP; if(WK.meta.landing&&(!WK.L||WK.L.build!==WK.meta.build)&&!WK.Lerr) await wkLoadLand_();   // 読んでいる間に週の表が新しくなったとき
+    if(seq!==NAV.seq) return;
     am=wkAreaMeta_()||am; wkSortStores_(am,await ordP); if(seq!==NAV.seq) return;
     S.stores=am.stores.map(s=>({slug:s.slug,short:s.name,full:s.name}));
     if(S.storeTab!=="__total__"&&!S.stores.some(s=>s.slug===S.storeTab)) S.storeTab="__total__";
@@ -5867,6 +5913,7 @@ async function wkView_(seq){
     if(seq!==NAV.seq) return;
     beePut_(b,`<div class="wk">${cxw}${html}</div>`);
     wkDraw_();
+    if(!wkLandYOk_()) wkLoadLandY_().then(()=>{ if(seq===NAV.seq) wkLandYArrive_(st,dept); });
   }catch(e){
     if(seq!==NAV.seq) return;
     bw.end();
@@ -5928,7 +5975,8 @@ function wkPyLeg_(s){ const W=WK.meta.weeks; let any=false,est=false;   // 線�
   return any&&est?"（推定を含む）":""; }
 function wkKpiHtml_(st,dept){
   const s=wkSer_(st,dept), i=wkWi_();
-  if(!s||s.s[i]==null) return wkNoDataHtml_(st,dept,i);
+  if(!s||s.s[i]==null){ const t0=wkLandKpi_(st,dept);   // 週の数が無いエリア（東北など）でも、着地の札は出す（数は「—」）
+    return (t0?`<div class="wk-kpis l6">${t0}</div><div id="wkland">${WK.lopen?wkLandPanel_():""}</div>`:"")+wkNoDataHtml_(st,dept,i); }
   const cls=v=>v==null?"":(v>=100?"up":"dn");
   const r1=wkPc_(s.s[i],s.p1[i]), r4=wkPc_(s.s[i],s.p4[i]), ry=wkPc_(s.s[i],s.py[i]);
   const est=s.sp[i]>0?` <span class="tag est" title="2週以上にまたがる区間を日数で割った数字">按分・推定</span>`:"";
@@ -5946,8 +5994,322 @@ function wkKpiHtml_(st,dept){
     return `<div class="wk-kpi"><div class="h">${lab}</div><div class="v">${wkFp_(v,2)}</div>`+
       `<div class="rows"><span class="k">前4週の平均</span><span class="x">${wkFp_(a,2)}</span><span class="k">差</span><span class="x ${d==null?"":(d<=0?"up":"dn")}">${wkFpt_(d,2)}</span></div>`+
       `<div class="foot">${lab==="値引率"?"値引き":"廃棄額"} ${wkK_(amt)} 千円（売上に対する割合）</div></div>`; };
-  return `<div class="wk-kpis">${t1}${t2}${rt("値引率","dr",s.d[i])}${rt("廃棄率","wr",s.w[i])}${wkInvKpi_(st,dept)}</div>`;
+  const t0=wkLandKpi_(st,dept);
+  return `<div class="wk-kpis${t0?" l6":""}">${t0}${t1}${t2}${rt("値引率","dr",s.d[i])}${rt("廃棄率","wr",s.w[i])}${wkInvKpi_(st,dept)}</div>`+
+    (t0?`<div id="wkland">${WK.lopen?wkLandPanel_():""}</div>`:"");
 }
+/* ══ 月末の着地（推定）（12-22a・19 社内ステータス構想の設計「月末の着地_設計.md」・PO 12/22 が最初の一つに選んだ）══
+   HQ の週の表の作成が weekly/landing.json に作る（weekly_landing.py）。画面は読むだけ（計算し直さない）。
+   ・meta.landing が無い（まだ作っていない週の表）＝札を出さない（いままでの画面のまま）。受払をまだ取っていない＝「—」だけ（0 にしない・文は出さない）・ほかの理由で出せない・読めない＝札にその一言
+   ・札（数字の札の1枚目）: 選んでいるエリア・店・部門の、いちばん新しい月の着地。押すと、札のすぐ下に エリア → 部門 → 店 の表
+   ・表: 行を押すと、その行のすぐ下が開く（▶→▼）。見出しと左の列は、どの表とも同じ部品（表の見出しと左の列を残す）で残る
+   ・見込みの言葉は3つ（届く見込み・きわどい・届かない見込み）。決まり（ふだんのずれ）は作る側。色だけにせず、差は「−」と字で */
+const WK_LAND_VERSION="landing-1";
+WK.L=null; WK.Lerr=""; WK.lopen=false; WK.lx=new Set(); WK.lym=""; WK.lord={};
+async function wkLoadLand_(){
+  const lm=WK.meta&&WK.meta.landing;
+  if(!lm){ WK.L=null; WK.Lerr=""; return; }
+  if(!lm.ok){ WK.L=null; WK.Lerr="いま出せません（週の表の作成で、着地だけ作れませんでした）"; return; }
+  if(WK.L&&WK.L.build===WK.meta.build) return;
+  const fn="weekly/"+(lm.file||"landing.json");
+  try{
+    for(let k=0;k<2;k++){
+      const d=await loadJsonStrict(fn);
+      if(d&&d.version===WK_LAND_VERSION&&d.build===WK.meta.build){ WK.L=d; WK.Lerr=""; return; }
+      JCACHE.delete("S|"+fn);
+    }
+    WK.L=null; WK.Lerr="更新中です。少したってから開き直してください";
+  }catch(e){ WK.L=null; WK.Lerr="いま読めません。少したってから開き直してください"; }
+}
+/* エリアの順は正の表（_共通 の 店の並び の store_order.csv）のエリアの順。店の並びの写しの道具はエリアだけの並びを数えないので、ここは手で合わせる */
+const WK_LAND_AREA_ORDER=["首都圏","北関東","北東北","宮城","山形"];
+function wkLandAreaSort_(a){ const ix=x=>{ const i=WK_LAND_AREA_ORDER.indexOf(x); return i<0?99:i; }; return a.slice().sort((x,y)=>ix(x)-ix(y)); }
+function wkLandArea_(area){ return (WK.L&&(WK.L.areas||[]).find(a=>a.area===area))||null; }
+function wkLandRow_(m,s,d){ return (m&&m.rows||[]).find(r=>r.s===s&&r.d===d)||null; }
+function wkLandYms_(){ const a=wkLandArea_(S.area)||((WK.L&&WK.L.areas)||[]).find(x=>(x.months||[]).length); return a?(a.months||[]).map(m=>m.ym):[]; }
+function wkLandYm_(){ const y=wkLandYms_(); return y.includes(WK.lym)||(WK.lym==="Y"&&wkLandYOk_())?WK.lym:(y[y.length-1]||""); }
+function wkLandM_(a,ym){ return !a||a.state?null:ym==="Y"?wkLandYM_(a.area):(a.months||[]).find(m=>m.ym===ym)||null; }
+const wkMon_=ym=>ym==="Y"?`${WK.Y?WK.Y.fy:""}年度`:(+String(ym).slice(4))+"月";
+/* 年度末の着地と推移（12-22b・2026-12-22 PO「月の着地と年度の着地の両方・数値を押すと月末・年度末までの推移」）。作る側＝weekly_landing_year.py → weekly/landing_year.json。
+   画面は読むだけ。meta.landing_year が無い週の表では、年度と推移の入口を出さない（12-22a のまま） */
+const WK_LY_VERSION="landing-year-1";
+WK.Y=null; WK.pop=null;
+const wkLandYOk_=()=>!!(WK.Y&&WK.meta&&WK.Y.build===WK.meta.build);
+async function wkLoadLandY_(){
+  const lm=WK.meta&&WK.meta.landing_year;
+  if(!lm||!lm.ok){ WK.Y=null; return; }
+  if(wkLandYOk_()) return;
+  const fn="weekly/"+(lm.file||"landing_year.json");
+  try{
+    for(let k=0;k<2;k++){
+      const d=await loadJsonStrict(fn);
+      if(d&&d.version===WK_LY_VERSION&&d.build===WK.meta.build){ WK.Y=d; return; }
+      JCACHE.delete("S|"+fn);
+    }
+    WK.Y=null;
+  }catch(e){ WK.Y=null; }   // 読めないときは、年度と推移の入口を出さないだけ（月末の着地はそのまま）
+}
+function wkLandYArrive_(st,dept){
+  if(!wkLandYOk_()) return;
+  const k=document.querySelector(".wk .wk-kpi.land"); if(k) k.outerHTML=wkLandKpi_(st,dept);
+  if(WK.lopen){ const p=$("wkland"); if(p) p.innerHTML=wkLandPanel_(); }
+}
+function wkLandYM_(area){
+  if(!wkLandYOk_()) return null;
+  const a=area==="T"?WK.Y.total:WK.Y.areas.find(x=>x.area===area);
+  return a?Object.assign({ym:"Y",est:/[ef]/.test(a.kinds||""),state:area==="T"?"ok":a.state},a):null;
+}
+function wkLj_(r,m){
+  if(!r||r.j==null) return "—";
+  const w=m.est?{1:["届く見込み","p"],0:["きわどい","z"],"-1":["届かない見込み","n"]}:{1:["届いた","p"],"-1":["届かなかった","n"]};
+  const x=w[r.j]; return x?`<span class="lj ${x[1]}">${x[0]}</span>`:"—";
+}
+/* 数を出さないとき（作る側の state）。戻り: null＝数を出す／""＝「—」だけ／文＝そのほかの理由。
+   受払をまだ取っていないエリア・月は「—」だけ（PO が後で取るだけで課題ではない＝文は出さない・0 にしない。2026-12-22 PO） */
+function wkLandWhy_(a,m){
+  if(!a||a.state||!m) return "";
+  if(m.state==="no_mult") return "12月・1月の見込みに使う去年の売れ方が無いので、出していません";
+  if(m.state==="check") return "数の確かめが合わなかったので、出していません";
+  if(m.ym==="Y"&&m.state==="wait") return "前の月の月末確定が届いてから出します";
+  return m.state==="ok"?null:"";
+}
+const wkLandSeas_=m=>!!(m&&m.est&&m.mult==="table");   // 12月・1月（去年の年末年始の売れ方で見込む＝去年1回分の形なので「目安」と添える）
+function wkLandSubs_(r,yr,one){   // yr＝年度の行（無い月だけを除く）・one＝店1つの行
+  const o=[]; if(!r) return "";
+  if(r.to) o.push(`${wkMon_(r.to)}までの分`);
+  if(r.xb) o.push(one&&yr?"予算が無い月を除いて比べています":`予算が無い ${r.xb} 店${yr?"は、その月":""}を除いて比べています`);
+  if(r.xp) o.push(one&&yr?"前年が無い月を除いて比べています":`前年が無い ${r.xp} 店${yr?"は、その月":""}を除いて比べています`);
+  return o.map(esc).join("・");
+}
+/* 年度の表のエリア・計の行: 途中で閉めた店は、予算も閉めた月まで（会社の年度計画の額より、その後の予算の分だけ小さい） */
+function wkLandShut_(areas){
+  const c=areas.flatMap(n=>{ const m=wkLandYM_(n), nm=new Map(((wkLandArea_(n)||{}).stores||[]).map(s=>[s.slug,s.name]));
+    return ((m&&m.rows)||[]).filter(r=>r.s!==WK_AREA&&r.d===WK_ALL&&r.to).map(r=>({n:nm.get(r.s)||r.s,to:r.to})); });
+  return !c.length?"":c.length===1?`閉めた${c[0].n}は、予算も${wkMon_(c[0].to)}までの分`:`閉めた ${c.length} 店は、予算も閉めた月までの分`;
+}
+function wkLandKpi_(st,dept){
+  if(!WK.meta||!WK.meta.landing) return "";
+  const a=wkLandArea_(S.area), ym=((a&&a.months)||[]).length?a.months[a.months.length-1].ym:"", m=wkLandM_(a,ym);
+  const why=WK.Lerr||wkLandWhy_(a,m);
+  const head=`<div class="h">${m?wkMon_(m.ym)+"の着地"+(!m.est?"（実績）":wkLandSeas_(m)?"（推定・目安）":"（推定）"):"月末の着地"}</div>`;
+  if(why!=null) return `<div class="wk-kpi land off">${head}<div class="v">—</div>${why?`<div class="foot">${why}</div>`:""}</div>`;
+  const r=wkLandRow_(m,st===WK_AREA?WK_AREA:st,dept)||wkLandRow_(m,WK_AREA,dept);
+  const pb=r?wkPc_(r.LB,r.B):null, py=r?wkPc_(r.LP,r.P):null, df=(r&&r.LB!=null&&r.B)?r.LB-r.B:null;
+  const sub=wkLandSubs_(r);
+  return `<div class="wk-kpi land${WK.lopen?" open":""}" role="button" tabindex="0" aria-expanded="${WK.lopen}" onclick="wkLandToggle_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wkLandToggle_();}">${head}`+
+    `<div class="v">${wkK_(r&&r.L)}<small>千円</small></div>`+
+    `<div class="rows"><span class="k">予算比</span><span class="x">${wkFp_(pb)} ${wkLj_(r,m)}</span><span class="k">予算との差</span><span class="x ${wkKc_(df)}">${wkK_(df)} 千円</span>`+
+    `<span class="k">前年比</span><span class="x">${wkFp_(py)}</span></div>`+
+    `<div class="foot">${m.est?`${wkMd_(m.t)} まで・残り ${m.rem} 日`:"月末確定"}${sub?"・"+sub:""}</div>`+
+    wkLandKpiY_(st,dept)+
+    `<div class="go">${WK.lopen?"▼ 閉じる":"▶ 押すと、エリア・部門・店が開きます"}</div></div>`;
+}
+function wkLandKpiY_(st,dept){   // 札の下の段: 同じエリア・店・部門の、年度の着地
+  const lm=WK.meta&&WK.meta.landing_year; if(!lm||!lm.ok) return "";
+  const m=wkLandYM_(S.area), t=`<span class="t">年度の着地（推定）</span>`;
+  if(!m||m.state!=="ok") return `<div class="yr">${t}<br>${wkLandYOk_()?"—":"読んでいます…"}</div>`;
+  const r=wkLandRow_(m,st,dept)||wkLandRow_(m,WK_AREA,dept);
+  return `<div class="yr">${t}<br><b>${wkK_(r&&r.L)}</b> 千円<br>予算比 <b>${wkFp_(r?wkPc_(r.LB,r.B):null)}</b> ${wkLj_(r,m)}</div>`;
+}
+function wkLandToggle_(){
+  wkPopClose_();
+  WK.lopen=!WK.lopen;
+  if(WK.lopen&&!WK.lx.size) WK.lx.add("A|"+S.area);      // 見本として、選んでいるエリアを開いておく
+  const k=document.querySelector(".wk .wk-kpi.land"), p=$("wkland");
+  if(k){ k.classList.toggle("open",WK.lopen); k.setAttribute("aria-expanded",WK.lopen); const g=k.querySelector(".go"); if(g) g.textContent=WK.lopen?"▼ 閉じる":"▶ 押すと、エリア・部門・店が開きます"; }
+  if(p){ p.innerHTML=WK.lopen?wkLandPanel_():""; if(WK.lopen){ wkLandOrders_(); const b=p.firstElementChild; if(b&&b.scrollIntoView) b.scrollIntoView({block:"nearest"}); } }
+}
+/* 店の並びは「店を替える」タブと同じ一覧（storeOrder_）。開いたときに、数が出ているエリアの分を同時に読む（覚えていれば往復なし）。
+   届いたエリアの店の行が出ているときだけ描き直す（出ていなければ、次に開いたときに並ぶ） */
+function wkLandOrders_(){
+  ((WK.L&&WK.L.areas)||[]).filter(a=>!a.state&&!WK.lord[a.area]).forEach(({area})=>storeOrder_(area).then(o=>{
+    WK.lord[area]=o||[];
+    if(WK.lopen&&[...document.querySelectorAll('#wklandt tr[data-s]:not([data-s="AREA"])')].some(x=>x.dataset.a===area)) wkLandRedraw_(true);
+  }));
+}
+/* keep＝並びが後から届いた描き直し。開いている推移の小窓は閉じず、同じ数字のマスに付け直す（押した行の高さも動かさない） */
+function wkLandRedraw_(keep){
+  const o=keep?WK.pop:null, q=o&&o.q, ix=o?[...o.td.parentNode.children].indexOf(o.td):-1, y=o?o.td.getBoundingClientRect().top:0;
+  if(!o) wkPopClose_();
+  const t=$("wklandt"); if(t) t.innerHTML=wkLandTable_();
+  if(!o) return;
+  const tr=t&&[...t.querySelectorAll("tr[data-a]")].find(x=>x.dataset.a===q.a&&x.dataset.s===q.s&&x.dataset.d===q.d), td=tr&&tr.children[ix];
+  if(!td){ wkPopClose_(); return; }
+  o.td=td; td.classList.add("on");
+  const w=t.closest(".tbl-wrap"); if(w) w.scrollTop+=td.getBoundingClientRect().top-y;
+  window.scrollBy({top:td.getBoundingClientRect().top-y,behavior:"instant"}); wkPopPlace_();
+}
+function wkLandMonthSet_(ym){ wkPopClose_(); WK.lym=ym; const p=$("wkland"); if(p) p.innerHTML=wkLandPanel_(); }
+function wkLandRowToggle_(k){ if(WK.lx.has(k)) WK.lx.delete(k); else WK.lx.add(k); wkLandRedraw_(); }
+function wkLandPanel_(){
+  const ym=wkLandYm_(), yms=wkLandYms_(), a=wkLandArea_(S.area), m=wkLandM_(a,ym)||((WK.L&&WK.L.areas)||[]).map(x=>wkLandM_(x,ym)).find(Boolean);
+  const ys=wkLandYOk_()?yms.concat("Y"):yms, yr=ym==="Y";
+  const mon=ys.length>1?`<span class="lmon">`+ys.map(y=>{ const mm=y==="Y"?{est:true}:((a&&a.months)||[]).find(x=>x.ym===y); return `<button type="button" class="${y===ym?"on":""}" onclick="wkLandMonthSet_('${y}')">${wkMon_(y)}${mm?(mm.est?"（推定）":"（実績）"):""}</button>`; }).join("")+`</span>`:"";
+  const seas=wkLandSeas_(m), how=wkLandYOk_()?"名前を押すと、すぐ下が開きます。<b>数字を押すと、月末・年度末までの推移のグラフが出ます。</b>":"行を押すと、すぐ下が開きます。";
+  if(yr){
+    const y=WK.Y, k=(m&&m.kinds)||"", na=(k.match(/a/g)||[]).length, ne=(k.match(/e/g)||[]).length, i1=na+ne, np=(m&&m.np)||0;
+    const span=(p,q)=>p===q?wkMon_(y.yms[p]):`${+y.yms[p].slice(4)}〜${wkMon_(y.yms[q])}`;
+    return `<div class="wk-land"><div class="lhead"><h3>${wkMon_(ym)}の着地（推定）</h3>${mon}</div>`+
+      `<div class="cap">年度の着地＝${na?span(0,na-1)+"の実績":""}${ne?`＋${span(na,i1-1)}の着地`:""}${i1<12?`＋${span(i1,11)}の見込み（直近3か月の前年比か予算比で延ばした推定）`:""}。<br>`+
+      `差がふだんのずれの中なら「きわどい」。${np&&np<12?`前年比は ${span(0,np-1)}の分（${wkMon_(y.yms[np])}からは前年の受払表がまだ）。`:""}<br>${how}</div>`+
+      `<div class="tbl-wrap"><table class="c lt" id="wklandt">${wkLandTable_()}</table></div></div>`;
+  }
+  return `<div class="wk-land"><div class="lhead"><h3>${wkMon_(ym)}の着地${m?(m.est?`（推定${seas?"・目安":""}・${wkMd_(m.t)} まで・残り ${m.rem} 日）`:"（実績・月末確定）"):""}</h3>${mon}</div>`+
+    `<div class="cap">${m&&!m.est?"着地＝月末確定の実績。予算は月の全額。":`着地＝今月の累計＋直近4週の1日平均×残りの日数${seas?"（12月・1月は去年の年末年始の売れ方で見込む目安）":""}。予算は月の全額。<br>差がふだんのずれの中なら「きわどい」。`}${how}</div>`+
+    `<div class="tbl-wrap"><table class="c lt" id="wklandt">${wkLandTable_()}</table></div></div>`;
+}
+function wkLandTable_(){
+  const ym=wkLandYm_(), yr=ym==="Y", gok=wkLandYOk_(), L=WK.L||{}, areas=wkLandAreaSort_(S.meta.areas||[]).map(n=>wkLandArea_(n)).filter(Boolean);
+  const mAny=areas.map(a=>wkLandM_(a,ym)).find(Boolean)||{est:true};
+  const head=`<thead><tr><th class="h" style="left:0">エリア・部門・店</th><th>予算<span class="u">千円</span></th><th>着地<span class="u">千円</span></th><th>予算との差<span class="u">千円</span></th>`+
+    `<th>予算比<span class="u">%</span></th><th>${mAny.est?"見込み":"結果"}</th><th>前年比<span class="u">%</span></th><th>${yr?"年度の累計":mAny.est?"今月の累計":"月の累計"}<span class="u">千円</span></th>`+
+    `<th>${yr?"残りの見込み":mAny.est?"先週の着地との差":"最後の見込みとの差"}<span class="u">千円</span></th><th>${mAny.est?"届かない店":"届かなかった店"}<span class="u">店／全店</span></th></tr></thead>`;
+  /* 数字の升（予算〜最後の列の手前）は、押すと推移の小窓（前年比の升は前年と・ほかは予算と比べる）。年度と推移のデータが無い週の表では、いままでどおり行を開く */
+  const gv=(by,cls,v)=>gok?`<td class="gv${cls?" "+cls:""}" onclick="wkPopOpen_(event,this,'${by}')">${v}</td>`:`<td${cls?` class="${cls}"`:""}>${v}</td>`;
+  const cells=(r,m)=>{ const df=(r.LB!=null&&r.B)?r.LB-r.B:null, dp=yr?(r.L!=null?r.L-r.c:null):(r.L!=null&&r.Lp!=null)?r.L-r.Lp:null, l=wkK_(r.L);
+    return gv("b","",wkK_(r.B))+gv("b","",gok?`<button type="button" title="推移のグラフを出す">${l}</button>`:`<b>${l}</b>`)+gv("b",wkKc_(df),wkK_(df))+gv("b","",wkFp_(wkPc_(r.LB,r.B)))+gv("b","",wkLj_(r,m))+
+      gv("p","",wkFp_(wkPc_(r.LP,r.P)))+gv("b","",wkK_(r.c))+gv("b",yr?"":wkKc_(dp),wkK_(dp))+`<td>${r.nn?`${r.nb}／${r.nn}`:""}</td>`; };
+  const row=(k,lv,name,r,m,open,openable,up,ar,ex)=>{ const s0=wkLandSubs_(r,yr,lv===2), sub=up&&s0===wkLandSubs_(up,yr)?"":s0;   // up＝上の行（エリア・計）。同じ注記は部門の行でくり返さない・違うときだけ出す
+    return `<tr class="lv${lv}${openable?" lrow":""}${open?" open":""}" data-a="${esc(ar)}" data-s="${esc(r.s)}" data-d="${esc(r.d)}" data-n="${esc(lv===2?name:"")}"${openable?` onclick="wkLandRowToggle_('${esc(k)}')"`:""}><td class="h">${openable?`<span class="mk">${open?"▼":"▶"}</span>`:""}${esc(name)}${sub?`<span class="sub">${sub}</span>`:""}${ex?`<span class="sub">${esc(ex)}</span>`:""}</td>${cells(r,m)}</tr>`; };
+  const note=(r,m)=>{ if(!r||!r.nn) return ""; const n=r.nb, t=r.nn, v=m.est?"届かない見込み":"届かなかった";
+    const s=n===0?`${v}の店はありません。`:n>=Math.ceil(t/2)?`${t} 店のうち ${n} 店で${v} → バイヤーの計画（予算・品ぞろえ・売り方）・相場など、エリア共通のことが考えられます。`
+      :n<=3?`${t} 店のうち ${n} 店だけ${v} → その店の人の配置・欠品・近くの競合や催事など、その店のことが考えられます。`:`${t} 店のうち ${n} 店で${v}。`;
+    return `<tr class="lnote lv2"><td class="h" colspan="10">${s}</td></tr>`; };
+  let body="";
+  const tot=yr?(WK.Y.total?wkLandYM_("T"):null):(L.total||[]).find(t=>t.ym===ym);
+  if(tot){ const r=wkLandRow_(tot,WK_AREA,WK_ALL), k="T"; body+=row(k,0,"計（"+wkLandAreaSort_(tot.areas).join("・")+"）",r,tot,WK.lx.has(k),true,null,"T",yr?wkLandShut_(tot.areas):"");
+    if(WK.lx.has(k)) (S.meta.departments||[]).forEach(d=>{ const x=wkLandRow_(tot,WK_AREA,d); if(x) body+=row("",1,d,x,tot,false,false,r,"T"); }); }
+  areas.forEach(a=>{ const m=wkLandM_(a,ym), k="A|"+a.area, why=wkLandWhy_(a,m);
+    if(why!=null){ body+=`<tr class="lv0"><td class="h">${esc(a.area)}</td>`+(why?`<td class="msg" colspan="9">${why}</td>`:"<td>—</td>".repeat(9))+`</tr>`; return; }
+    const ra=wkLandRow_(m,WK_AREA,WK_ALL); body+=row(k,0,a.area,ra,m,WK.lx.has(k),true,null,a.area,yr?wkLandShut_([a.area]):"");
+    if(!WK.lx.has(k)) return;
+    const nm=new Map((a.stores||[]).map(s=>[s.slug,s.name])), ord=WK.lord[a.area]||[], ix=new Map(ord.map((s,i)=>[s,i]));
+    const sts=[...new Set((m.rows||[]).filter(r=>r.s!==WK_AREA).map(r=>r.s))].sort((x,y)=>(ix.has(x)?ix.get(x):999)-(ix.has(y)?ix.get(y):999)||String(nm.get(x)).localeCompare(String(nm.get(y)),"ja"));
+    (S.meta.departments||[]).forEach(d=>{ const r=wkLandRow_(m,WK_AREA,d); if(!r) return; const kd="D|"+a.area+"|"+d, op=WK.lx.has(kd);
+      body+=row(kd,1,d,r,m,op,true,ra,a.area);
+      if(op){ body+=note(r,m); sts.forEach(s=>{ const x=wkLandRow_(m,s,d); if(x) body+=row("",2,nm.get(s)||s,x,m,false,false,null,a.area); }); } });
+  });
+  return head+`<tbody>${body}</tbody>`;
+}
+/* ══ 推移の小窓（12-22b）: 表の数字を押したときだけ、その数字のすぐ横に出す。もう一度押す・×・Esc・外を押すと閉じる ══
+   上の図＝累計（今年 と 予算か前年）・下の図＝その差（0 の線から上か下か）。実線＝実績・点線＝見込み。画面は作る側の数を足すだけ */
+const WK_POPC={me:"#2a78d6",b:"#b45309",p:"#64748b",up:"#1565c0",dn:"#c62828"};
+/* 戻り: {pts:[{x,me,ref,est,lab}], n: 横の長さ, tick:[{x,t}], r: 行, m: 月か年度, last: 最後の実績の位置} */
+function wkPopData_(q){
+  const yr=q.ym==="Y", m=yr?wkLandYM_(q.a):q.a==="T"?(WK.L.total||[]).find(t=>t.ym===q.ym):wkLandM_(wkLandArea_(q.a),q.ym);
+  const r=wkLandRow_(m,q.s,q.d); if(!r) return null;
+  const pts=[{x:0,me:0,ref:0,est:false,lab:""}], tick=[]; let last=0, n;
+  if(yr){
+    const me=(q.by==="p"?r.vp:r.vb)||r.v, ref=q.by==="p"?r.p:r.b; let a=0,b=0, end=q.by==="p"?m.np:12;
+    while(end>0&&r.v[end-1]==null) end--;
+    n=12; WK.Y.yms.forEach((y,i)=>tick.push({x:i+1,t:wkMon_(y)}));
+    for(let i=0;i<end;i++){ if(ref[i]){ a+=me[i]||0; b+=ref[i]; }
+      const est=m.kinds[i]!=="a"; if(!est) last=i+1;
+      pts.push({x:i+1,me:a,ref:b,est,lab:`${wkMon_(WK.Y.yms[i])}まで（${est?"見込み":"実績"}）`}); }
+  }else{
+    const y=+q.ym.slice(0,4), mo=+q.ym.slice(4), days=new Date(y,mo,0).getDate(), B=q.by==="p"?r.P:r.B, end=q.by==="p"?r.LP:r.LB;
+    const ta=wkLandYM_(q.a), tr=ta&&(ta.months||[]).find(x=>x.ym===q.ym), row=tr&&tr.rows.find(x=>x[0]===q.s&&x[1]===q.d);
+    const c=row?((q.by==="p"?row[4]:row[3])||row[2]):[]; n=days;
+    (tr?tr.t:[]).forEach((t,i)=>{ const x=+t.slice(8); if(!m.est&&x>=days) return; pts.push({x,me:c[i],ref:B?B*x/days:null,est:false,lab:`${wkMd_(t)} まで（実績）`}); last=x; tick.push({x,t:wkMd_(t)}); });
+    if(end!=null) pts.push({x:days,me:end,ref:B||null,est:!!m.est,lab:`${mo}/${days}（${m.est?"月末の着地・見込み":"月末確定"}）`});
+    if(!m.est) last=days; tick.push({x:days,t:`${mo}/${days}`});
+  }
+  return {pts,n,tick,r,m,last,yr};
+}
+function wkPopOpen_(ev,td,by){
+  ev.stopPropagation();
+  const tr=td.closest("tr"), q={a:tr.dataset.a,s:tr.dataset.s,d:tr.dataset.d,n:tr.dataset.n,ym:wkLandYm_(),by}, on=td.classList.contains("on");
+  wkPopClose_(); if(on) return;                      // 同じ数字をもう一度押すと閉じる
+  td.classList.add("on"); WK.pop={q,td};
+  const p=document.createElement("div"); p.id="wkpop"; p.tabIndex=-1; p.setAttribute("role","dialog"); p.setAttribute("aria-label","推移のグラフ"); document.body.appendChild(p);
+  wkPopDraw_(); wkPopPlace_(); p.focus({preventScroll:true});
+}
+function wkPopClose_(back){
+  const p=$("wkpop"); if(p) p.remove(); wkTip_(0,0,null);
+  const o=WK.pop; WK.pop=null; if(!o) return;
+  o.td.classList.remove("on"); if(back){ const b=o.td.querySelector("button")||o.td.parentNode.querySelector("td.gv button"); if(b) b.focus({preventScroll:true}); }
+}
+/* 置き場: 押した数字の右どなり → 入らなければ左どなり → それも無ければ、すぐ下か上（狭い画面） */
+function wkPopPlace_(){
+  const p=$("wkpop"), o=WK.pop; if(!p||!o) return;
+  const r=o.td.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight, vw=document.documentElement.clientWidth, vh=innerHeight;
+  if(!o.td.isConnected||r.bottom<0||r.top>vh){ wkPopClose_(); return; }
+  let x,y=Math.max(8,Math.min(vh-h-8,(r.top+r.bottom)/2-h/2));
+  if(r.right+10+w<=vw-8) x=r.right+10; else if(r.left-10-w>=8) x=r.left-10-w;
+  else{ x=Math.max(8,Math.min(vw-w-8,r.left)); y=vh-r.bottom>=r.top?r.bottom+8:Math.max(8,r.top-h-8); }
+  p.style.left=x+"px"; p.style.top=y+"px";
+}
+function wkPopSet_(k,v){ if(WK.pop){ WK.pop.q[k]=v; wkPopDraw_(); wkPopPlace_(); } }
+function wkPopDraw_(){
+  const p=$("wkpop"), q=WK.pop.q, D=wkPopData_(q), ref=q.by==="p"?"前年":"予算";
+  const yms=wkLandYms_(), my=q.ym==="Y"?(WK.pop.my||yms[yms.length-1]):q.ym; WK.pop.my=my;
+  const has=ym=>{ const d=wkPopData_(Object.assign({},q,{ym})); return !!(d&&d.pts.length>1); };
+  const sg=(k,arr)=>`<span class="sg">`+arr.map(([v,t,ok])=>`<button type="button" class="${q[k]===v?"on":""}" ${ok?"":"disabled"} onclick="wkPopSet_('${k}','${v}')">${t}</button>`).join("")+`</span>`;
+  const who=[q.a==="T"?"計":q.a,q.n,q.d===WK_ALL&&(q.n||q.a)?"":q.d].filter(Boolean).join(" › ");
+  let h=`<button type="button" class="px" aria-label="閉じる" onclick="wkPopClose_(true)">×</button><div class="ph"><b>${esc(who)}</b>`+
+    sg("ym",[[my,wkMon_(my)+"末まで",has(my)],["Y","年度末まで",has("Y")]])+sg("by",[["b","予算と",true],["p","前年と",true]])+`</div>`;
+  const P=D?D.pts:[], z=P[P.length-1];
+  if(!D||P.length<2||z.ref==null||!z.ref){ p.innerHTML=h+`<div class="pc">${ref}が無いので、比べられません</div>`; return; }
+  const df=z.me-z.ref, est=z.est, up=Math.round(Math.abs(df)/1000)?df>0:null, part=D.yr&&z.x<12, j=q.by==="b"?D.r.j:null;
+  const amt=`<span class="${up==null?"":up?"up":"dn"}">${wkK_(Math.abs(df))}千円</span>`, when=part?D.tick[z.x-1].t+"までで、":"";
+  const concl=up==null?`${when}${ref}とほぼ同じ${est?"見込み":""}`:q.by==="b"?`${when}予算${up?"を":"に"} ${amt} ${up?(est?"上回る見込み":"上回った"):(est?"届かない見込み":"届かなかった")}`
+    :`${when}前年より ${amt} ${up?(est?"多い見込み":"多かった"):(est?"少ない見込み":"少なかった")}`;
+  h+=`<div class="pc">${concl}<span style="font-size:13px;font-weight:600;color:#334155">（${ref}比 ${wkFp_(wkPc_(z.me,z.ref))}${est&&j===0?"・ふだんのずれの中＝きわどい":""}）</span></div>`;
+  const key=(c,dash)=>`<svg width="26" height="8"><line x1="1" x2="25" y1="4" y2="4" stroke="${c}" stroke-width="${c===WK_POPC.me?2.6:2}"${dash?' stroke-dasharray="5 4"':""}/></svg>`;
+  h+=`<div class="pl"><span>${key(WK_POPC.me)}今年の実績</span>${est?`<span>${key(WK_POPC.me,1)}今年の見込み</span>`:""}<span>${key(WK_POPC[q.by])}${ref}${D.yr?"":"（日割り）"}</span></div>`;
+  h+=`<div class="pt">売上の累計（千円）</div>${wkPopSvg_(D,q.by,ref,0)}<div class="pt">${ref}との差（千円）</div>${wkPopSvg_(D,q.by,ref,1)}`;
+  const note=[]; if(!D.yr&&wkLandSeas_(D.m)) note.push("12月・1月は売上が月の中で大きく動くので、途中の差は日割りの線とのずれを含みます。見るのは月末の差です。");
+  if(part&&q.by==="p"&&!D.r.to) note.push(`${wkMon_(WK.Y.yms[z.x])}からは、前年の受払表がまだ無いので比べていません。`);
+  const sub=wkLandSubs_(Object.assign({},D.r,q.by==="b"?{to:null,xp:0}:{to:null,xb:0}),D.yr,!!q.n); if(sub) note.push(sub+"。");
+  p.innerHTML=h+(note.length?`<div class="pn">${note.join("<br>")}</div>`:"");
+  p.querySelectorAll("svg.g").forEach(g=>{
+    const at=e=>{ const b=g.getBoundingClientRect(), u=(e.clientX-b.left)/b.width*560; let k=0; P.forEach((t,i)=>{ if(Math.abs(wkPopX_(t.x,D.n)-u)<Math.abs(wkPopX_(P[k].x,D.n)-u)) k=i; }); return k; };
+    const off=()=>{ wkTip_(0,0,null); p.querySelectorAll(".cx").forEach(c=>c.setAttribute("opacity",0)); };
+    const mv=e=>{ const k=at(e), t=P[k]; if(!k){ off(); return; } const d=t.me-t.ref;
+      p.querySelectorAll(".cx").forEach(c=>{ const x=wkPopX_(t.x,D.n); c.setAttribute("x1",x); c.setAttribute("x2",x); c.setAttribute("opacity",1); });
+      wkTip_(e.clientX,e.clientY,`<b>${esc(t.lab)}</b><br>今年 <b>${wkK_(t.me)}</b><br>${ref} <b>${wkK_(t.ref)}</b><br>差 <b>${wkK_(d)}</b>（${wkFp_(wkPc_(t.me,t.ref))}）`); };
+    g.addEventListener("pointermove",mv); g.addEventListener("pointerdown",mv); g.addEventListener("pointerleave",off); });
+}
+const wkPopX_=(x,n)=>66+x/n*(560-66-112);
+function wkPopSvg_(D,by,ref,diff){
+  const W=560,H=diff?128:196,mT=12,mB=24,ph=H-mT-mB,P=D.pts,X=x=>wkPopX_(x,D.n),Z=P[P.length-1],C=WK_POPC;
+  const v=t=>diff?t.me-t.ref:t.me, all=diff?P.map(v):P.flatMap(t=>[t.me,t.ref]);
+  let lo=Math.min(0,...all), hi=Math.max(0,...all); if(hi===lo) hi=lo+1000;
+  const st=wkNice_((hi-lo)/(diff?3:4)), top=Math.ceil(hi/st-1e-9)*st, bot=Math.floor(lo/st+1e-9)*st, Y=t=>mT+ph-(t-bot)/(top-bot)*ph;
+  let g=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${diff?ref+"との差の推移":"売上の累計の推移"}">`;
+  for(let t=bot;t<=top+st/2;t+=st) g+=`<line x1="66" x2="${X(D.n)}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e5e7eb"/><text x="61" y="${Y(t)+4}" text-anchor="end" font-size="11.5" fill="#475569">${wkK_(t)}</text>`;
+  let px=-99; D.tick.slice().reverse().forEach(t=>{ const x=X(t.x); if(px!==-99&&px-x<(D.yr?26:34)) return; px=x; g+=`<text x="${x}" y="${H-7}" text-anchor="middle" font-size="11.5" fill="#475569">${t.t}</text>`; });
+  // 実績と見込みの境め
+  if(Z.est&&D.last) g+=`<line x1="${X(D.last)}" x2="${X(D.last)}" y1="${mT}" y2="${mT+ph}" stroke="#94a3b8" stroke-dasharray="2 3"/>`+(diff?"":`<text x="${X(D.last)+4}" y="${mT+ph-5}" font-size="11.5" fill="#475569">ここから見込み</text>`);
+  const path=(f,a)=>a.map((t,i)=>`${i?"L":"M"}${X(t.x).toFixed(1)} ${Y(f(t)).toFixed(1)}`).join("");
+  const act=P.filter(t=>!t.est), k=act.length-1, fut=P.slice(k);
+  if(diff){
+    const y0=Y(0), area=path(v,P)+`L${X(Z.x).toFixed(1)} ${y0}L${X(0)} ${y0}Z`, id="wkpc"+(by==="p"?"p":"b");
+    g+=`<clipPath id="${id}u"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="${id}d"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath>`+
+      `<path d="${area}" fill="${C.up}" opacity=".16" clip-path="url(#${id}u)"/><path d="${area}" fill="${C.dn}" opacity=".16" clip-path="url(#${id}d)"/>`+
+      `<line x1="66" x2="${X(D.n)}" y1="${y0}" y2="${y0}" stroke="#334155" stroke-width="1.4"/><text x="${X(D.n)+8}" y="${y0+4}" font-size="11.5" fill="#475569">${Math.abs(Y(v(Z))-y0)<17?"":ref+"と同じ"}</text>`;
+  }else g+=`<path d="${path(t=>t.ref,P)}" fill="none" stroke="${C[by]}" stroke-width="2"/>`;
+  const c=diff?"#334155":C.me;
+  if(k>0) g+=`<path d="${path(v,act)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  if(fut.length>1) g+=`<path d="${path(v,fut)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="6 5"/>`;
+  g+=`<line class="cx" x1="0" x2="0" y1="${mT}" y2="${mT+ph}" stroke="#0f172a" stroke-width="1" opacity="0"/>`;
+  // 点は、実績の回だけ小さく・終わりは大きく
+  act.slice(1).forEach(t=>{ if(t!==Z) g+=`<circle cx="${X(t.x)}" cy="${Y(v(t))}" r="3" fill="${c}" stroke="#fff" stroke-width="1"/>`; });
+  const ex=X(Z.x), lx=ex+12, dz=v(Z);
+  if(diff) g+=`<circle cx="${ex}" cy="${Y(dz)}" r="5" fill="${dz<0?C.dn:C.up}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="${Y(dz)+5}" font-size="14" font-weight="700" fill="${dz<0?C.dn:C.up}">${dz>0&&Math.round(dz/1000)?"+":""}${wkK_(dz)}</text>`;
+  else{
+    // 終わりの2つの名前は、近いと重なるので上下に離し、細い線で点につなぐ
+    let a={y:Y(Z.me),c:C.me,n:D.yr&&Z.x<12?"今年":Z.est?"着地":"実績",v:Z.me}, b={y:Y(Z.ref),c:C[by],n:ref,v:Z.ref}, u=Z.me>=Z.ref?a:b, d=u===a?b:a, uy=u.y, dy=d.y;
+    if(dy-uy<32){ const mid=(uy+dy)/2; uy=mid-16; dy=mid+16; } if(uy<mT+4){ dy+=mT+4-uy; uy=mT+4; } if(dy-uy<32) dy=uy+32;
+    [[u,uy],[d,dy]].forEach(([o,y])=>{ g+=`<line x1="${ex+4}" y1="${o.y}" x2="${lx}" y2="${y}" stroke="${o.c}" stroke-width="1"/><circle cx="${ex}" cy="${o.y}" r="${o===a?5:4}" fill="${o.c}" stroke="#fff" stroke-width="2"/>`+
+      `<text x="${lx+3}" y="${y-1}" font-size="11.5" fill="#334155">${o.n}</text><text x="${lx+3}" y="${y+13}" font-size="13" font-weight="700" fill="#0f172a">${wkK_(o.v)}</text>`; });
+  }
+  return g+`</svg>`;
+}
+document.addEventListener("pointerdown",e=>{ if(WK.pop&&!e.target.closest("#wkpop")&&!e.target.closest("td.gv")) wkPopClose_(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&WK.pop){ e.stopPropagation(); wkPopClose_(true); } });
+let wkPopRaf_=0; const wkPopMove_=e=>{ if(!WK.pop||(e&&e.target&&e.target.closest&&e.target.closest("#wkpop"))) return; cancelAnimationFrame(wkPopRaf_); wkPopRaf_=requestAnimationFrame(wkPopPlace_); };
+window.addEventListener("scroll",wkPopMove_,true); window.addEventListener("resize",wkPopMove_);
 function wkInvWeek_(st,dept,i){
   const pts=((WK.A.inv||{})[st+"|"+dept]||[]).filter(p=>p.ft==="05-4"&&p.st&&wkWeekOf_(p.t)===i);   // st の無い回＝棚卸を見るカテゴリが無い部門（委託・テナントだけ）
   const p=pts[pts.length-1]; return p?Object.assign({d:dept},p):null;
