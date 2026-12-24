@@ -619,6 +619,16 @@
   .wk .wk-land .lhead h3{margin:0;font-size:15px;}
   .wk .wk-land .lmon button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;min-height:30px;}
   .wk .wk-land .lmon button.on{background:#0f172a;border-color:#0f172a;color:#fff;font-weight:600;}
+  /* 売上｜粗利（12-23b） */
+  .wk .wk-land .lkind{display:inline-flex;border:1px solid #2563eb;border-radius:8px;overflow:hidden;}
+  .wk .wk-land .lkind button{border:0;background:#fff;color:#1d4ed8;padding:4px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:30px;} .wk .wk-land .lkind button+button{border-left:1px solid #2563eb;}
+  .wk .wk-land .lkind button.on{background:#2563eb;color:#fff;}
+  .wk .wk-land .lhow{border:0;background:none;padding:4px 2px;margin-left:8px;font:inherit;font-weight:600;color:#1d4ed8;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;} .wk .wk-land .lhow:hover{text-decoration-style:solid;}
+  .wk .wk-kpis.l6:has(>.wk-kpi.land.gp){grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));}
+  .wk .wk-kpi.land .kt{display:grid;grid-template-columns:auto minmax(max-content,1fr) minmax(max-content,1fr);gap:2px 8px;font-size:12.5px;align-items:baseline;margin-top:4px;}
+  .wk .wk-kpi.land .kt>span{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;} .wk .wk-kpi.land .kt>.k{text-align:left;font-weight:500;color:var(--muted);white-space:nowrap;}
+  .wk .wk-kpi.land .kt>.c{color:#334155;} .wk .wk-kpi.land .kt>.big{font-size:17px;line-height:1.35;}
+  .wk .wk-kpi.land .kt>.foot,.wk .wk-kpi.land .kt>.yt{grid-column:1/-1;width:0;min-width:100%;} .wk .wk-kpi.land .kt>.foot{margin:3px 0 0;} .wk .wk-kpi.land .kt>.yt{border-top:1px solid #dbeafe;margin-top:6px;padding-top:6px;font-weight:700;color:#334155;}
   .wk .wk-land .cap{font-size:12.5px;color:#475569;margin:2px 0 8px;line-height:1.6;max-width:60em;}
   .wk table.lt tr.lrow{cursor:pointer;} .wk table.lt tr.lrow:hover td{background:#f8fbff;}
   .wk table.lt td.h .mk{display:inline-block;width:1.1em;color:#2563eb;}
@@ -650,6 +660,8 @@
   @media (max-width:1100px){ .wk .wk-kpis{grid-template-columns:repeat(3,minmax(0,1fr));} .wk .q-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .wk .terms{grid-template-columns:1fr;} }
   @media (max-width:620px){ .wk .wk-kpis{grid-template-columns:1fr 1fr;} .wk .q-grid{grid-template-columns:1fr;} }
   @media (max-width:1100px){ .wk .wk-kpis.l6{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:1250px){ .wk .wk-kpis.l6:has(>.wk-kpi.land.gp){grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));} .wk .wk-kpi.land.gp{grid-row:span 2;} }
+  @media (max-width:790px){ .wk .wk-kpis.l6:has(>.wk-kpi.land.gp){grid-template-columns:1fr 1fr;} .wk .wk-kpi.land.gp{grid-column:1/-1;grid-row:auto;} }
   @media (max-width:620px){ .wk .wk-kpis.l6{grid-template-columns:1fr 1fr;} }
   @media print{ .wkseg,.findbox,.wk .metricbar,#wktip,#wkpop{display:none !important;} }
   /* ── 中分類を選んだ合計・受払の数（2026-11-01）──
@@ -817,7 +829,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-23a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-23b</span></span></div></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -6044,7 +6056,7 @@ function wkKpiHtml_(st,dept){
    ・表: 行を押すと、その行のすぐ下が開く（▶→▼）。見出しと左の列は、どの表とも同じ部品（表の見出しと左の列を残す）で残る
    ・見込みの言葉は3つ（届く見込み・きわどい・届かない見込み）。決まり（ふだんのずれ）は作る側。色だけにせず、差は「−」と字で */
 const WK_LAND_VERSION="landing-1";
-WK.L=null; WK.Lerr=""; WK.lopen=false; WK.lx=new Set(); WK.lym=""; WK.lord={};
+WK.L=null; WK.Lerr=""; WK.lk="s"; WK.lopen=false; WK.lx=new Set(); WK.lym=""; WK.lord={};
 async function wkLoadLand_(){
   const lm=WK.meta&&WK.meta.landing;
   if(!lm){ WK.L=null; WK.Lerr=""; return; }
@@ -6064,7 +6076,12 @@ async function wkLoadLand_(){
 const WK_LAND_AREA_ORDER=["首都圏","北関東","北東北","宮城","山形"];
 function wkLandAreaSort_(a){ const ix=x=>{ const i=WK_LAND_AREA_ORDER.indexOf(x); return i<0?99:i; }; return a.slice().sort((x,y)=>ix(x)-ix(y)); }
 function wkLandArea_(area){ return (WK.L&&(WK.L.areas||[]).find(a=>a.area===area))||null; }
-function wkLandRow_(m,s,d){ return (m&&m.rows||[]).find(r=>r.s===s&&r.d===d)||null; }
+/* k="g"＝粗利の行（12-23b・2026-12-23 PO「粗利も足す」）。作る側が行の g に、売上と同じ形で入れる（店×部門は予算と前年だけ＝ずれが大きいので着地を出さない）。sL・sB＝売上の着地と予算（粗利率の分母） */
+function wkLandRow_(m,s,d,k){ const r=(m&&m.rows||[]).find(r=>r.s===s&&r.d===d)||null; return k!=="g"?r:r&&r.g?Object.assign({s,d,sL:r.L,sB:r.B},r.g):null; }
+const wkLandHasG_=m=>!!(m&&(m.rows||[]).some(r=>r.g));
+const wkLandGOk_=()=>!!(WK.L&&(WK.L.areas||[]).some(a=>(a.months||[]).some(m=>m.gwhy||wkLandHasG_(m))));   // 粗利の無い（前の作りの）週の表では、切り替えも札の粗利も出さない
+const wkLandK_=()=>WK.lk==="g"&&wkLandGOk_()?"g":"s";
+const WK_LK={s:"売上",g:"粗利"}, WK_GWHY="粗利だけ、数の確かめが合わなかったので、出していません";
 function wkLandYms_(){ const a=wkLandArea_(S.area)||((WK.L&&WK.L.areas)||[]).find(x=>(x.months||[]).length); return a?(a.months||[]).map(m=>m.ym):[]; }
 function wkLandYm_(){ const y=wkLandYms_(); return y.includes(WK.lym)||(WK.lym==="Y"&&wkLandYOk_())?WK.lym:(y[y.length-1]||""); }
 function wkLandM_(a,ym){ return !a||a.state?null:ym==="Y"?wkLandYM_(a.area):(a.months||[]).find(m=>m.ym===ym)||null; }
@@ -6105,19 +6122,20 @@ function wkLj_(r,m){
 }
 /* 数を出さないとき（作る側の state）。戻り: null＝数を出す／""＝「—」だけ／文＝そのほかの理由。
    受払をまだ取っていないエリア・月は「—」だけ（PO が後で取るだけで課題ではない＝文は出さない・0 にしない。2026-12-22 PO） */
-function wkLandWhy_(a,m){
+function wkLandWhy_(a,m,k){
   if(!a||a.state||!m) return "";
   if(m.state==="no_mult") return "12月・1月の見込みに使う去年の売れ方が無いので、出していません";
   if(m.state==="check") return "数の確かめが合わなかったので、出していません";
   if(m.ym==="Y"&&m.state==="wait") return "前の月の月末確定が届いてから出します";
+  if(m.state==="ok"&&k==="g"&&!wkLandHasG_(m)) return WK_GWHY;
   return m.state==="ok"?null:"";
 }
 const wkLandSeas_=m=>!!(m&&m.est&&m.mult==="table");   // 12月・1月（去年の年末年始の売れ方で見込む＝去年1回分の形なので「目安」と添える）
 function wkLandSubs_(r,yr,one){   // yr＝年度の行（無い月だけを除く）・one＝店1つの行
   const o=[]; if(!r) return "";
   if(r.to) o.push(`${wkMon_(r.to)}までの分`);
-  if(r.xb) o.push(one&&yr?"予算が無い月を除いて比べています":`予算が無い ${r.xb} 店${yr?"は、その月":""}を除いて比べています`);
-  if(r.xp) o.push(one&&yr?"前年が無い月を除いて比べています":`前年が無い ${r.xp} 店${yr?"は、その月":""}を除いて比べています`);
+  if(r.xb) o.push(one?(yr?"予算が無い月を除いて比べています":"この月の予算がありません"):`予算が無い ${r.xb} 店${yr?"は、その月":""}を除いて比べています`);
+  if(r.xp) o.push(one?(yr?"前年が無い月を除いて比べています":"前年の同じ月がありません"):`前年が無い ${r.xp} 店${yr?"は、その月":""}を除いて比べています`);
   return o.map(esc).join("・");
 }
 /* 年度の表のエリア・計の行: 途中で閉めた店は、予算も閉めた月まで（会社の年度計画の額より、その後の予算の分だけ小さい） */
@@ -6134,20 +6152,27 @@ function wkLandKpi_(st,dept){
   if(why!=null) return `<div class="wk-kpi land off">${head}<div class="v">—</div>${why?`<div class="foot">${why}</div>`:""}</div>`;
   const r=wkLandRow_(m,st===WK_AREA?WK_AREA:st,dept)||wkLandRow_(m,WK_AREA,dept);
   const pb=r?wkPc_(r.LB,r.B):null, py=r?wkPc_(r.LP,r.P):null, df=(r&&r.LB!=null&&r.B)?r.LB-r.B:null;
-  const sub=wkLandSubs_(r);
-  return `<div class="wk-kpi land${WK.lopen?" open":""}" role="button" tabindex="0" aria-expanded="${WK.lopen}" onclick="wkLandToggle_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wkLandToggle_();}">${head}`+
+  const sub=wkLandSubs_(r,false,!!r&&r.s!==WK_AREA), g=wkLandRow_(m,r?r.s:"",dept,"g"), gl=g&&g.L!=null;
+  const foot=`<div class="foot">${m.est?`${wkMd_(m.t)} まで・残り ${m.rem} 日`:"月末確定"}${sub?"・"+sub:""}${m.gwhy&&!wkLandHasG_(m)?"・"+WK_GWHY:""}</div>`;
+  return `<div class="wk-kpi land${gl?" gp":""}${WK.lopen?" open":""}" role="button" tabindex="0" aria-expanded="${WK.lopen}" onclick="wkLandToggle_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wkLandToggle_();}">${head}`+
+    (gl?`<div class="kt"><span class="k">千円</span><span class="c">売上</span><span class="c">粗利</span>${wkLandKt_(r,g,m,true)}${foot}${wkLandKpiY_(st,dept,true)}</div>`:
     `<div class="v">${wkK_(r&&r.L)}<small>千円</small></div>`+
     `<div class="rows"><span class="k">予算比</span><span class="x">${wkFp_(pb)} ${wkLj_(r,m)}</span><span class="k">予算との差</span><span class="x ${wkKc_(df)}">${wkK_(df)} 千円</span>`+
-    `<span class="k">前年比</span><span class="x">${wkFp_(py)}</span></div>`+
-    `<div class="foot">${m.est?`${wkMd_(m.t)} まで・残り ${m.rem} 日`:"月末確定"}${sub?"・"+sub:""}</div>`+
-    wkLandKpiY_(st,dept)+
+    `<span class="k">前年比</span><span class="x">${wkFp_(py)}</span></div>`+foot+wkLandKpiY_(st,dept))+
     `<div class="go">${WK.lopen?"▼ 閉じる":"▶ 押すと、エリア・部門・店が開きます"}</div></div>`;
 }
-function wkLandKpiY_(st,dept){   // 札の下の段: 同じエリア・店・部門の、年度の着地
+/* 札の中の小さな表（12-23b）: 売上と粗利を横に並べる。full＝月の段（予算との差・前年比も） */
+function wkLandKt_(r,g,m,full){
+  const two=(k,f,c)=>`<span class="k">${k}</span>`+[r,g].map(x=>{ const v=f(x||{}); return `<span class="${c?c(v):""}">${c?wkK_(v):v}</span>`; }).join("");
+  return two("着地",x=>x.L==null?null:x.L,()=>"big")+two("予算比",x=>`${wkFp_(wkPc_(x.LB,x.B))}<br>${wkLj_(x,m)}`)+
+    (full?two("予算との差",x=>x.LB!=null&&x.B?x.LB-x.B:null,wkKc_)+two("前年比",x=>wkFp_(wkPc_(x.LP,x.P))):"");
+}
+function wkLandKpiY_(st,dept,kt){   // 札の下の段: 同じエリア・店・部門の、年度の着地
   const lm=WK.meta&&WK.meta.landing_year; if(!lm||!lm.ok) return "";
   const m=wkLandYM_(S.area), t=`<span class="t">年度の着地（推定）</span>`;
-  if(!m||m.state!=="ok") return `<div class="yr">${t}<br>${wkLandYOk_()?"—":"読んでいます…"}</div>`;
+  if(!m||m.state!=="ok"){ const w=wkLandYOk_()?"—":"読んでいます…"; return kt?`<div class="yt">年度の着地（推定）　${w}</div>`:`<div class="yr">${t}<br>${w}</div>`; }
   const r=wkLandRow_(m,st,dept)||wkLandRow_(m,WK_AREA,dept);
+  if(kt) return `<div class="yt">年度の着地（推定）</div>${wkLandKt_(r,wkLandRow_(m,r?r.s:"",dept,"g"),m,false)}`;
   return `<div class="yr">${t}<br><b>${wkK_(r&&r.L)}</b> 千円<br>予算比 <b>${wkFp_(r?wkPc_(r.LB,r.B):null)}</b> ${wkLj_(r,m)}</div>`;
 }
 function wkLandToggle_(){
@@ -6179,54 +6204,74 @@ function wkLandRedraw_(keep){
   window.scrollBy({top:td.getBoundingClientRect().top-y,behavior:"instant"}); wkPopPlace_();
 }
 function wkLandMonthSet_(ym){ wkPopClose_(); WK.lym=ym; const p=$("wkland"); if(p) p.innerHTML=wkLandPanel_(); }
+function wkLandKindSet_(k){ wkPopClose_(); WK.lk=k; const p=$("wkland"); if(p) p.innerHTML=wkLandPanel_(); }
+/* 計算のしかた（押したときだけ・共通の小窓） */
+function wkLandHow_(el){
+  if(!window.PopWin) return;
+  const ym=wkLandYm_(), g=wkLandK_()==="g", a=wkLandArea_(S.area), m=wkLandM_(a,ym)||((WK.L&&WK.L.areas)||[]).map(x=>wkLandM_(x,ym)).find(Boolean)||{};
+  const seas=wkLandSeas_(m)||(ym==="Y"&&/e/.test(m.kinds||"")&&wkLandSeas_(wkLandM_(a,WK.Y.ym))), o=[], B=(WK.L.rules||{})[g?"band_g":"band"]||{};
+  const rate=`<b>見込みの粗利率</b> ＝ 前年の同じ月の率 ＋（直近3か月の率 − 前年の同じ3か月の率）<br>前年が無い店は、予算の率から同じ形で出します。途中の粗利は、棚卸が入るまで高めに出るので使いません。`;
+  if(ym==="Y"){
+    const y=WK.Y, k=m.kinds||"", na=(k.match(/a/g)||[]).length, ne=(k.match(/e/g)||[]).length, i1=na+ne, np=m.np||0, span=(p,q)=>p===q?wkMon_(y.yms[p]):`${+y.yms[p].slice(4)}〜${wkMon_(y.yms[q])}`;
+    o.push(`<b>年度の着地</b> ＝ ${na?span(0,na-1)+"の実績":""}${ne?` ＋ ${span(na,i1-1)}の着地`:""}${i1<12?` ＋ ${span(i1,11)}の見込み`:""}`);
+    if(i1<12) o.push(g?`${span(i1,11)}の見込み ＝ 売上の見込み（直近3か月の前年比か予算比で延ばす）× 見込みの粗利率`:`${span(i1,11)}の見込みは、直近3か月の前年比か予算比で延ばした推定です。`);
+    if(g) o.push(rate);
+    if(np&&np<12) o.push(`前年比は ${span(0,np-1)}の分です（${wkMon_(y.yms[np])}からは前年の受払表がまだ）。`);
+  }else if(m.est===false) o.push(`<b>着地</b> ＝ 月末確定の実績`);
+  else if(g){ o.push(`<b>粗利の着地</b> ＝ 売上の着地 × 見込みの粗利率`,rate); }
+  else o.push(`<b>着地</b> ＝ 今月の累計 ＋ 直近4週の1日平均 × 残りの日数`);
+  if(m.est!==false&&seas) o.push(`12月・1月は、去年1回分の年末年始の売れ方で見込むので「目安」です。`);
+  o.push("予算は月の全額です。");
+  if(m.est!==false){ const f=(k,r)=>{ const b=(B[k]||[]).find(x=>r<=x[0]); return b?b[1]+"%":""; };
+    o.push(ym==="Y"?"「きわどい」＝ 予算との差が、ふだんのずれの中":`「きわどい」＝ 予算との差が、ふだんのずれの中（いまは ${g?`エリア ${f("area",m.rem)}・`:""}${g?"部門":"エリア・部門"} ${f("dept",m.rem)}・店 ${f("store",m.rem)}）`); }
+  if(g) o.push("店の部門ごとの粗利は、ずれが大きい（平均 8%）ので出していません。");
+  PopWin.open(el,{html:o.join("<br>"),label:"計算のしかた",find:()=>document.querySelector("#wkland .lhow")});
+}
 function wkLandRowToggle_(k){ if(WK.lx.has(k)) WK.lx.delete(k); else WK.lx.add(k); wkLandRedraw_(); }
 function wkLandPanel_(){
   const ym=wkLandYm_(), yms=wkLandYms_(), a=wkLandArea_(S.area), m=wkLandM_(a,ym)||((WK.L&&WK.L.areas)||[]).map(x=>wkLandM_(x,ym)).find(Boolean);
-  const ys=wkLandYOk_()?yms.concat("Y"):yms, yr=ym==="Y";
+  const ys=wkLandYOk_()?yms.concat("Y"):yms, yr=ym==="Y", k=wkLandK_();
   const mon=ys.length>1?`<span class="lmon">`+ys.map(y=>{ const mm=y==="Y"?{est:true}:((a&&a.months)||[]).find(x=>x.ym===y); return `<button type="button" class="${y===ym?"on":""}" onclick="wkLandMonthSet_('${y}')">${wkMon_(y)}${mm?(mm.est?"（推定）":"（実績）"):""}</button>`; }).join("")+`</span>`:"";
-  const seas=wkLandSeas_(m), how=wkLandYOk_()?"名前を押すと、すぐ下が開きます。<b>数字を押すと、月末・年度末までの推移のグラフが出ます。</b>":"行を押すと、すぐ下が開きます。";
-  if(yr){
-    const y=WK.Y, k=(m&&m.kinds)||"", na=(k.match(/a/g)||[]).length, ne=(k.match(/e/g)||[]).length, i1=na+ne, np=(m&&m.np)||0;
-    const span=(p,q)=>p===q?wkMon_(y.yms[p]):`${+y.yms[p].slice(4)}〜${wkMon_(y.yms[q])}`;
-    return `<div class="wk-land"><div class="lhead"><h3>${wkMon_(ym)}の着地（推定）</h3>${mon}</div>`+
-      `<div class="cap">年度の着地＝${na?span(0,na-1)+"の実績":""}${ne?`＋${span(na,i1-1)}の着地`:""}${i1<12?`＋${span(i1,11)}の見込み（直近3か月の前年比か予算比で延ばした推定）`:""}。<br>`+
-      `差がふだんのずれの中なら「きわどい」。${np&&np<12?`前年比は ${span(0,np-1)}の分（${wkMon_(y.yms[np])}からは前年の受払表がまだ）。`:""}<br>${how}</div>`+
-      `<div class="tbl-wrap"><table class="c lt" id="wklandt">${wkLandTable_()}</table></div></div>`;
-  }
-  return `<div class="wk-land"><div class="lhead"><h3>${wkMon_(ym)}の着地${m?(m.est?`（推定${seas?"・目安":""}・${wkMd_(m.t)} まで・残り ${m.rem} 日）`:"（実績・月末確定）"):""}</h3>${mon}</div>`+
-    `<div class="cap">${m&&!m.est?"着地＝月末確定の実績。予算は月の全額。":`着地＝今月の累計＋直近4週の1日平均×残りの日数${seas?"（12月・1月は去年の年末年始の売れ方で見込む目安）":""}。予算は月の全額。<br>差がふだんのずれの中なら「きわどい」。`}${how}</div>`+
+  const kind=wkLandGOk_()?`<span class="lkind">`+["s","g"].map(x=>`<button type="button" class="${x===k?"on":""}" aria-pressed="${x===k}" onclick="wkLandKindSet_('${x}')">${WK_LK[x]}</button>`).join("")+`</span>`:"";
+  const st=yr?"（推定）":m?(m.est?`（推定${wkLandSeas_(m)?"・目安":""}・${wkMd_(m.t)} まで・残り ${m.rem} 日）`:"（実績・月末確定）"):"";
+  return `<div class="wk-land"><div class="lhead"><h3>${wkMon_(ym)}の${kind?WK_LK[k]+"の":""}着地${st}</h3>${kind}${mon}</div>`+
+    `<div class="cap">${wkLandYOk_()?"名前を押すと、すぐ下が開きます。<b>数字を押すと、月末・年度末までの推移のグラフが出ます。</b>":"行を押すと、すぐ下が開きます。"}<button type="button" class="lhow" onclick="wkLandHow_(this)">計算のしかた</button></div>`+
     `<div class="tbl-wrap"><table class="c lt" id="wklandt">${wkLandTable_()}</table></div></div>`;
 }
 function wkLandTable_(){
-  const ym=wkLandYm_(), yr=ym==="Y", gok=wkLandYOk_(), L=WK.L||{}, areas=wkLandAreaSort_(S.meta.areas||[]).map(n=>wkLandArea_(n)).filter(Boolean);
+  const ny=ym0=>{ const m=wkLandM_(wkLandArea_(S.area),ym0), n=m&&m.np; return n&&n<12?`・${+WK.Y.yms[0].slice(4)}〜${wkMon_(WK.Y.yms[n-1])}の分`:""; };
+  const ym=wkLandYm_(), yr=ym==="Y", npw=yr?ny(ym):"", K=wkLandK_(), G=K==="g", gok=wkLandYOk_(), L=WK.L||{}, areas=wkLandAreaSort_(S.meta.areas||[]).map(n=>wkLandArea_(n)).filter(Boolean);
   const mAny=areas.map(a=>wkLandM_(a,ym)).find(Boolean)||{est:true};
   const head=`<thead><tr><th class="h" style="left:0">エリア・部門・店</th><th>予算<span class="u">千円</span></th><th>着地<span class="u">千円</span></th><th>予算との差<span class="u">千円</span></th>`+
-    `<th>予算比<span class="u">%</span></th><th>${mAny.est?"見込み":"結果"}</th><th>前年比<span class="u">%</span></th><th>${yr?"年度の累計":mAny.est?"今月の累計":"月の累計"}<span class="u">千円</span></th>`+
-    `<th>${yr?"残りの見込み":mAny.est?"先週の着地との差":"最後の見込みとの差"}<span class="u">千円</span></th><th>${mAny.est?"届かない店":"届かなかった店"}<span class="u">店／全店</span></th></tr></thead>`;
+    `<th>予算比<span class="u">%</span></th><th>${mAny.est?"見込み":"結果"}</th><th>前年比<span class="u">%${npw}</span></th>`+(G?`<th>粗利率<span class="u">%</span></th><th>予算の粗利率<span class="u">%</span></th>`:`<th>${yr?"年度の累計":mAny.est?"今月の累計":"月の累計"}<span class="u">千円</span></th>`+
+    `<th>${yr?"残りの見込み":mAny.est?"先週の着地との差":"最後の見込みとの差"}<span class="u">千円</span></th>`)+`<th>${mAny.est?"届かない店":"届かなかった店"}<span class="u">店／全店</span></th></tr></thead>`;
   /* 数字の升（予算〜最後の列の手前）は、押すと推移の小窓（前年比の升は前年と・ほかは予算と比べる）。年度と推移のデータが無い週の表では、いままでどおり行を開く */
   const gv=(by,cls,v)=>gok?`<td class="gv${cls?" "+cls:""}" onclick="wkPopOpen_(event,this,'${by}')">${v}</td>`:`<td${cls?` class="${cls}"`:""}>${v}</td>`;
   const cells=(r,m)=>{ const df=(r.LB!=null&&r.B)?r.LB-r.B:null, dp=yr?(r.L!=null?r.L-r.c:null):(r.L!=null&&r.Lp!=null)?r.L-r.Lp:null, l=wkK_(r.L);
     return gv("b","",wkK_(r.B))+gv("b","",gok?`<button type="button" title="推移のグラフを出す">${l}</button>`:`<b>${l}</b>`)+gv("b",wkKc_(df),wkK_(df))+gv("b","",wkFp_(wkPc_(r.LB,r.B)))+gv("b","",wkLj_(r,m))+
-      gv("p","",wkFp_(wkPc_(r.LP,r.P)))+gv("b","",wkK_(r.c))+gv("b",yr?"":wkKc_(dp),wkK_(dp))+`<td>${r.nn?`${r.nb}／${r.nn}`:""}</td>`; };
+      gv("p","",wkFp_(wkPc_(r.LP,r.P)))+(G?gv("b","",wkFp_(wkPc_(r.L,r.sL)))+gv("b","",wkFp_(wkPc_(r.B,r.sB))):gv("b","",wkK_(r.c))+gv("b",yr?"":wkKc_(dp),wkK_(dp)))+`<td>${r.nn?`${r.nb}／${r.nn}`:""}</td>`; };
   const row=(k,lv,name,r,m,open,openable,up,ar,ex)=>{ const s0=wkLandSubs_(r,yr,lv===2), sub=up&&s0===wkLandSubs_(up,yr)?"":s0;   // up＝上の行（エリア・計）。同じ注記は部門の行でくり返さない・違うときだけ出す
     return `<tr class="lv${lv}${openable?" lrow":""}${open?" open":""}" data-a="${esc(ar)}" data-s="${esc(r.s)}" data-d="${esc(r.d)}" data-n="${esc(lv===2?name:"")}"${openable?` onclick="wkLandRowToggle_('${esc(k)}')"`:""}><td class="h">${openable?`<span class="mk">${open?"▼":"▶"}</span>`:""}${esc(name)}${sub?`<span class="sub">${sub}</span>`:""}${ex?`<span class="sub">${esc(ex)}</span>`:""}</td>${cells(r,m)}</tr>`; };
   const note=(r,m)=>{ if(!r||!r.nn) return ""; const n=r.nb, t=r.nn, v=m.est?"届かない見込み":"届かなかった";
-    const s=n===0?`${v}の店はありません。`:n>=Math.ceil(t/2)?`${t} 店のうち ${n} 店で${v} → バイヤーの計画（予算・品ぞろえ・売り方）・相場など、エリア共通のことが考えられます。`
-      :n<=3?`${t} 店のうち ${n} 店だけ${v} → その店の人の配置・欠品・近くの競合や催事など、その店のことが考えられます。`:`${t} 店のうち ${n} 店で${v}。`;
+    const s=n===0?`${v}の店はありません。`:n>=Math.ceil(t/2)?`${t} 店のうち ${n} 店で${v} → ${G?"仕入れ値・売価の付け方・値引きの決まり":"バイヤーの計画（予算・品ぞろえ・売り方）・相場"}など、エリア共通のことが考えられます。`
+      :n<=3?`${t} 店のうち ${n} 店だけ${v} → ${G?"その店の値引き・廃棄・棚卸の入れ方":"その店の人の配置・欠品・近くの競合や催事"}など、その店のことが考えられます。`:`${t} 店のうち ${n} 店で${v}。`;
     return `<tr class="lnote lv2"><td class="h" colspan="10">${s}</td></tr>`; };
   let body="";
   const tot=yr?(WK.Y.total?wkLandYM_("T"):null):(L.total||[]).find(t=>t.ym===ym);
-  if(tot){ const r=wkLandRow_(tot,WK_AREA,WK_ALL), k="T"; body+=row(k,0,"計（"+wkLandAreaSort_(tot.areas).join("・")+"）",r,tot,WK.lx.has(k),true,null,"T",yr?wkLandShut_(tot.areas):"");
-    if(WK.lx.has(k)) (S.meta.departments||[]).forEach(d=>{ const x=wkLandRow_(tot,WK_AREA,d); if(x) body+=row("",1,d,x,tot,false,false,r,"T"); }); }
-  areas.forEach(a=>{ const m=wkLandM_(a,ym), k="A|"+a.area, why=wkLandWhy_(a,m);
+  if(tot&&(!G||wkLandHasG_(tot))){ const r=wkLandRow_(tot,WK_AREA,WK_ALL,K), k="T"; body+=row(k,0,"計（"+wkLandAreaSort_(tot.areas).join("・")+"）",r,tot,WK.lx.has(k),true,null,"T",yr?wkLandShut_(tot.areas):"");
+    if(WK.lx.has(k)) (S.meta.departments||[]).forEach(d=>{ const x=wkLandRow_(tot,WK_AREA,d,K); if(x) body+=row("",1,d,x,tot,false,false,r,"T"); }); }
+  areas.forEach(a=>{ const m=wkLandM_(a,ym), k="A|"+a.area, why=wkLandWhy_(a,m,K);
     if(why!=null){ body+=`<tr class="lv0"><td class="h">${esc(a.area)}</td>`+(why?`<td class="msg" colspan="9">${why}</td>`:"<td>—</td>".repeat(9))+`</tr>`; return; }
-    const ra=wkLandRow_(m,WK_AREA,WK_ALL); body+=row(k,0,a.area,ra,m,WK.lx.has(k),true,null,a.area,yr?wkLandShut_([a.area]):"");
+    const ra=wkLandRow_(m,WK_AREA,WK_ALL,K); body+=row(k,0,a.area,ra,m,WK.lx.has(k),true,null,a.area,yr?wkLandShut_([a.area]):"");
     if(!WK.lx.has(k)) return;
     const nm=new Map((a.stores||[]).map(s=>[s.slug,s.name])), ord=WK.lord[a.area]||[], ix=new Map(ord.map((s,i)=>[s,i]));
     const sts=[...new Set((m.rows||[]).filter(r=>r.s!==WK_AREA).map(r=>r.s))].sort((x,y)=>(ix.has(x)?ix.get(x):999)-(ix.has(y)?ix.get(y):999)||String(nm.get(x)).localeCompare(String(nm.get(y)),"ja"));
-    (S.meta.departments||[]).forEach(d=>{ const r=wkLandRow_(m,WK_AREA,d); if(!r) return; const kd="D|"+a.area+"|"+d, op=WK.lx.has(kd);
-      body+=row(kd,1,d,r,m,op,true,ra,a.area);
+    (S.meta.departments||[]).forEach(d=>{ const r=wkLandRow_(m,WK_AREA,d,K); if(!r) return; const kd="D|"+a.area+"|"+d, op=!G&&WK.lx.has(kd);
+      body+=row(kd,1,d,r,m,op,!G,ra,a.area);
       if(op){ body+=note(r,m); sts.forEach(s=>{ const x=wkLandRow_(m,s,d); if(x) body+=row("",2,nm.get(s)||s,x,m,false,false,null,a.area); }); } });
+    if(G){ const ks="S|"+a.area, op=WK.lx.has(ks);      // 粗利は、店×部門を出さない → 部門の下に開かず、店の計をまとめて開く
+      body+=`<tr class="lv1 lrow${op?" open":""}" onclick="wkLandRowToggle_('${esc(ks)}')"><td class="h"><span class="mk">${op?"▼":"▶"}</span>店ごと（全部門の計）</td>`+"<td></td>".repeat(8)+`<td>${ra.nn?`${ra.nb}／${ra.nn}`:""}</td></tr>`;
+      if(op){ body+=note(ra,m); sts.forEach(s=>{ const x=wkLandRow_(m,s,WK_ALL,K); if(x) body+=row("",2,nm.get(s)||s,x,m,false,false,null,a.area); }); } }
   });
   return head+`<tbody>${body}</tbody>`;
 }
@@ -6240,13 +6285,13 @@ function wkPopRef_(q){
   for(const a of as){
     const y=wkLandYM_(a), t=y&&(y.months||[]).find(x=>x.ym===q.ym), m=wkLandM_(wkLandArea_(a),q.ym); if(!t||!t.sh||!m) return null;
     if(t.by!=="ly") by="days";
-    for(const d of ds){ const r=wkLandRow_(m,q.s,d), v=r&&(q.by==="p"?r.P:r.B); if(v) w.push([v,t.sh[d]]); }
+    for(const d of ds){ const r=wkLandRow_(m,q.s,d,q.k), v=r&&(q.by==="p"?r.P:r.B); if(v) w.push([v,t.sh[d]]); }
   }
   return {by,at:x=>w.reduce((s,[v,f])=>s+v*(x?f[x-1]:0),0)};
 }
 function wkPopData_(q){
   const yr=q.ym==="Y", m=yr?wkLandYM_(q.a):q.a==="T"?(WK.L.total||[]).find(t=>t.ym===q.ym):wkLandM_(wkLandArea_(q.a),q.ym);
-  const r=wkLandRow_(m,q.s,q.d); if(!r) return null;
+  const r=wkLandRow_(m,q.s,q.d,q.k), G=q.k==="g"; if(!r) return null;
   const pts=[{x:0,me:0,ref:0,est:false,lab:""}], tick=[]; let last=0, n, by=null, day=null;
   if(yr){
     const me=(q.by==="p"?r.vp:r.vb)||r.v, ref=q.by==="p"?r.p:r.b; let a=0,b=0, end=q.by==="p"?m.np:12;
@@ -6257,9 +6302,9 @@ function wkPopData_(q){
       pts.push({x:i+1,me:a,ref:b,est,lab:`${wkMon_(WK.Y.yms[i])}まで（${est?"見込み":"実績"}）`}); }
   }else{
     const y=+q.ym.slice(0,4), mo=+q.ym.slice(4), days=new Date(y,mo,0).getDate(), B=q.by==="p"?r.P:r.B, end=q.by==="p"?r.LP:r.LB;
-    const ta=wkLandYM_(q.a), tr=ta&&(ta.months||[]).find(x=>x.ym===q.ym), row=tr&&tr.rows.find(x=>x[0]===q.s&&x[1]===q.d);
+    const ta=wkLandYM_(q.a), tr=ta&&(ta.months||[]).find(x=>x.ym===q.ym), row=tr&&((G?tr.g:tr.rows)||[]).find(x=>x[0]===q.s&&x[1]===q.d);
     const c=row?((q.by==="p"?row[4]:row[3])||row[2]):[], f=B?wkPopRef_(q):null, ref=x=>!B?null:f?f.at(x):B*x/days; n=days; by=f?f.by:"days";
-    (tr?tr.t:[]).forEach((t,i)=>{ const x=+t.slice(8); if(!m.est&&x>=days) return; pts.push({x,me:c[i],ref:ref(x),est:false,lab:`${wkMd_(t)} まで（実績）`}); last=x; tick.push({x,t:wkMd_(t)}); });
+    (tr&&(row||!G)?tr.t:[]).forEach((t,i)=>{ const x=+t.slice(8); if(!m.est&&x>=days) return; pts.push({x,me:c[i],ref:ref(x),est:false,lab:`${wkMd_(t)} まで（${G?"売上の実績 × 粗利率":"実績"}）`}); last=x; tick.push({x,t:wkMd_(t)}); });
     if(end!=null) pts.push({x:days,me:end,ref:B||null,est:!!m.est,lab:`${mo}/${days}（${m.est?"月末の着地・見込み":"月末確定"}）`});
     if(by==="ly"&&f){   // 1日ごとの線: 比べる線と、見込み（残りも去年の動きで伸びる形）
       const z=pts.filter(t=>!t.est).pop(), g=x=>(ref(x)-ref(z.x))/((B-ref(z.x))||1);
@@ -6271,7 +6316,7 @@ function wkPopData_(q){
 }
 function wkPopOpen_(ev,td,by){
   ev.stopPropagation();
-  const tr=td.closest("tr"), q={a:tr.dataset.a,s:tr.dataset.s,d:tr.dataset.d,n:tr.dataset.n,ym:wkLandYm_(),by}, on=td.classList.contains("on");
+  const tr=td.closest("tr"), q={a:tr.dataset.a,s:tr.dataset.s,d:tr.dataset.d,n:tr.dataset.n,ym:wkLandYm_(),by,k:wkLandK_()}, on=td.classList.contains("on");
   wkPopClose_(); if(on) return;                      // 同じ数字をもう一度押すと閉じる
   td.classList.add("on"); WK.pop={q,td};
   const p=document.createElement("div"); p.id="wkpop"; p.tabIndex=-1; p.setAttribute("role","dialog"); p.setAttribute("aria-label","推移のグラフ"); document.body.appendChild(p);
@@ -6298,7 +6343,7 @@ function wkPopDraw_(){
   const yms=wkLandYms_(), my=q.ym==="Y"?(WK.pop.my||yms[yms.length-1]):q.ym; WK.pop.my=my;
   const has=ym=>{ const d=wkPopData_(Object.assign({},q,{ym})); return !!(d&&d.pts.length>1); };
   const sg=(k,arr)=>`<span class="sg">`+arr.map(([v,t,ok])=>`<button type="button" class="${q[k]===v?"on":""}" ${ok?"":"disabled"} onclick="wkPopSet_('${k}','${v}')">${t}</button>`).join("")+`</span>`;
-  const who=[q.a==="T"?"計":q.a,q.n,q.d===WK_ALL&&(q.n||q.a)?"":q.d].filter(Boolean).join(" › ");
+  const G=q.k==="g", nm=WK_LK[q.k]||WK_LK.s, who=[q.a==="T"?"計":q.a,q.n,q.d===WK_ALL&&(q.n||q.a)?"":q.d].filter(Boolean).join(" › ")+(G?"・粗利":"");
   let h=`<button type="button" class="px" aria-label="閉じる" onclick="wkPopClose_(true)">×</button><div class="ph"><b>${esc(who)}</b>`+
     sg("ym",[[my,wkMon_(my)+"末まで",has(my)],["Y","年度末まで",has("Y")]])+sg("by",[["b","予算と",true],["p","前年と",true]])+`</div>`;
   const P=D?D.pts:[], z=P[P.length-1];
@@ -6309,9 +6354,10 @@ function wkPopDraw_(){
     :`${when}前年より ${amt} ${up?(est?"多い見込み":"多かった"):(est?"少ない見込み":"少なかった")}`;
   h+=`<div class="pc">${concl}<span style="font-size:13px;font-weight:600;color:#334155">（${ref}比 ${wkFp_(wkPc_(z.me,z.ref))}${est&&j===0?"・ふだんのずれの中＝きわどい":""}）</span></div>`;
   const key=(c,dash)=>`<svg width="26" height="8"><line x1="1" x2="25" y1="4" y2="4" stroke="${c}" stroke-width="${c===WK_POPC.me?2.6:2}"${dash?' stroke-dasharray="5 4"':""}/></svg>`;
-  h+=`<div class="pl"><span>${key(WK_POPC.me)}今年の実績</span>${est?`<span>${key(WK_POPC.me,1)}今年の見込み</span>`:""}<span>${key(WK_POPC[q.by])}${ref}${D.yr?"":D.by==="ly"?"（去年の動きで割った線）":"（日数で割った線）"}</span></div>`;
-  h+=`<div class="pt">売上の累計（千円）</div>${wkPopSvg_(D,q.by,ref,0)}<div class="pt">${ref}との差（千円）</div>${wkPopSvg_(D,q.by,ref,1)}`;
-  const note=[]; if(!D.yr&&D.by!=="ly"&&wkLandSeas_(D.m)) note.push("12月・1月は売上が月の中で大きく動くので、途中の差は日数で割った線とのずれを含みます。見るのは月末の差です。");
+  h+=`<div class="pl"><span>${key(WK_POPC.me)}${G&&!D.yr?`今年（売上の累計 × ${est?"見込みの":""}粗利率）`:"今年の実績"}</span>${est?`<span>${key(WK_POPC.me,1)}今年の見込み</span>`:""}<span>${key(WK_POPC[q.by])}${ref}${D.yr?"":D.by==="ly"?"（去年の動きで割った線）":"（日数で割った線）"}</span></div>`;
+  h+=`<div class="pt">${nm}の累計（千円）</div>${wkPopSvg_(D,q.by,ref,0,nm)}<div class="pt">${ref}との差（千円）</div>${wkPopSvg_(D,q.by,ref,1,nm)}`;
+  const note=[]; if(G&&!D.yr) note.push("途中の粗利は棚卸が入るまで決まらないので、売上の累計に粗利率を掛けた線です。");
+  if(!D.yr&&D.by!=="ly"&&wkLandSeas_(D.m)) note.push("12月・1月は売上が月の中で大きく動くので、途中の差は日数で割った線とのずれを含みます。見るのは月末の差です。");
   if(part&&q.by==="p"&&!D.r.to) note.push(`${wkMon_(WK.Y.yms[z.x])}からは、前年の受払表がまだ無いので比べていません。`);
   const sub=wkLandSubs_(Object.assign({},D.r,q.by==="b"?{to:null,xp:0}:{to:null,xb:0}),D.yr,!!q.n); if(sub) note.push(sub+"。");
   p.innerHTML=h+(note.length?`<div class="pn">${note.join("<br>")}</div>`:"");
@@ -6324,12 +6370,12 @@ function wkPopDraw_(){
     g.addEventListener("pointermove",mv); g.addEventListener("pointerdown",mv); g.addEventListener("pointerleave",off); });
 }
 const wkPopX_=(x,n)=>66+x/n*(560-66-112);
-function wkPopSvg_(D,by,ref,diff){
+function wkPopSvg_(D,by,ref,diff,nm){
   const W=560,H=diff?128:196,mT=12,mB=24,ph=H-mT-mB,P=D.pts,X=x=>wkPopX_(x,D.n),Z=P[P.length-1],C=WK_POPC;
   const v=t=>diff?t.me-t.ref:t.me, all=diff?P.map(v):P.flatMap(t=>[t.me,t.ref]);
   let lo=Math.min(0,...all), hi=Math.max(0,...all); if(hi===lo) hi=lo+1000;
   const st=wkNice_((hi-lo)/(diff?3:4)), top=Math.ceil(hi/st-1e-9)*st, bot=Math.floor(lo/st+1e-9)*st, Y=t=>mT+ph-(t-bot)/(top-bot)*ph;
-  let g=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${diff?ref+"との差の推移":"売上の累計の推移"}">`;
+  let g=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${diff?nm+"の"+ref+"との差の推移":nm+"の累計の推移"}">`;
   for(let t=bot;t<=top+st/2;t+=st) g+=`<line x1="66" x2="${X(D.n)}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e5e7eb"/><text x="61" y="${Y(t)+4}" text-anchor="end" font-size="11.5" fill="#475569">${wkK_(t)}</text>`;
   let px=-99; D.tick.slice().reverse().forEach(t=>{ const x=X(t.x); if(px!==-99&&px-x<(D.yr?26:34)) return; px=x; g+=`<text x="${x}" y="${H-7}" text-anchor="middle" font-size="11.5" fill="#475569">${t.t}</text>`; });
   // 実績と見込みの境め
