@@ -1,0 +1,10 @@
+/* ヒッスルの中で見せるときの、計画の画面の上の帯（題・アカウント・ログアウトは、ヒッスルの帯にある物を使う） */
+@media (min-width: 901px){
+  :root{--top:47px;}
+  header.top{min-height:46px;padding:4px 14px;}
+}
+header.top h1,header.top .hmode,#who,#logout{display:none !important;}
+header.top .bsub{border-left:0;padding-left:4px;}
+header.top .hyear{font-size:14px;}
+/* いちばん上へ・戻る・送る所は、枠の中だけ */
+html{overscroll-behavior:contain;}
