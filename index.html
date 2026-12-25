@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- 多層防御(第零条実践規範§7-4): 出口封鎖CSP。connect/imgを自ドメイン＋Google認証系だけに限定し、
      万一XSSが通っても盗んだデータを外部へ送れない状態を作る。script/frameはGoogleログインを壊さぬよう寛容に。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://accounts.google.com https://apis.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://accounts.google.com https://apis.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
 <title>ヒッスル（PDCA）</title>
 <!-- home-icon -->
 <link rel="icon" href="home/tab.svg?v=473b3678" type="image/svg+xml" data-home="tab.svg">
@@ -15,8 +15,8 @@
 <!-- /home-icon -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- 待ち・エラー・空の共通の部品（_共通\ミツバチ の写し・make_copies.py が置く。画面の css より先・使う台本より先） -->
-<link rel="stylesheet" href="mitsubachi.css?v=0.4.1">
-<script src="mitsubachi.js?v=0.4.1" defer></script>
+<link rel="stylesheet" href="mitsubachi.css?v=0.5.1">
+<script src="mitsubachi.js?v=0.5.1" defer></script>
 <link rel="stylesheet" href="popwin.css?v=1.0">
 <script src="popwin.js?v=1.0" defer></script>
 <style>
@@ -50,6 +50,21 @@
   header .hstep.sv{background:#475569;}
   header .bname{font-size:12px;color:#64748b;white-space:nowrap;}
   header .hsp{flex:1 1 0;min-width:8px;}
+  /* 実績と年間計画の切り替え（1つのヒッスル・2026-12-24 PO）。どの画面でも、帯の同じ場所 */
+  header .sysseg{display:inline-flex;border:1px solid var(--sky700);border-radius:9px;overflow:hidden;flex:none;margin-left:6px;}
+  header .sysseg[hidden]{display:none;}
+  header .sysseg button{border:0;background:#fff;color:var(--sky800);font:inherit;font-size:15px;font-weight:700;padding:6px 16px;min-height:36px;cursor:pointer;white-space:nowrap;}
+  header .sysseg button+button{border-left:1px solid var(--sky700);}
+  header .sysseg button.on{background:var(--sky700);color:#fff;cursor:default;}
+  header .sysseg button:focus-visible{outline:3px solid #93c5fd;outline-offset:-3px;}
+  /* 幅 1420 まで: 名前の右の小さな字は、段の札と版の番号だけにして、帯を1段に収める */
+  @media(min-width:761px) and (max-width:1420px){ header:has(.sysseg:not([hidden])){column-gap:8px;} header .sysseg:not([hidden]) button{padding:6px 11px;}
+    header:has(.sysseg:not([hidden])) .hmode,header:has(.sysseg:not([hidden])) .bname{font-size:0;} header:has(.sysseg:not([hidden])) .hstep{font-size:12.5px;margin-right:0;} header:has(.sysseg:not([hidden])) .build{font-size:12px;} }
+  #planBox{height:calc(100vh - var(--hdrH,56px));} #planBox[hidden]{display:none;}
+  #planBox iframe{display:block;width:100%;height:100%;border:0;background:#f8fafc;}
+  body.sysplan .page,body.sysplan .fbar,body.sysplan #navtoast,body.sysplan .aifoot,body.sysplan #hdrAsg,body.sysplan #gHelpBtn{display:none !important;}
+  .aah{margin:14px 0 6px;font-size:17px;} .aah:first-child{margin-top:4px;}
+  .aan{margin:6px 0 0;font-size:13px;color:#475569;}
   header .user{font-size:13px;color:var(--muted);}
   /* ログインしているアカウントと、その下に小さく「ログアウト」（2026-11-12・アカウントのすぐそば・帯の高さは変えない＝右の2行は名前の右の2行と同じ高さ） */
   header .uacct{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;min-width:0;}
@@ -430,6 +445,8 @@
   .lvdown b{color:#0369a1;}
   .othermodes{display:flex;flex-direction:column;justify-content:center;gap:6px;}
   .modes .othermodes button{text-align:left;padding-left:9px;padding-right:9px;}
+  @media(min-width:761px){ .othermodes{gap:4px;} .modes .othermodes button{padding-top:3px;padding-bottom:3px;line-height:22px;} }
+  .selbar select[onchange^="onArea"]{field-sizing:content;}
   /* いま見ている所（パンくず）と「ひとつ前に戻る」。上に貼り付けて、いつも見えるように */
   .navbar{position:sticky;top:var(--hdrH,46px);z-index:35;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin:10px 0 0;box-shadow:0 2px 6px rgba(15,23,42,.06);}
   .navbar .back{white-space:nowrap;font-weight:600;font-size:15px;}
@@ -499,9 +516,9 @@
   .allnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc;padding:10px 12px;font-size:13px;color:#334155;}
   .allnote .btn{padding:4px 10px;font-size:12.5px;}
   @media (max-width:760px){
-    .tree{grid-template-columns:1fr 44px 1fr;padding:6px;}
+    .tree{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);padding:6px;}
     .lvbtn{font-size:14px;padding:3px 7px;flex-direction:column;align-items:flex-start;gap:0;white-space:normal;}
-    .lvbtn .lvs{max-width:125px;}
+    .lvbtn{min-width:0;max-width:100%;} .lvbtn .lvs{max-width:100%;}
     .lvarr span{display:none;}
     .othermodes{flex-direction:row;flex-wrap:wrap;}
     .modes .admin-sep{margin-left:0;border-left:none;padding-left:0;}
@@ -836,7 +853,8 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-24a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"><span class="hstep">C：Check</span>数値確認・本番データ</span><span class="bname">PDCA プラットフォーム・<span class="build">build web-2026-12-25a</span></span></div></div>
+  <div class="sysseg" id="sysSeg" role="group" aria-label="実績と年間計画の切り替え" hidden><button type="button" data-sys="act" onclick="sysGo_(false)">実績</button><button type="button" data-sys="plan" onclick="sysGo_(true)">年間計画</button></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -846,6 +864,7 @@
 <div class="page" id="page">
 <main id="app"><div class="note">読み込み中…</div></main>
 </div>
+<div id="planBox" hidden></div>
 <footer class="aifoot">生成物の作成にAIを利用しています。</footer>
 
 <script>
@@ -876,6 +895,7 @@ const IS_GAS = !IS_LOCAL;  // 既存分岐の互換名（true=本番=GAS APIを�
 const CONFIG = {
   GAS_URL: "https://script.google.com/macros/s/AKfycbys6DvxxaIKI914q-DNHhbTeett0g8NWta6gQlgbcd16ihXFSrCEEDX4U5hnO54ocvk/exec",
   GOOGLE_CLIENT_ID: "1072945615483-74jadmaet56chvhkfh2cpt4ae9dvh140.apps.googleusercontent.com",
+  PLAN_GAS_URL: "https://script.google.com/macros/s/AKfycbwQaNtIReCa_p4HCOtUuRf3d7XYWdlkKnDv7-8yxgEcUcvHeyml_OEN-YQYXEAChVQ/exec",   // 年間計画（計画実行）の窓口。データと書ける人の決めは、あちらの窓口のまま
   // 入口ごとに通すドメイン（PO 2026-09-19）: 本部用＝本部のドメインだけ／店舗用（?mode=viewer）＝4ドメイン
   HQ_DOMAINS: ["jaz-acoop.co.jp"],
   ALLOWED_DOMAINS: ["jaz-acoop.co.jp","jaz-acoop1.jp","jaz-acoop2.jp","jaz-acoop3.jp"]
@@ -912,7 +932,7 @@ function saveSession_(s){
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
   MEM_ONLY=true;
 }
-function clearStoredToken_(){ appSession=null; MEM_ONLY=false; try{ localStorage.removeItem(SESSION_KEY); localStorage.removeItem(OLD_TOKEN_KEY); }catch(e){} try{ jgcClearAll_(); }catch(e){} try{ gimgClear_(); }catch(e){} }   // ログインの切れ目: 端末に覚えた前回の表・ガイド（本文と写真）も消す
+function clearStoredToken_(){ appSession=null; MEM_ONLY=false; try{ localStorage.removeItem(SESSION_KEY); localStorage.removeItem(OLD_TOKEN_KEY); }catch(e){} planForget_(); try{ jgcClearAll_(); }catch(e){} try{ gimgClear_(); }catch(e){} }   // ログインの切れ目: 端末に覚えた前回の表・ガイド（本文と写真）も消す
 /* いま使える札（端末の札が正: ほかのタブで同じアカウントに入り直した札は使う）。切れていれば null。
    ほかのタブでログアウトした・別のアカウントで入った（端末の札が無い・メールが違う）ときは、このタブも使わない（SESS.other に印＝知らせの字を分ける） */
 function liveSession_(){
@@ -974,7 +994,7 @@ function acceptSession_(r){
   const em=String(r.email).trim().toLowerCase();
   if(em!==authedEmail){   // アカウントが替わった: 前のアカウントで覚えた物・出した物を使わない（ガイドは役割で中身が違う・管理者だけの帯・前回の担当）
     JCACHE.clear(); PF.started=false; PF.p=null; PF.key=""; _guideCache=null; S._prefDone=false; try{ gimgClear_(); }catch(e){}   // ガイドの写真の覚えも（12-18b）
-    ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
+    planDrop_(); ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
     try{ fbarSet_("noticeCopy",""); fbarSet_("noticeUp",""); }catch(e){}
   }
   saveSession_({t:String(r.session), e:Date.now()+Math.max(60,Number(r.expiresIn)||0)*1000-60000, m:em});
@@ -1018,7 +1038,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function safeUrl_(u){ u=String(u==null?"":u).trim(); return (/^https:\/\//i.test(u)||/^mailto:/i.test(u))?u:"#"; }
 
 /* ===== 待ちのハチ（web-2026-12-17b・PO 12/17「ヒッスルの店舗閲覧にはハチのモーション入ってない」）=====
-   部品＝mitsubachi 0.4.1（_共通\ミツバチ の写し）。決まり（ナレッジ project_mitsubachi_character）:
+   部品＝mitsubachi 0.5.1（_共通\ミツバチ の写し）。決まり（ナレッジ project_mitsubachi_character）:
    ・0.3 秒を超えた待ちだけ、置いた所（本文の場所）の真ん中に、地のあるカード1枚。8 秒で「時間がかかっています」
    ・読むだけの待ちは 30 秒で止めて、困り顔と「もう一度」（窓口の読み＝gsCall が 30 秒で打ち切る）。送る・作る（書き込み）は打ち切らない（8 秒の字まで）
    ・待ちの表示は1つだけ（前の「読み込み中…」の字の行は置かない）。上の帯・選ぶ帯・段の地図・パンくずは消さない（待つのは本文の所だけ）
@@ -2314,7 +2334,7 @@ const S={ meta:null, viewMode:"hq", entered:false, asg:null, role:"buyer", area:
   mode:"商品部全体", ym:"", snap:"", snaps:[], stores:[], storeTab:"__total__", metric:"sales_month", hist:false,
   view:"cum", wi:-1, wmetric:"s", wtmetric:"s", q:"inv_week", qopen:"",
   catx:"{}", uke:false };   // 2026-11-01: catx＝中分類の絞り込み（部門ごとの除く名前・catxStr_ の字）・uke＝表の中身を受払に   // 第5便: view＝累計（cum）・週間（week）・気になる所（find）。wi＝週の番号（-1＝最新）
-const MODE_BG={ "商品部詳細":"#E1F5FE","商品部全体":"#E1F5FE","運営部詳細":"#E8F5E9","運営部全体":"#E8F5E9","店舗事業部会議":"#EDE7F6" };
+const MODE_BG={ "全エリア":"#E1F5FE","商品部詳細":"#E1F5FE","商品部全体":"#E1F5FE","運営部詳細":"#E8F5E9","運営部全体":"#E8F5E9","店舗事業部会議":"#EDE7F6" };
 /* 入口の担当（PO 2026-10-14・10-15）。どこに書けるかは、ここで選んだ担当で決める（サーバーは本部ドメインかを確かめる）。
    商品部の担当（BY）と運営部の担当（SV）は、エリアと担当部門を選ぶ。責任者（課長以上）は商品部と運営部を分けない＝両方の全部門。
    旧「全体管理者」（admin）は「責任者」（lead）。PO の言う「管理者」とぶつかるため名前を変えた。 */
@@ -2374,6 +2394,7 @@ async function signOut_(){
   const b=$("signout"); if(b){ b.disabled=true; b.textContent="ログアウトしています…"; }
   const t0=Date.now();
   try{ let q; do{ q=saveQ; await Promise.race([q,new Promise(r=>setTimeout(r,15000-(Date.now()-t0)))]); }while(q!==saveQ&&Date.now()-t0<15000); }catch(e){}
+  await Promise.race([planFlush_(),new Promise(r=>setTimeout(r,Math.max(0,15000-(Date.now()-t0))))]);   // 年間計画の打ちかけも
   clearStoredToken_();
   try{ sessionStorage.setItem(PICK_KEY,"1"); }catch(e){}   // 次のログインは、Google のアカウントを選ぶ窓から（別のアカウントで入り直せる）
   location.reload();
@@ -2578,6 +2599,7 @@ async function checkFreshness_(){
    システム名（ヒッスル）は左上の1か所だけ。名前の右の小さな札＝どの入口・PDCA のどの段か。右＝いまの担当（入室後の本部用だけ・asgHtml）。
    いままで各画面の上にあった題「PDCA（ヒッスル）｜本部用・店舗閲覧」と「C：Check — 数値確認（本番データ）」は、ここへ移した */
 const HDR_MODE={
+  sysplan:`<span class="hstep">P：Plan</span>年間販売計画・上位単品`,
   hq:`<span class="hstep">C：Check</span>数値確認・本番データ`,
   hqLogin:`<span class="hstep">本部用</span>C：Check 数値確認・本番データ`,
   viewer:`<span class="hstep sv">店舗閲覧</span>自分の店舗・部門の数値と、やるべきこと（A/P/D）`,
@@ -2591,6 +2613,7 @@ function hdrSet_(kind,asgHtml){
 
 /* ログイン画面（会社Google）。本部用は本部のドメインだけ・店舗用は4ドメイン。本部用には店舗用の入口への案内を出す */
 function renderLogin_(msg){
+  planHide_();
   $("page").style.background="";
   closeLoginOverlay_();
   hdrSet_(detectMode()==="viewer"?"viewer":detectMode()==="plan"?"plan":"hqLogin");   // 題（PDCA（ヒッスル）｜本部用・店舗閲覧）は上の帯の札に（2026-11-02・システム名は左上の1か所）
@@ -2644,6 +2667,7 @@ async function doLogin_(){
     catch(e){ w.end(); if(my!==loginSeq) return;
       if(e&&e.slow){ setBtn(true); beeFail_(lw,e,()=>{ if(my===loginSeq) confirm(); },{place:"inline"}); return; }
       tok=""; setBtn(true); showErr(String(e&&e.message||e)); SESS.pick=true; return; }   // 次の押し直しは、アカウントを選ぶ窓から
+    if(my===loginSeq&&detectMode()==="hq") PLANF.job=planLogin_(tok).catch(()=>null);   // 年間計画の札も一緒に（待たない・取れなければ、開いたときに1回だけ押してもらう）
     beeCarry_=w.shown(); w.end(); tok="";
     if(my!==loginSeq) return;
     enterAs_(acceptSession_(r),prev);
@@ -2655,6 +2679,7 @@ async function doLogin_(){
 async function startApp_(){
   if(detectMode()==="plan"){ renderPlan_(); return; }   // 計画の単品の PDCA（?plan=）: 入口・データの目次を読まない（窓口へ1回だけ）
   // 待ち: 0.3 秒を超えたらハチ・8 秒で「時間がかかっています」・30 秒で困り顔と「もう一度」（読みは gsCall が 30 秒で打ち切る）
+  planHide_();
   window.__bootStep="起動";
   const app=$("app"), w=beeWait_(app,"データの目次を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;
   jgcInit_();   // 前回の表の置き場をこのアカウントに（ほかのアカウントの物は消す・7日より古い物も）。待たない
@@ -2693,6 +2718,7 @@ function applyPref_(){
 }
 
 function renderGate(){
+  sysBoot_(); sysShow_();
   $("page").style.background="";
   // 前回の担当は、入口を最初に出したときの1回だけ当てる（押して選び直した担当・エリア・部門を、描き直しのたびに上書きしない。2026-10-15 担当の札が切り替わらない不具合）
   const p=S._prefDone?{}:applyPref_();
@@ -2705,7 +2731,7 @@ function renderGate(){
   const selects=S.role==="viewer"?"":`<div class="gate-selects"><span class="lb">エリア：</span>${areaSel}${roleNeedsDept_(S.role)?`<span class="lb">部門：</span>${deptSel}`:""}</div>`;
   // 入口の釦は1つ（PO 2026-10-15「入室時に閲覧かコメント記入かを選ぶ必要はない。ただの入室で良い」）。書ける担当は、詳細モードの表の下のコメント欄にそのまま書く
   const enterBtns=`<button class="btn primary" style="width:100%;padding:10px" id="gEnter" onclick="enter()">\uD83D\uDEAA ${S.role==="viewer"?"閲覧者として入室する":"入室する"}</button>`;
-  hdrSet_("hq");   // 入る前は、上の帯に担当を出さない
+  hdrSet_(S.plan?"sysplan":"hq");   // 入る前は、上の帯に担当を出さない
   $("app").innerHTML=
     `<div class="gate-wrap"><div class="card"><div class="chead"><div class="cico">\uD83D\uDEAA</div><h3>担当を選んで入室してください</h3>`+
     `<p class="cdesc">あなたの担当を選ぶと中に入れます。担当で、コメントを書ける所が決まります（商品部は商品部詳細、運営部は運営部詳細）。見るだけのときは閲覧者を選びます。</p></div>`+
@@ -2793,9 +2819,11 @@ function metricLabel_(k){ const m=METRICS.find(x=>x.key===(k||S.metric)); return
 function storeShortOf_(slug){ if(!slug||slug==="__total__") return "エリア合計"; const s=(S.stores||[]).find(x=>x.slug===slug); return s?s.short:"店"; }
 function slugOfFull_(full){ if(!full) return "__total__"; const s=(S.stores||[]).find(x=>x.full===full); return s?s.slug:null; }
 function viewState_(){ return {mode:S.mode,area:S.area,ym:S.ym,snap:S.snap,dept:S.dept,storeTab:S.storeTab,metric:S.metric,hist:!!S.hist,
-  view:S.view,wi:S.wi,wmetric:S.wmetric,wtmetric:S.wtmetric,q:S.q,qopen:S.qopen,catx:S.catx||"{}",uke:!!S.uke}; }
+  view:S.view,wi:S.wi,wmetric:S.wmetric,wtmetric:S.wtmetric,q:S.q,qopen:S.qopen,catx:S.catx||"{}",uke:!!S.uke,plan:!!S.plan}; }
 function describe_(v){
   if(!v) return "";
+  if(v.plan) return "年間計画";
+  if(v.mode===ALL_AREA) return "全エリア（"+deptLabel_(v.dept)+"）";
   if(v.view==="find") return "🔎 気になる所";
   if(v.view==="week") return "週間・"+(v.mode==="運営部全体"?"運営部全体":describe_(Object.assign({},v,{view:"cum",hist:false,catx:"{}",uke:false})));
   const st=storeShortOf_(v.storeTab);
@@ -2869,6 +2897,7 @@ document.addEventListener("click",e=>{
     if(go==="unei"&&b) patch.dept=b;
     nav_(patch,{from:k,why:go==="shohin"?"店の行":"店（運営部）"});
   }
+  else if(go==="area") nav_({mode:"商品部全体",area:a,storeTab:"__total__"},{from:k,why:"エリアの行"});   // 期間はそのまま（無ければ、そのエリアの最新）
   else if(go==="metric") nav_({mode:"運営部全体",metric:a},{from:k,why:"指標の見出し"});
   else if(go==="umetric"){ if(a!==S.metric) nav_({metric:a},{from:k,why:"指標のタブ"}); }
   else if(go==="cdept"){ if(a!==S.dept) nav_({dept:a},{from:k,why:"部門の行",land:"comments"}); else { const el=$("cpanel"); if(el) glideTo_(el.getBoundingClientRect().top+window.scrollY-stickyH_()-8,()=>flash_(el)); } }
@@ -2957,6 +2986,7 @@ function revealDept_(){
 /* 入室後 */
 function renderApp(){
   if(S.mode==="データ管理"&&S.asg&&S.asg.role==="viewer") S.mode="商品部全体";
+  sysShow_(); if(S.plan) return;   // 年間計画を出している間は、実績の表を読まない
   wkFix_();
   $("page").style.background=S.view==="find"?"#FFFBEB":(MODE_BG[S.mode]||"");
   const a=S.asg;
@@ -2981,7 +3011,7 @@ function renderApp(){
     lv("商品部全体")+`<div class="lvarr"><b>→</b><span>店を押す</span></div>`+lv("商品部詳細")+
     `<div class="lvdown"><b>↓</b> 列の見出し（指標）を押す</div><div></div><div></div>`+
     lv("運営部全体")+`<div class="lvarr"><b>→</b><span>店を押す</span></div>`+lv("運営部詳細")+`</div>`;
-  const others=`<div class="othermodes">`+["店舗事業部会議","仕入分析"].map(m=>`<button class="${S.mode===m?'on':''}" onclick="setMode('${m}')"${S.view!=="cum"?' disabled title="週間では使いません（累計に切り替えると使えます）"':""}>${modeIcon(m)} ${m}</button>`).join("")+`</div>`;
+  const others=`<div class="othermodes">`+[ALL_AREA,"店舗事業部会議","仕入分析"].map(m=>`<button class="${S.mode===m?'on':''}" onclick="setMode('${m}')"${S.view!=="cum"?' disabled title="週間では使いません（累計に切り替えると使えます）"':""}>${modeIcon(m)} ${m}</button>`).join("")+`</div>`;
   const adminBtn=(a.role!=="viewer")
     ? `<span class="admin-sep"><span class="lbl">管理者用</span><button class="admin" onclick="openStoreView_()" title="店舗の方が見る閲覧・印刷画面を別タブで開きます">🏪 店舗閲覧・印刷</button><button class="admin ${S.mode==="データ管理"?'on':''}" onclick="setMode('データ管理')" title="受払CSV・年度予算の取込（管理者向け）">${modeIcon("データ管理")} データ管理</button></span>`
     : "";
@@ -3011,7 +3041,7 @@ function drawNav_(){
   const snapTxt=S.view!=="cum"&&WK.meta?wkWeekLabel_():sel?String(sel.label||"").replace(/\(.*?\)/,"").replace(/\s+/g," ").trim():"";
   const showDept=S.view!=="find"&&!["店舗事業部会議","データ管理"].includes(S.mode);
   const bm=catxBand_();   // 中分類の絞り込み中は、部門の後ろに（ベーカリーを除く）
-  const ctx=S.mode==="データ管理"?"":`<span class="ctx">${esc(S.area)}${showDept?"・"+esc(deptLabel_(S.dept)):""}${bm?`<span class="cxband">（${esc(bm)}）</span>`:""}${snapTxt?"・"+esc(snapTxt):""}</span>`;
+  const ctx=S.mode==="データ管理"?"":`<span class="ctx">${esc(S.mode===ALL_AREA?"全店":S.area)}${showDept?"・"+esc(deptLabel_(S.dept)):""}${bm?`<span class="cxband">（${esc(bm)}）</span>`:""}${snapTxt?"・"+esc(snapTxt):""}</span>`;
   el.innerHTML=`<button class="btn back" id="navBack" onclick="goBack_()" ${d>0?"":"disabled"} title="${esc(tip)}">← ひとつ前に戻る</button>`+
     `<div class="crumbs" aria-label="いま見ている所">${ctx}${crumbs_()}</div>`;
 }
@@ -3029,17 +3059,122 @@ function crumbs_(){
   if(m==="商品部詳細") return top+sep+c("商品部詳細",`🛒 商品部詳細：${st}`)+tail;
   if(m==="運営部全体") return top+sep+c("運営部全体",`🏢 運営部全体：${ml}`);
   if(m==="運営部詳細") return top+sep+c("運営部全体",`🏢 運営部全体：${ml}`)+sep+c("運営部詳細",`🏢 運営部詳細：${st}`)+tail;
+  if(m===ALL_AREA) return `<span class="crumb cur" aria-current="page">🗾 全エリアの計</span>`;
   if(m==="店舗事業部会議") return `<span class="crumb cur">🏪 店舗事業部会議：${esc(st)}</span>`;
   if(m==="仕入分析") return `<span class="crumb cur">📦 仕入分析</span>`;
   return `<span class="crumb cur">⚙️ データ管理</span>`;
 }
-function modeIcon(m){ return m.startsWith("商品部")?"🛒":m.startsWith("運営部")?"🏢":m==="仕入分析"?"📦":m==="店舗事業部会議"?"🏪":m==="データ管理"?"⚙️":"•"; }
-function backToGate(){ S.entered=false; S.asg=null; if(S.mode==="データ管理")S.mode="商品部全体"; renderGate(); }
+function modeIcon(m){ return m===ALL_AREA?"🗾":m.startsWith("商品部")?"🛒":m.startsWith("運営部")?"🏢":m==="仕入分析"?"📦":m==="店舗事業部会議"?"🏪":m==="データ管理"?"⚙️":"•"; }
+function backToGate(){ S.entered=false; S.plan=false; S.asg=null; if(S.mode==="データ管理")S.mode="商品部全体"; renderGate(); }
 /* 段の地図: 週間・気になる所から押したら、その段の週間へ（店舗事業部会議・仕入分析・データ管理は累計だけ） */
 function setMode(m){ const view=TREE.includes(m)&&S.view!=="cum"?"week":"cum"; if(m===S.mode&&view===S.view) return; nav_({mode:m,view},{why:"段の地図"}); }
 function openStoreView_(){ try{ window.open(storeUrl_(),"_blank","noopener"); }catch(e){} }
-function needDept_(m){ return m==="商品部詳細"||m==="商品部全体"||m==="仕入分析"||m==="運営部詳細"; }
-function printHq_(){ const t=$("printTitle"); if(!t){ window.print(); return; } const store=(STORE_MODES.includes(S.mode)&&S.storeTab&&S.storeTab!=="__total__")?S.stores.find(x=>x.slug===S.storeTab):null; const parts=[esc(S.area)]; const bm=catxBand_(); if(needDept_(S.mode))parts.push(esc(deptLabel_(S.dept))+(bm?`（${esc(bm)}）`:"")); else if(bm) parts.push(`（${esc(bm)}）`); if(ukeHere_()&&S.uke) parts.push("受払"); if(STORE_MODES.includes(S.mode))parts.push(store?esc(store.short):"エリア合計"); t.innerHTML=`<div class="ptitle">ヒッスル｜${S.view==="find"?"気になる所":esc(S.mode)+(S.view==="week"?"（週間）":"")} ${parts.join("／")}</div><div class="psub">${esc(S.view!=="cum"?wkWeekLabel_():snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())}</div>`; window.print(); }
+function needDept_(m){ return m==="商品部詳細"||m==="商品部全体"||m==="仕入分析"||m==="運営部詳細"||m===ALL_AREA; }
+function printHq_(){ const t=$("printTitle"); if(!t){ window.print(); return; } const store=(STORE_MODES.includes(S.mode)&&S.storeTab&&S.storeTab!=="__total__")?S.stores.find(x=>x.slug===S.storeTab):null; const parts=[esc(S.mode===ALL_AREA?"全店":S.area)]; const bm=catxBand_(); if(needDept_(S.mode))parts.push(esc(deptLabel_(S.dept))+(bm?`（${esc(bm)}）`:"")); else if(bm) parts.push(`（${esc(bm)}）`); if(ukeHere_()&&S.uke) parts.push("受払"); if(STORE_MODES.includes(S.mode))parts.push(store?esc(store.short):"エリア合計"); t.innerHTML=`<div class="ptitle">ヒッスル｜${S.view==="find"?"気になる所":esc(S.mode)+(S.view==="week"?"（週間）":"")} ${parts.join("／")}</div><div class="psub">${esc(S.view!=="cum"?wkWeekLabel_():snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())}</div>`; window.print(); }
+
+/* ══ 1つのヒッスル: 実績｜年間計画（2026-12-24 PO「もうヒッスルへ組み込み始めて一つにしたい」）══
+   年間計画（計画実行）の画面は plan/ に置き、同じ場所の枠の中で動かす（書式・台本がぶつからない・開くまで読まない・一度開いたら残しておくので、2回目からはすぐ出る）。
+   ログインは1回: 実績に入るときの Google の札で、年間計画の札も受け取る（どちらも7日）。札は計画の画面と同じ置き場（PLAN_KEY）。
+   窓口とデータは2つのまま（計画に書ける人・記録は、計画の窓口が決める）。部門は、替えたときだけ相手に合わせる。 */
+const PLAN_KEY="keikaku-session-v1", ALL_AREA="全エリア";
+const PLANF={el:null,job:null,dept:"",sent:""};
+function planRead_(){ try{ const o=JSON.parse(localStorage.getItem(PLAN_KEY)||"null"); return o&&typeof o.token==="string"&&o.exp>Date.now()+60000?o:null; }catch(e){ return null; } }
+/* 札を捨てる。枠は外さない（切れたときの打ちかけを消さない。別の人で入ったら planDrop_ で外す） */
+function planForget_(){ try{ localStorage.removeItem(PLAN_KEY); }catch(e){} if(typeof PLANF!=="undefined"){ PLANF.job=null; planFlush_(); } }
+function planDrop_(){ if(PLANF.el) PLANF.el.remove(); PLANF.el=null; PLANF.sent=""; PLANF.dept=""; }
+function planFlush_(){ try{ const w=PLANF.el&&PLANF.el.contentWindow; return Promise.resolve(w&&w.PlanIn?w.PlanIn.flush():null).catch(()=>null); }catch(e){ return Promise.resolve(null); } }
+/* ログインの画面・起動の待ちと失敗は、計画の枠より前に見せる（S.plan はそのまま＝入れたら計画へ戻る） */
+function planHide_(){ document.body.classList.remove("sysplan"); $("planBox").hidden=true; $("sysSeg").hidden=true; }
+async function planLogin_(tok){
+  if(!IS_GAS) return null;
+  const j=(await fetchJson30_(CONFIG.PLAN_GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},credentials:"omit",
+    body:JSON.stringify({action:"startSession",args:[{accessToken:tok}],session:"",requestId:"req-"+Date.now().toString(36)+"-hissuru"}),redirect:"follow"})).json;
+  if(!j||j.error||!j.result||!j.result.session) throw new Error((j&&j.error)||"年間計画にログインできませんでした。もう一度押してください。");
+  const d=j.result, em=String(d.me&&d.me.email||"").toLowerCase();
+  if(authedEmail&&em&&em!==authedEmail.toLowerCase()) throw new Error("実績と違うアカウントです。"+authedEmail+" を選んでください。");
+  try{ localStorage.setItem(PLAN_KEY,JSON.stringify({token:d.session,exp:d.expiresAt,me:d.me})); }catch(e){}
+  return d;
+}
+/* 枠の中（plan/bridge.js）から使う口。const は窓の外から見えないので、window に置く */
+window.hissuruPlan={
+  url:CONFIG.PLAN_GAS_URL,
+  login:async()=>planLogin_(await googleToken_()),
+  back:()=>{ const c=curNav_(); if(S.entered&&c&&c.d>0) goBack_(); else sysGo_(false); },
+  ready:()=>planDept_()
+};
+function sysCan_(){ return S.viewMode!=="viewer"&&S.viewMode!=="plan"&&detectMode()==="hq"&&(IS_LOCAL||!!authedEmail); }
+/* ?sys=plan で開いたら、はじめから年間計画（計画の前のアドレス・ポータルから来るとき） */
+function sysBoot_(){ if(PLANF.boot) return; PLANF.boot=true; try{ if(new URLSearchParams(location.search).get("sys")==="plan") S.plan=true; }catch(e){} }
+function sysGo_(on){
+  if(!!S.plan===on||!sysCan_()) return;
+  const patch={plan:on};
+  if(!on){ const w=PLANF.el&&PLANF.el.contentWindow, n=w&&w.PlanIn&&w.PlanIn.now(); if(w&&w.PlanIn) w.PlanIn.flush();   // 打ちかけは、離れる前に保存へ
+    if(n&&n.dept!==PLANF.dept&&S.entered){ const d=n.dept==="全部門"?ALL_DEPT:n.dept; if(d===ALL_DEPT?S.mode!=="仕入分析":S.meta.departments.includes(d)) patch.dept=d; } }
+  if(S.entered){ nav_(patch,{why:"切り替え"}); return; }
+  S.plan=on; if(!on) renderGate(); else sysShow_();
+}
+function sysShow_(){
+  const on=!!S.plan&&sysCan_(), seg=$("sysSeg"); if(seg){ seg.hidden=!sysCan_(); seg.querySelectorAll("button").forEach(b=>{ const x=(b.dataset.sys==="plan")===on; b.classList.toggle("on",x); b.setAttribute("aria-pressed",String(x)); }); }
+  document.body.classList.toggle("sysplan",on); $("planBox").hidden=!on;
+  if(!on) return;
+  hdrSet_("sysplan"); window.scrollTo(0,0); planOpen_();
+}
+async function planOpen_(){
+  if(PLANF.el){ planDept_(); return; }
+  const box=$("planBox"), f=document.createElement("iframe"); f.title="年間計画"; PLANF.el=f;
+  const w=beeWait_(box,"年間計画を開いています…");
+  if(PLANF.job){ await PLANF.job; PLANF.job=null; }          // ログインの直後に押した: 年間計画の札を待つ
+  if(PLANF.el!==f) { w.end(); return; }
+  const o=planRead_(); if(IS_GAS&&o&&authedEmail&&String(o.me&&o.me.email||"").toLowerCase()!==authedEmail.toLowerCase()){ try{ localStorage.removeItem(PLAN_KEY); }catch(e){} }   // 前の人の札で開かない
+  f.addEventListener("load",()=>{ w.end(); if(PLANF.el!==f) return;
+    let up=false; try{ up=!!f.contentWindow.PlanIn; }catch(e){}
+    if(!up){ planDrop_(); beeFail_(box,new Error("通信を確かめて、もう一度 押してください。"),()=>planOpen_(),{title:"年間計画を開けませんでした"}); } },{once:true});   // 読めなかった枠を残さない
+  const bv=document.querySelector("header .build"); f.src="plan/index.html?v="+encodeURIComponent(bv?bv.textContent.replace(/^build /,""):""); box.appendChild(f);
+}
+/* 部門を計画の画面へ（実績で替えたときだけ。計画の中で選んだ部門を、戻るたびに上書きしない） */
+function planDept_(){
+  const w=PLANF.el&&PLANF.el.contentWindow; if(!w||!w.PlanIn||!w.PlanIn.now()) return;
+  const d=isAll_(S.dept)?"全部門":S.dept; if(S.entered&&d&&PLANF.sent!==d){ w.PlanIn.dept(d); PLANF.sent=d; }
+  PLANF.dept=w.PlanIn.now().dept;
+}
+
+/* ══ 全エリアの計（2026-12-24 PO「全店計や部門別、全部門、店舗ごとなど、あらゆる視点で」）══
+   数: 各エリアの部門の表（by_dept・画面のほかの表と同じ物）を足すだけ。率は足した額から（sumCells_）。
+   前年・予算は、どれかのエリアに無ければ計では「—」（一部のエリアだけの前年と、全部の今年を比べない）。同じ期間の表が無いエリアは計に入れず、名前を出す。 */
+async function allAreaSnap_(a){
+  if(a===(S.snapArea||S.area)) return S.snap;
+  let l; try{ l=(await loadJsonStrict(`snapshots/${aslug(a)}__${S.ym}.json`)).snapshots||[]; }catch(e){ if(isNoFile(e)) return ""; throw e; }
+  const x=l.find(o=>s8(o.snapshot)===s8(S.snap)); if(x) return x.snapshot;
+  const c=S.snaps.find(o=>o.snapshot===S.snap), y=c&&c.file_type==="05-2"&&l.find(o=>o.file_type==="05-2");   // 月末確定は、エリアで日付の書き方が違う月がある
+  return y?y.snapshot:"";
+}
+function allAreaSum_(list,cols){   // list＝各エリアのマス → 計のマス。前年・予算の無いエリアがあれば、その比べを外す
+  const has=(cs,f)=>{ const m=(cs||{}).sales_month||{}; return !(m.current>0)||m[f]>0; };
+  const noY=list.some(cs=>!has(cs,"yoy")), noB=list.some(cs=>!has(cs,"budget")), out=sumCells_(list,cols);
+  if(noB) Object.keys(out).forEach(k=>{ if(out[k]){ out[k]=Object.assign({},out[k]); delete out[k].budget; } });
+  return {cells:out,_noYoy:noY,noB};
+}
+async function allAreaHtml_(){
+  const areas=wkLandAreaSort_(S.meta.areas||[]);
+  const got=await Promise.all(areas.map(async a=>{ const sp=await allAreaSnap_(a); if(!sp) return {a,d:null};
+    try{ return {a,d:await loadJsonStrict(`c/by_dept__${aslug(a)}__${S.ym}__${s8(sp)}.json`)}; }catch(e){ if(isNoFile(e)) return {a,d:null}; throw e; } }));
+  const ok=got.filter(g=>g.d); if(!ok.length) throw new Error("未収載: 全エリアの表");
+  const cols=ok[0].d.columns, nul=Object.fromEntries(cols.map(c=>[c.key,null])), all=isAll_(S.dept);
+  const cellsOf=(d,dp)=>dp===ALL_DEPT?(d.grand_total||{}).cells:((d.rows||[]).find(r=>r.dept===dp)||{}).cells;
+  const noY=cs=>{ const m=(cs||{}).sales_month||{}; return m.current>0&&!(m.yoy>0); };
+  const bs=[...new Set(ok.map(g=>(g.d.ds||{b:"days"}).b))], ds={b:bs.length===1&&bs[0]!=="ly"?bs[0]:"full"};   // 割り方はエリアで違うので、1つの割合の小窓は出さない
+  const ar={columns:cols,ds,rows:got.map(g=>{ const cs=g.d?cellsOf(g.d,S.dept):null; return {area:g.a,cells:cs||nul,_noYoy:noY(cs),_mk:g.d?"":"この期間の受払がまだ"}; })};
+  const at=allAreaSum_(ok.map(g=>cellsOf(g.d,S.dept)),cols); ar.grand_total={label:"\u25C6 全店計（"+deptLabel_(S.dept)+"）",cells:at.cells,_noYoy:at._noYoy};
+  const dp={columns:cols,ds,rows:S.meta.departments.map(d=>{ const x=allAreaSum_(ok.map(g=>cellsOf(g.d,d)),cols); return {dept:d,cells:x.cells,_noYoy:x._noYoy}; })};
+  const dt=allAreaSum_(ok.map(g=>cellsOf(g.d,ALL_DEPT)),cols); dp.grand_total={label:"\u25C6 全部門の計",cells:dt.cells,_noYoy:dt._noYoy};
+  const miss=got.filter(g=>!g.d).map(g=>g.a), ny=ok.filter(g=>noY(cellsOf(g.d,S.dept))).map(g=>g.a);
+  const note=[miss.length?`計に入っていないエリア：${miss.join("・")}（この期間の受払がまだ）`:"",ny.length?`前年の無いエリア：${ny.join("・")}（計の前年比は「—」）`:""].filter(Boolean);
+  return `<h3 class="aah">エリアごと（${esc(deptLabel_(S.dept))}）</h3>`+
+    renderRollup(ar,"エリア",r=>r.area,{ rowGo:r=>({go:"area",a:r.area,k:"a:"+r.area,title:`押すと、${r.area}の店ごと（商品部全体）`}) })+
+    (note.length?`<p class="aan">${esc(note.join("／"))}</p>`:"")+
+    `<h3 class="aah">部門ごと（全エリアの計）</h3>`+
+    renderRollup(dp,"部門",r=>r.dept,{ rowGo:r=>({go:"sdept",a:r.dept,k:"d:"+r.dept,title:`押すと、上の表が${r.dept}に替わります`}), totalGo:{go:"sdept",a:ALL_DEPT,k:"d:"+ALL_DEPT,title:"押すと、上の表が全部門の計に替わります"}, rowCls:r=>!all&&r.dept===S.dept?" curdept":"" });
+}
 
 /* 選択バー（エリア/年月/データ期間/部門）＋押し方のひとこと＋本文 */
 async function refreshView(){
@@ -3048,7 +3183,7 @@ async function refreshView(){
   if(S.mode==="データ管理"){ await renderDataManage(); land_(seq); return; }
   ipStop_();   // データ管理を離れた: 取り込みの状況の読み直しを止める（追いかけている分は覚えておき、戻ったら続ける）
   if(wkFix_()){ await wkView_(seq); return; }   // 週間・気になる所（第5便）
-  const areaSel=`<select onchange="onArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?'selected':''}>${esc(a)}</option>`).join("")+`</select>`;
+  const areaSel=`<select onchange="onArea(this.value)"><option value="${ALL_AREA}" ${S.mode===ALL_AREA?'selected':''}>全エリア（計）</option>`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${S.mode!==ALL_AREA&&a===S.area?'selected':''}>${esc(a)}</option>`).join("")+`</select>`;
   const ymSel=`<select onchange="onYm(this.value)">`+S.meta.year_months.map(y=>`<option value="${esc(y)}" ${y===S.ym?'selected':''}>${esc(y.slice(0,4))}年${Number(y.slice(4))}月</option>`).join("")+`</select>`;
   // 部門: いちばん上に「全部門（計）」（商品部全体・商品部詳細・運営部詳細）。仕入分析は部門ごとだけ
   const allOpt=S.mode==="仕入分析"
@@ -3081,7 +3216,11 @@ function renderAppTreeSubs_(){
 /* データ期間の字: 並べるための空白（全角の空白の続き）を1つに詰める（中身の字は変えない・2026-11-02 選ぶ帯を1行に） */
 function snapText_(l){ return String(l||"").replace(/\s+/g," ").trim(); }
 async function loadSnaps(){
-  try{ const s=await API.snapshots(S.area,S.ym); S.snaps=s.snapshots||[];
+  try{ let s=null; S.snapArea=S.area;
+    for(const a of S.mode===ALL_AREA?[S.area].concat(S.meta.areas.filter(x=>x!==S.area)):[S.area]){   // 全エリア: 選んでいるエリアにその月の受払が無ければ、ある所の期間で
+      try{ s=await API.snapshots(a,S.ym); }catch(e){ if(S.mode!==ALL_AREA||!isNoFile(e)) throw e; s=null; }
+      S.snapArea=a; if(s&&(s.snapshots||[]).length) break; }
+    s=s||{}; S.snaps=s.snapshots||[];
     if(!S.snaps.some(o=>o.snapshot===S.snap)) S.snap=s.default||(S.snaps[0]&&S.snaps[0].snapshot)||"";   // 戻るで元の期間を保つ。無ければ最新
     $("snapSel").innerHTML=S.snaps.map(o=>`<option value="${esc(o.snapshot)}">${esc(snapText_(o.label))}</option>`).join(""); if(S.snap)$("snapSel").value=S.snap;
   }catch(e){ S.snaps=[]; S.snap=""; $("snapSel").innerHTML="<option>—</option>"; }
@@ -3092,7 +3231,10 @@ function howto_(){
   const canShohin=a.role==="lead"||(a.role==="buyer"&&a.dept===S.dept);
   const mine=a.role!=="viewer"&&a.area===S.area;
   let t=[];
-  if(m==="商品部全体"&&isAll_(S.dept)){
+  if(m===ALL_AREA){
+    t.push(`<span><b>エリアの行</b>を押す → そのエリアの店ごと（商品部全体）</span>`);
+    t.push(`<span><b>部門の行</b>を押す → 上の表が、その部門に替わる</span>`);
+  }else if(m==="商品部全体"&&isAll_(S.dept)){
     t.push(`<span><b>全部門（計）</b>＝6部門の足し算（率は足した額から）</span>`);
     t.push(`<span><b>店の行</b>（または ◆合計）を押す → その店の部門ごとの計（商品部詳細）</span>`);
     t.push(`<span><b>列の見出し</b>を押す → 部門×店でその指標（運営部全体）</span>`);
@@ -3196,6 +3338,7 @@ async function bodyHtml_(seq){
         rowCls:r=>r.dept===S.dept?" curdept":"", tail:d._cx?d._cx.note:"", qm:r=>qmA_("*",r.dept), qmTotal:qmA_("*","*")}); }
     return await storeDetailHtml(st,so,null);
   }
+  if(S.mode===ALL_AREA) return await allAreaHtml_();
   if(S.mode==="運営部全体") return renderUneibu(await API.uneibu(S.area,S.ym,S.snap));
   if(S.mode==="店舗事業部会議") return await jigyoBody_(st);
   if(S.mode==="仕入分析"&&isAll_(S.dept)) return `<div class="allnote"><span>仕入分析は部門ごとです。部門を選んでください：</span>`+
@@ -3262,7 +3405,7 @@ function jgPrevFail_(prod){
   if(!jgHere_(prod)) return;
   const b=$("jgPrev"); if(b){ b.className="jgprev ng"; b.textContent=`更新できませんでした（前回の表です・${b.getAttribute("data-t")||""}）`; }
 }
-function onArea(v){ nav_({area:v,snap:"",storeTab:"__total__"},{why:"エリア"}); }
+function onArea(v){ if(v===ALL_AREA){ setMode(ALL_AREA); return; } nav_(Object.assign({area:v,snap:"",storeTab:"__total__"},S.mode===ALL_AREA?{mode:"商品部全体"}:{}),{why:"エリア"}); }
 function onYm(v){ nav_({ym:v,snap:""},{why:"年月"}); }
 function onSnap(v){ nav_({snap:v},{why:"データ期間"}); }
 function onDept(v){ nav_({dept:v},{why:"部門"}); }
