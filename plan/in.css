@@ -1,10 +1,64 @@
-/* ヒッスルの中で見せるときの、計画の画面の上の帯（題・アカウント・ログアウトは、ヒッスルの帯にある物を使う） */
-@media (min-width: 901px){
-  :root{--top:47px;}
-  header.top{min-height:46px;padding:4px 14px;}
+@import url("../shell.css?v=1225b");
+/* ヒッスルの中で見せるときの手当て（2026-12-25 PO「実績と年間計画の UI を統一」）。
+   骨組みの色・大きさ・切り替えは、実績と同じ1枚（../shell.css）。題・アカウント・利用ガイドはヒッスルの帯にある物を使う */
+body{background:var(--pg);color:var(--tx);}
+@media (min-width:901px){
+  :root{--top:50px;--border:#dfe6ee;}
+  header.top{min-height:50px;padding:6px 14px;gap:8px;box-shadow:0 2px 6px rgba(15,23,42,.05);border-bottom-color:var(--ln);}
+  header.top .menubtn{display:inline-flex;padding:0;width:36px;font-size:17px;border-color:transparent;} header.top .menubtn .mid{display:none;}
 }
-header.top h1,header.top .hmode,#who,#logout{display:none !important;}
-header.top .bsub{border-left:0;padding-left:4px;}
-header.top .hyear{font-size:14px;}
+header.top h1,header.top .hmode,#who,#logout,#guideBtn{display:none !important;}
+header.top .navs{gap:8px;}
+header.top .bsub{border-left:1px solid var(--ln);padding-left:10px;}
+header.top .hyear{font-size:15px;color:var(--tx);}
+header.top .hsearch{border-color:var(--ln);border-radius:9px;}
 /* いちばん上へ・戻る・送る所は、枠の中だけ */
 html{overscroll-behavior:contain;}
+
+/* 左の目次: 実績と同じ（選んでいる画面＝濃い青の面・部門＝部門の色） */
+nav.side h2{margin:0 8px 6px;color:#64748b;font-size:12px;} nav.side h2.h2b{margin-top:16px;}
+nav.side .tree a,nav.side .depts a{gap:9px;min-height:38px;padding:4px 9px;margin:0 0 3px;border:0;border-radius:10px;font-size:14.5px;white-space:nowrap;overflow:hidden;transition:background-color .15s;}
+nav.side .tree a .no{width:26px;height:26px;border-radius:8px;background:#eef2f7;}
+nav.side .tree a:hover{background:var(--ac-50);}
+nav.side .tree a.on,nav.side .tree a.on:hover{background:linear-gradient(90deg,var(--ac-d),var(--ac));color:#fff;box-shadow:var(--sh2);}
+nav.side .tree a.on .no{background:rgba(255,255,255,.2);color:#fff;}
+nav.side .tree a .here{display:none;}
+nav.side .tree a .cnt.warn{color:#9a3412;background:#ffedd5;border-radius:999px;padding:1px 8px;}
+nav.side .tree a.on .cnt,nav.side .tree a.on .cnt.warn{color:#fff;} nav.side .tree a.on .cnt.warn{background:rgba(255,255,255,.22);}
+nav.side .depts a.on,nav.side .depts a.on:hover{background:var(--db,#e2e8f0);color:var(--tx);box-shadow:inset 5px 0 0 var(--dc,var(--ac)),var(--sh1);}
+nav.side .depts a.on .no{background:var(--dc,var(--ac)) !important;color:#fff !important;}
+nav.side .depts a.on .cnt{color:var(--tx2);}
+html.sidemin nav.side .tree a{justify-content:center;padding:4px 0;gap:0;font-size:0;}
+html.sidemin nav.side .tree a .no{font-size:12.5px;}
+html.sidemin nav.side .tree a .cnt,html.sidemin nav.side .build{display:none;}
+html.sidemin nav.side .depts a.on{box-shadow:inset 0 0 0 2px var(--dc,var(--ac));}
+
+/* 見出しの行・札・表 */
+main#main{padding:10px 16px;}
+.tools{min-height:40px;margin:0 0 8px;} .tools h2{font-size:20px;font-weight:800;margin:0 4px 0 0;}
+#room .legend,#room .wayhide{display:none;}
+#room .legend:has(.sw.prep){display:flex;margin:0 0 6px;} #room .legend:has(.sw.prep)>span:nth-child(n+5){display:none;}   /* 段取り表: 帯の色の見本は画面に残す（隠すのは操作の説明だけ） */
+.btn{border-color:var(--ln);border-radius:9px;} .btn:hover{background:var(--ac-50);border-color:var(--ac-200);} .btn.pri{border-color:var(--ac);} .btn.pri:hover{background:var(--ac-d);}
+.chip.on{background:var(--ac);border-color:var(--ac);box-shadow:0 1px 4px rgba(11,61,117,.35);} .chip:hover:not(.on){background:var(--ac-50);border-color:var(--ac-200);}
+.now .ph{font-size:0;gap:0;} .now{margin:0 0 6px;}   /* 段取りの時期の説明は「？ 見方」へ・札（年度の前 など）だけ残す */
+.now .tile{border-radius:999px;border-color:var(--ln);padding:3px 13px;} .now .tile b{font-size:16px;}
+.tbl-wrap{border-color:var(--ln);box-shadow:var(--sh1);}
+/* 時期・段取りの札は、見出しの行の中に（bridge.js が移す）。「確かめて」は左の目次に数がある・今月の段取りの数は段取り表だけ */
+.tools .now{margin:0;gap:8px;} #nowChk,#nowGo,body:not([data-v="steps"]) #nowSteps,#room p.caution{display:none !important;}
+#nowSteps .bar{display:none;} @media (max-width:1500px){ #stepHint{display:none;} }
+/* まだ作っていない画面は、目次に出さない */
+nav.side .tree a.later{display:none;}
+/* 選ぶ釦は、実績と同じ形 */
+.chip{border-radius:8px;font-size:14px;min-height:30px;padding:4px 14px;border-color:var(--ln);} .chip.on{font-weight:700;}
+/* 候補: 選ぶ所（エリア・出す品）と、する事を1行に */
+#candBody{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;} #candBody>*{flex:0 0 100%;min-width:0;max-width:100%;}
+#candBody>.chips{flex:0 0 auto;} #candPane:has(>.candbar){display:contents;} #candPane:has(>.candbar)>*{flex:0 0 100%;min-width:0;max-width:100%;} #candPane:has(>.candbar)>.chips,#candPane:has(>.candbar)>.candbar{flex:0 0 auto;margin:0 0 8px;}
+/* 固定した見出しと左の列の縁に、すき間を作らない */
+table.g thead th{top:-1px;} table.g .stick{left:-1px;} table.g thead tr.tot th{top:43px;}
+/* 見ている所: 指を当てた行と、入力している行 */
+table.g tbody tr:hover>td{background-color:var(--ac-50);}
+table.g tbody tr:hover>td.stick{background-color:var(--ac-100);box-shadow:inset 4px 0 0 var(--ac);}
+table.g tbody tr:focus-within>td{background-color:#edf5fe;} table.g tbody tr:focus-within>td.stick{background-color:#dcebfc;box-shadow:inset 4px 0 0 var(--ac);}
+/* 小窓の中の見方 */
+.pw .sw{display:inline-block;width:20px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;}
+.pw .sw.prep{background:var(--prep);} .pw .sw.exec{background:var(--exec);} .pw .sw.std{background:#fff;border:1px dashed var(--exec);} .pw .sw.loss{background:#fff7ed;border:2px solid var(--warn);}
