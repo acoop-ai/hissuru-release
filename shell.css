@@ -1,0 +1,100 @@
+/* ヒッスルの骨組み（実績と年間計画で同じ1枚・2026-12-25 PO「UIデザインがだいぶ違うので統一」「選択しているところ見ているところが直感的にわかる」）
+   上の帯（紺） → 選ぶ帯（戻る・TOP・期間） → 左のサイド（画面・部門） → 本文（見出しの行 → 表）。
+   選んでいる物＝濃い青の面に白い字。指を当てた所＝淡い青。押せる札＝丸い札。注意＝琥珀色。
+   説明の字は画面に置かず「？ 見方」の小窓へ。年間計画（plan/）は in.css から同じ変数を使う */
+:root{
+  --ac:#005bac; --ac-d:#0b3d75; --ac-50:#eaf3fc; --ac-100:#d6e7f8; --ac-200:#b5d3f0;
+  --ln:#dfe6ee; --tx:#0f172a; --tx2:#475569; --pg:#f2f5f9; --sidew:216px; --bar2:50px;
+  --sh1:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06); --sh2:0 4px 14px rgba(11,61,117,.10);
+  --pw-line:#005bac;
+}
+html.sidemin{--sidew:62px;}
+
+/* ── 選ぶ帯（2段め）: 左端に ☰・戻る・TOP。いつも同じ場所・送っても残る ── */
+.bar2{display:flex;align-items:center;gap:8px;min-height:var(--bar2);padding:6px 14px;background:#fff;border:0;border-bottom:1px solid var(--ln);border-radius:0;margin:0;box-shadow:0 2px 6px rgba(15,23,42,.05);z-index:35;}
+.hb{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ln);border-radius:9px;background:#fff;color:#334155;font-family:inherit;font-size:14px;line-height:1.2;padding:0 11px;min-height:36px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s;}
+.hb:hover:not(:disabled){background:var(--ac-50);border-color:var(--ac-200);color:var(--ac-d);}
+.hb:disabled{opacity:.45;cursor:not-allowed;}
+.hb.sidebtn{padding:0;width:36px;font-size:17px;border-color:transparent;}
+.hb:focus-visible,.it:focus-visible,.qb:focus-visible,.stat:focus-visible{outline:3px solid #93c5fd;outline-offset:1px;}
+
+/* ── 左のサイド: 画面・部門・管理（幅は ☰ で細くできる） ── */
+.shell{display:grid;grid-template-columns:var(--sidew) minmax(0,1fr);min-height:calc(100vh - 120px);}
+nav.side{background:#fff;border-right:1px solid var(--ln);padding:12px 10px 16px;overflow:hidden auto;scrollbar-width:thin;}
+nav.side h2{font-size:12px;color:#64748b;margin:0 8px 6px;font-weight:700;letter-spacing:.08em;white-space:nowrap;}
+nav.side .grp+h2{margin-top:16px;}
+.it{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:4px 9px;margin:0 0 3px;border:0;border-radius:10px;background:none;color:#1e293b;font-family:inherit;font-size:14.5px;line-height:1.25;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s;}
+.it .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#eef2f7;color:#334155;font-size:12.5px;font-weight:700;flex:none;}
+.it .no svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.it .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.it .cnt{margin-left:auto;font-size:12px;font-weight:700;color:#64748b;}
+.it .cnt.w{color:#9a3412;background:#ffedd5;border-radius:999px;padding:1px 8px;}
+.it:hover:not(:disabled){background:var(--ac-50);}
+.it:disabled{opacity:.4;cursor:default;}
+.it.sub{margin-left:21px;width:calc(100% - 21px);min-height:34px;font-size:14px;position:relative;}
+.it.sub::before{content:"";position:absolute;left:-9px;top:-7px;height:24px;width:9px;border-left:2px solid #cbd5e1;border-bottom:2px solid #cbd5e1;border-bottom-left-radius:6px;}
+.it.on{background:linear-gradient(90deg,var(--ac-d),var(--ac));color:#fff;font-weight:700;box-shadow:var(--sh2);cursor:default;}
+.it.on:hover:not(:disabled){background:linear-gradient(90deg,var(--ac-d),var(--ac));}
+.it.on .no{background:rgba(255,255,255,.2);color:#fff;}
+.it.on .cnt{color:#fff;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 8px;}
+/* 部門は、部門の色（_共通\部門の色）で: ふだんは印だけ・選ぶと淡い面と左の帯 */
+.it.dp .no{background:var(--db,#eef2f7);color:var(--dc,#334155);}
+.it.dp.on,.it.dp.on:hover:not(:disabled){background:var(--db,#e2e8f0);color:var(--tx);box-shadow:inset 5px 0 0 var(--dc,var(--ac)),var(--sh1);}
+.it.dp.on .no{background:var(--dc,var(--ac));color:#fff;}
+.it.dp.on .cnt{color:var(--tx2);background:none;padding:0;}
+.it.dp.on .cnt.w{color:#9a3412;background:#ffedd5;padding:1px 8px;}
+html.sidemin nav.side{padding-left:8px;padding-right:8px;}
+html.sidemin nav.side h2{font-size:0;height:1px;background:var(--ln);margin:0 4px 8px;}
+html.sidemin nav.side .grp+h2{margin-top:10px;}
+html.sidemin nav.side>h2:first-child{display:none;}
+html.sidemin .it{justify-content:center;padding:4px 0;position:relative;}
+html.sidemin .it .nm{display:none;}
+html.sidemin .it.sub{margin-left:0;width:100%;}
+html.sidemin .it.sub::before{display:none;}
+html.sidemin .it .cnt{position:absolute;right:0;top:0;font-size:10px;padding:0 4px;}
+html.sidemin .it .cnt:not(.w){display:none;}
+html.sidemin .it.dp.on{box-shadow:inset 0 0 0 2px var(--dc,var(--ac));}
+
+/* ── 見出しの行: いま見ている所（大きく）・注意の札・「？ 見方」｜右＝表の切り替えとする事 ── */
+.ttl{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:40px;margin:0 0 8px;}
+.ttl .sp{flex:1 1 0;min-width:0;}
+.stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ln);border-radius:999px;background:#fff;color:#334155;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;padding:0 12px;min-height:30px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s;}
+.stat:hover{background:var(--ac-50);border-color:var(--ac-200);}
+.stat.warn{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+.stat.warn:hover{background:#ffedd5;}
+.qb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--ac-200);border-radius:50%;background:#fff;color:var(--ac);font-family:inherit;font-size:13px;font-weight:700;line-height:1;padding:0;margin:0 0 0 6px;cursor:pointer;vertical-align:middle;}
+.qb:hover{background:var(--ac-50);}
+/* 切り替え（どちらか1つ）: 選んでいる方が、浮いた濃い面になる */
+.segx{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#e8edf3;}
+.segx button{border:0;border-radius:8px;background:none;color:#334155;font-family:inherit;font-size:14px;font-weight:600;line-height:1.1;padding:0 14px;min-height:30px;cursor:pointer;white-space:nowrap;transition:background-color .15s;}
+.segx button:hover:not(.on){background:#fff;}
+.segx button.on{background:var(--ac);color:#fff;font-weight:700;box-shadow:0 1px 4px rgba(11,61,117,.35);cursor:default;}
+
+/* 小窓の中（見方） */
+.pw h4{margin:12px 0 4px;font-size:13.5px;color:var(--ac-d);}
+.pw h4:first-child{margin-top:0;}
+.pw ul{margin:0;padding:0 0 0 18px;}
+.pw li{margin:3px 0;}
+.pw p{margin:4px 0;}
+.waycell{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;font-size:13.5px;}
+.waycell>.v{font-variant-numeric:tabular-nums;text-align:right;background:#f8fafc;padding:1px 10px;border-left:3px solid var(--ac-200);font-size:13px;}
+.waycell>.v.act{background:var(--ac-100);font-weight:700;}
+
+/* 見出しの行の釦の小窓は、釦の真下に（popunder.js が場所を入れる） */
+.pw.under{left:var(--px,8px) !important;top:var(--py,110px) !important;max-height:calc(100vh - var(--py,110px) - 10px) !important;}
+@media (min-width:901px) and (max-width:1150px){ :root{--sidew:178px;} nav.side{padding-left:6px !important;padding-right:6px !important;} .it,nav.side .tree a,nav.side .depts a{font-size:14px !important;padding-left:6px !important;padding-right:6px !important;gap:7px !important;} }
+/* 低い画面（1366×768）: 目次を1画面に収める。実績と年間計画で同じ高さ */
+@media (max-height:820px) and (min-width:901px){
+  nav.side{padding:8px 10px 4px !important;} nav.side h2,nav.side h2.h2b{margin-bottom:3px !important;} nav.side .grp+h2,nav.side h2.h2b{margin-top:9px !important;}
+  nav.side .it,nav.side .tree a,nav.side .depts a{min-height:31px !important;margin-bottom:1px !important;padding-top:2px;padding-bottom:2px;} nav.side .it.sub{min-height:29px !important;}
+  nav.side .it .no,nav.side .tree a .no,nav.side .depts a .no{width:23px !important;height:23px !important;}
+}
+
+@media (max-width:900px){
+  :root,html.sidemin{--sidew:0px;}
+  .shell{grid-template-columns:minmax(0,1fr);}
+  nav.side{display:none;position:fixed !important;left:0;width:248px;z-index:70;box-shadow:4px 0 18px rgba(15,23,42,.2);}
+  nav.side.open{display:block;}
+}
+@media (prefers-reduced-motion:reduce){ .hb,.it,.stat,.segx button{transition:none;} }
+@media print{ .bar2,nav.side,.ttl{display:none !important;} .shell{display:block !important;} }
