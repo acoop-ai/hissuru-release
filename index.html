@@ -6,6 +6,7 @@
      万一XSSが通っても盗んだデータを外部へ送れない状態を作る。script/frameはGoogleログインを壊さぬよう寛容に。 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://accounts.google.com https://apis.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
 <title>ヒッスル（PDCA）</title>
+<script>/* 店舗用の入口は、スマホでも字を縮めずに出す（見分けは detectMode と同じ） */(function(){ try{ var q=new URLSearchParams(location.search); if(q.get("plan")===null&&q.get("mode")==="viewer"){ var m=document.createElement("meta"); m.name="viewport"; m.content="width=device-width,initial-scale=1"; document.head.appendChild(m); } }catch(e){} })();</script>
 <!-- home-icon -->
 <link rel="icon" href="home/tab.svg?v=473b3678" type="image/svg+xml" data-home="tab.svg">
 <link rel="apple-touch-icon" href="home/icon-180.png?v=473b3678" data-home="icon-180.png">
@@ -62,6 +63,9 @@
   @media(min-width:761px) and (max-width:1420px){ header:has(.sysseg:not([hidden])){column-gap:8px;} header .sysseg:not([hidden]) button{padding:6px 11px;}
     header:has(.sysseg:not([hidden])) .hmode,header:has(.sysseg:not([hidden])) .bname{font-size:0;} header:has(.sysseg:not([hidden])) .hstep{font-size:12.5px;margin-right:0;} header:has(.sysseg:not([hidden])) .build{font-size:12px;} }
   #planBox{height:calc(100vh - var(--hdrH,56px));} #planBox[hidden]{display:none;}
+  #storeBox{height:calc(100vh - var(--hdrH,56px));position:relative;} #storeBox[hidden]{display:none;}
+  #storeBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f8fafc;} #storeBox iframe.wait{visibility:hidden;}
+  body.sysstore .page,body.sysstore .fbar,body.sysstore #navtoast,body.sysstore .aifoot{display:none !important;}
   #planBox iframe{display:block;width:100%;height:100%;border:0;background:#f8fafc;}
   body.sysplan .page,body.sysplan .fbar,body.sysplan #navtoast,body.sysplan .aifoot,body.sysplan #hdrAsg{display:none !important;}
   .aah{margin:14px 0 6px;font-size:17px;} .aah:first-child{margin-top:4px;}
@@ -899,6 +903,15 @@
     .cell>div{white-space:nowrap;} .cell>div>span[style*="opacity"]{display:block;} table.c td:not(.h),table.c th:not(.h){padding-left:6px;padding-right:6px;} .cell .act{margin:0 -6px;padding:0 6px;}
   }
   /* 店舗用の入口は選ぶ欄が6つ → 1366px より狭い窓でも、上の帯を1段に収める */
+  @media (max-width:760px){
+    .navbar.bar2:has(#vBack){flex-wrap:wrap;align-items:center;} .bar2:has(#vBack) .selbar{display:contents;}
+    .bar2:has(#vBack) .hb{flex:none;min-width:36px;padding:0 8px;} .bar2:has(#vBack) .selbar .lb{display:none;}
+    .bar2:has(#vBack) .selbar .sg{flex:1 1 calc((100% - 108px)/3);min-width:0;display:flex;} .bar2:has(#vBack) .selbar .sg select{width:100%;max-width:none;min-width:0;}
+    .bar2:has(#vBack) .selbar #vCat{flex:1 1 84px;} .bar2:has(#vBack) .selbar .sg[title="年月"]{flex:0 0 auto;} .bar2:has(#vBack) .selbar .sg[title="データ期間"]{flex:1.2 1 90px;}
+    .bar2:has(#vBack) .catwrap{min-width:0;flex:1;} .bar2:has(#vBack) .catbtn{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .bar2:has(#vBack) .catpop{white-space:normal;}
+    .vwrap{padding:8px 8px 32px;} .vwrap .cmcard{padding:10px;} .vwrap table.c .cell>div{white-space:nowrap;}   /* 1つの指標を1行ずつ。続きは表の中を横に送る */
+    .gate-selects .gs{max-width:100%;} .gate-selects .gs select{min-width:0;flex:0 1 auto;}
+  }
   @media (min-width:901px) and (max-width:1365px){ .bar2:has(#vBack){flex-wrap:nowrap;} .bar2:has(#vBack) .selbar{flex-wrap:nowrap;gap:6px;} .bar2:has(#vBack) .selbar .lb,.bar2:has(#vBack) .vr{display:none;} .bar2:has(#vBack) .selbar select{min-width:0;flex:0 1 auto;} .bar2:has(#vBack) .hb,.bar2:has(#vBack) .catbtn{white-space:nowrap;flex:none;} }
   /* 最後の「生成物の作成に…」は本文の列の下に重ねる（いちばん下まで送っても、左の目次が上がらない） */
   @media (min-width:901px){ .shell>.col{padding-bottom:52px;} .page:has(.shell)~.aifoot{position:relative;height:34px;margin:-34px 0 0 var(--sidew);padding:6px 16px 0;box-sizing:border-box;pointer-events:none;} }
@@ -909,8 +922,9 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"></span><span class="bname"><span class="build">build web-2026-12-25b</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"></span><span class="bname"><span class="build">build web-2026-12-29a</span></span></div></div>
   <div class="sysseg" id="sysSeg" role="group" aria-label="実績と年間計画の切り替え" hidden><button type="button" data-sys="act" onclick="sysGo_(false)">実績</button><button type="button" data-sys="plan" onclick="sysGo_(true)">年間計画</button></div>
+  <div class="sysseg" id="vSeg" role="group" aria-label="うちの店と実績の表の切り替え" hidden><button type="button" data-v="store" onclick="vGo_(true)">うちの店</button><button type="button" data-v="table" onclick="vGo_(false)">実績の表</button></div>
   <span class="hsp"></span>
   <div class="hasg" id="hdrAsg" hidden></div>
   <span class="uacct"><span class="user" id="user"></span><button type="button" class="ulink" id="signout" hidden onclick="signOut_()" title="この端末のログインを終えます（Google のアカウントと、ほかの端末はそのままです）">ログアウト</button></span>
@@ -921,6 +935,7 @@
 <main id="app"><div class="note">読み込み中…</div></main>
 </div>
 <div id="planBox" hidden></div>
+<div id="storeBox" hidden></div>
 <footer class="aifoot">生成物の作成にAIを利用しています。</footer>
 
 <script>
@@ -1050,7 +1065,7 @@ function acceptSession_(r){
   const em=String(r.email).trim().toLowerCase();
   if(em!==authedEmail){   // アカウントが替わった: 前のアカウントで覚えた物・出した物を使わない（ガイドは役割で中身が違う・管理者だけの帯・前回の担当）
     JCACHE.clear(); PF.started=false; PF.p=null; PF.key=""; _guideCache=null; S._prefDone=false; try{ gimgClear_(); }catch(e){}   // ガイドの写真の覚えも（12-18b）
-    planDrop_(); ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
+    planDrop_(); storeDrop_(); ipStop_(); IP.T=null; IP.st=null; IP.shown=""; IP.build={};   // 前のアカウントが上げた分の追いかけを持ち越さない
     try{ fbarSet_("noticeCopy",""); fbarSet_("noticeUp",""); }catch(e){}
   }
   saveSession_({t:String(r.session), e:Date.now()+Math.max(60,Number(r.expiresIn)||0)*1000-60000, m:em});
@@ -2420,7 +2435,7 @@ function enterAs_(em,prev){
 function resumeAfterLogin_(){
   const list=SESS.retry.splice(0);
   list.forEach(f=>{ try{ f(); }catch(e){} });
-  saveQ.then(()=>{ if(!S.entered) return; try{ if(S.viewMode==="plan"){ if(PLAN.ready) drawPlan_({why:"再ログイン"}); else planLoad_(); } else if(S.viewMode==="viewer") renderViewerApp(); else show_({why:"再ログイン"}); }catch(e){} });
+  saveQ.then(()=>{ if(!S.entered) return; try{ if(S.viewMode==="plan"){ if(PLAN.ready) drawPlan_({why:"再ログイン"}); else planLoad_(); } else if(S.viewMode==="viewer"){ if(S.vs) storeShow_(); else renderViewerApp(); } else show_({why:"再ログイン"}); }catch(e){} });
 }
 /* 保存できなかったのがログインの切れ目なら、入り直したあとに送る（true を返す）。ほかの失敗はいままでどおり */
 function cmDefer_(e,again){
@@ -2652,7 +2667,7 @@ function hdrSet_(kind,asgHtml){
 
 /* ログイン画面（会社Google）。本部用は本部のドメインだけ・店舗用は4ドメイン。本部用には店舗用の入口への案内を出す */
 function renderLogin_(msg){
-  planHide_();
+  planHide_(); storeHide_();
   $("page").style.background="";
   closeLoginOverlay_();
   hdrSet_(detectMode()==="viewer"?"viewer":detectMode()==="plan"?"plan":"hqLogin");   // 題（PDCA（ヒッスル）｜本部用・店舗閲覧）は上の帯の札に（2026-11-02・システム名は左上の1か所）
@@ -2706,7 +2721,7 @@ async function doLogin_(){
     catch(e){ w.end(); if(my!==loginSeq) return;
       if(e&&e.slow){ setBtn(true); beeFail_(lw,e,()=>{ if(my===loginSeq) confirm(); },{place:"inline"}); return; }
       tok=""; setBtn(true); showErr(String(e&&e.message||e)); SESS.pick=true; return; }   // 次の押し直しは、アカウントを選ぶ窓から
-    if(my===loginSeq&&detectMode()==="hq") PLANF.job=planLogin_(tok).catch(()=>null);   // 年間計画の札も一緒に（待たない・取れなければ、開いたときに1回だけ押してもらう）
+    if(my===loginSeq&&detectMode()!=="plan") PLANF.job=planLogin_(tok).catch(()=>null);   // 年間計画の札も一緒に（待たない・取れなければ、開いたときに1回だけ押してもらう）
     beeCarry_=w.shown(); w.end(); tok="";
     if(my!==loginSeq) return;
     enterAs_(acceptSession_(r),prev);
@@ -2718,14 +2733,14 @@ async function doLogin_(){
 async function startApp_(){
   if(detectMode()==="plan"){ renderPlan_(); return; }   // 計画の単品の PDCA（?plan=）: 入口・データの目次を読まない（窓口へ1回だけ）
   // 待ち: 0.3 秒を超えたらハチ・8 秒で「時間がかかっています」・30 秒で困り顔と「もう一度」（読みは gsCall が 30 秒で打ち切る）
-  planHide_();
+  planHide_(); storeHide_();
   window.__bootStep="起動";
   const app=$("app"), w=beeWait_(app,"データの目次を読んでいます…",beeNext_(beeCarry_)); beeCarry_=false;
   jgcInit_();   // 前回の表の置き場をこのアカウントに（ほかのアカウントの物は消す・7日より古い物も）。待たない
   if(detectMode()!=="viewer") capi("getCommentsSheetUrl").then(u=>{S.sheetUrl=u||"";}).catch(()=>{S.sheetUrl="";});   // 正本のシートへの道は本部用の入口だけ（店舗用では使わない・店のアカウントは窓口が断る＝送らない・12-17c）
   try{
     window.__bootStep="データ(meta)取得";
-    S.meta=await API.meta();
+    S.meta=metaOrder_(await API.meta());
     if(S.meta.slugs){SLUG.area=S.meta.slugs.areas||{};SLUG.dept=S.meta.slugs.departments||{};}
     // 既定エリア＝データのある北関東（無ければ先頭）
     S.area=(S.meta.areas.includes("北関東")?"北関東":S.meta.areas[0])||"";
@@ -3254,6 +3269,89 @@ function planDept_(){
   const d=isAll_(S.dept)?"全部門":S.dept; if(S.entered&&d&&PLANF.sent!==d){ w.PlanIn.dept(d); PLANF.sent=d; }
   PLANF.dept=w.PlanIn.now().dept;
 }
+
+/* ══ 店舗用の入口: うちの店｜実績の表（2026-12-26 PO「進めて」）══
+   うちの店（12 計画実行の画面）は store/ に置き、年間計画と同じく枠の中で動かす。読むだけ。窓口は増やさない（着地・することは毎日の束・計画は計画の窓口）。
+   お店を1つ選んだときだけ出す。エリア合計・全店は「実績の表」だけ。 */
+const STOREF={el:null,w:null,list:null,sent:"",key:"",y:0,nohome:false}, V_ALL="全部門";
+function vCan_(){ return S.viewMode==="viewer"&&!!S.entered&&!!S.storeTab&&!S.storeTab.startsWith("__"); }
+const vKey_=()=>[S.area,S.storeTab,S.dept].join("|");
+const storeIn_=()=>{ try{ return STOREF.el&&STOREF.el.contentWindow&&STOREF.el.contentWindow.StoreIn||null; }catch(e){ return null; } };
+/* 上の帯の切り替えと、枠の出し入れ（S.vs＝うちの店を出しているか） */
+function vSegDraw_(){
+  const can=vCan_(), on=can&&!!S.vs, seg=$("vSeg"); seg.hidden=!can;
+  seg.querySelectorAll("button").forEach(b=>{ const x=(b.dataset.v==="store")===on; b.classList.toggle("on",x); b.setAttribute("aria-pressed",String(x)); });
+  document.body.classList.toggle("sysstore",on); $("storeBox").hidden=!on; setHdrH_();
+}
+function storeHide_(){ document.body.classList.remove("sysstore"); $("storeBox").hidden=true; $("vSeg").hidden=true; }
+function storeDrop_(){ if(STOREF.w) STOREF.w.end(); if(STOREF.el) STOREF.el.remove(); Object.assign(STOREF,{el:null,w:null,list:null,key:""}); }
+function vGo_(on){ if(!vCan_()||!!S.vs===on) return; if(on) storeShow_(); else { const w=storeIn_(), n=w&&w.now(); storeTable_(n&&n.dept); } }
+function storeShow_(){
+  if(!S.vs){ STOREF.key=$("vbody")?vKey_():""; STOREF.y=window.scrollY; }
+  S.vs=true; hdrSet_("viewer"); vSegDraw_(); window.scrollTo(0,0); storeOpen_();
+}
+function storeNow_(){
+  const s=(S.stores||[]).find(x=>x.slug===S.storeTab)||(STOREF.list||[]).find(x=>x.slug===S.storeTab)||{};
+  return {slug:S.storeTab,short:s.short||"",area:S.area,dept:S.dept===VPLAN_ALL||isAll_(S.dept)?V_ALL:S.dept};
+}
+function storeOpen_(){
+  const n=storeNow_(); STOREF.sent=n.dept;
+  if(STOREF.el){ const w=storeIn_(); if(w) w.show({slug:n.slug,dept:n.dept}); return; }
+  const box=$("storeBox"), f=document.createElement("iframe"), w=beeWait_(box,"お店の数を読んでいます…",beeNext_(beeEnd_($("app"))));
+  f.title="うちの店"; f.className="wait"; STOREF.el=f; STOREF.w=w;
+  f.addEventListener("load",()=>{ if(STOREF.el!==f||storeIn_()) return;   // 読めなかった枠を残さない。読めたら、描けた合図（ready）を待つ
+    storeDrop_(); beeFail_(box,new Error("通信を確かめて、もう一度 押してください。"),()=>storeOpen_(),{title:"うちの店を開けませんでした"}); },{once:true});
+  f.src="store/index.html?v="+encodeURIComponent(WEB_VER); box.appendChild(f);
+}
+/* 実績の表へ。部門は、うちの店で替えたときだけ合わせる。店も部門も同じなら、前に出していた表をそのまま出す */
+async function storeTable_(d){
+  if(d&&d!==STOREF.sent) S.dept=d===V_ALL?ALL_DEPT:S.meta.departments.includes(d)?d:S.dept;
+  S.vs=false; vSegDraw_();
+  if($("vbody")&&STOREF.key===vKey_()){ window.scrollTo(0,STOREF.y); return; }
+  window.scrollTo(0,0);
+  if(!(S.stores||[]).some(x=>x.slug===S.storeTab)){   // うちの店で、ほかのエリアの店に替えていた
+    const a=S.area; beeWait_($("app"),"お店の表を読んでいます…");
+    let l=[]; try{ l=(await API.stores(a,S.ym,S.snap)).stores||[]; }catch(e){ if(e&&e.sessionExpired) return; }
+    if(S.vs||!S.entered||S.area!==a) return;
+    beeEnd_($("app")); S.stores=l;
+  }
+  renderViewerApp();
+}
+/* 店の並び＝いまのエリアは「店を替える」欄と同じ順・ほかのエリアは、することの束の一覧（正の表の順）。その一覧に無い店があるエリアだけ、エリアごとの店の一覧も読む。店は着地の束の全部を出す（どの一覧にも無い店は後ろ） */
+async function storeOrd_(){
+  const [L,ix]=await Promise.all([loadJsonStrict("weekly/landing.json"),storeGet_("storehome/index.json").catch(()=>null)]);
+  const here=S.area, list=ix&&ix.stores||[], has=new Set(list.map(s=>s.slug));
+  const more=await Promise.all((L.areas||[]).filter(a=>!a.state&&a.area!==here&&(a.stores||[]).some(s=>!has.has(s.slug))).map(a=>API.stores(a.area,S.ym,"").then(r=>r.stores||[]).catch(()=>[])));
+  return more.flat().concat(list);
+}
+async function storeList_(){
+  const [L,ord]=await Promise.all([loadJsonStrict("weekly/landing.json"),storeOrd_()]);
+  const at=new Map(); (S.stores||[]).concat(ord).forEach(s=>{ if(!at.has(s.slug)) at.set(s.slug,at.size); });
+  const areas=L.areas||[], out=wkLandAreaSort_(areas.map(a=>a.area)).map(n=>areas.find(a=>a.area===n)).flatMap(a=>(a.stores||[]).map((s,i)=>({slug:s.slug,short:s.name,area:a.area,i:at.has(s.slug)?at.get(s.slug):1e4+i})).sort((x,y)=>x.i-y.i).map(({i,...s})=>s));
+  const n=storeNow_(); if(!out.some(s=>s.slug===n.slug)) out.push({slug:n.slug,short:n.short,area:n.area});
+  return STOREF.list=out;
+}
+/* 枠の中が読めるのは、着地とすることの束だけ。することの束がまだ届いていない間は、無いと分かったら聞き直さない */
+function storeGet_(name){
+  name=String(name);
+  if(!/^(weekly|storehome)\/\w[\w-]*\.json$/.test(name)) return Promise.reject(new Error("読めない名前です"));
+  if(STOREF.nohome&&name.startsWith("storehome/")) return Promise.reject(new Error("まだ届いていません"));
+  return loadJsonStrict(name).catch(e=>{ if(name==="storehome/index.json"&&storeNoFile_(e)) STOREF.nohome=true; throw e; });
+}
+const storeNoFile_=e=>/ファイルなし|フォルダなし|未収載/.test(String(e&&e.message||e));
+/* お店を選ぶ画面を出したら、最初の1枚に要る物を裏で読んでおく（押してから待たせない） */
+function storeWarm_(){ storeGet_("weekly/landing_year.json").catch(()=>{}); storeOrd_().catch(()=>{}); storeGet_("weekly/landing.json").catch(()=>{}); }
+/* 枠の中（store/store.js）から使う口 */
+window.hissuruStore={
+  now:()=>storeNow_(), stores:()=>storeList_(), get:n=>storeGet_(n),
+  plan:{ url:CONFIG.PLAN_GAS_URL,
+    wait:()=>Promise.resolve(PLANF.job),
+    token:()=>{ const o=planRead_(); return o&&(!authedEmail||String(o.me&&o.me.email||"").toLowerCase()===authedEmail.toLowerCase())?o.token:""; },   // 前の人の札は渡さない
+    login:async()=>{ await planLogin_(await googleToken_()); } },
+  pick:slug=>{ const s=(STOREF.list||[]).find(x=>x.slug===slug); if(!s) return; if(s.area!==S.area){ S.area=s.area; S.stores=[]; } S.storeTab=slug; savePref_({area:S.area,storeSlug:slug}); },
+  table:d=>storeTable_(d), back:()=>vBackToGate(),
+  ready:()=>{ if(STOREF.w) STOREF.w.end(); STOREF.w=null; if(STOREF.el) STOREF.el.classList.remove("wait"); API.snapshots(S.area,S.ym).catch(()=>{}); }   // 「実績の表」を押したときに要る期間の一覧だけ、先に読んでおく
+};
 
 /* ══ 全エリアの計（2026-12-24 PO「全店計や部門別、全部門、店舗ごとなど、あらゆる視点で」）══
    数: 各エリアの部門の表（by_dept・画面のほかの表と同じ物）を足すだけ。率は足した額から（sumCells_）。
@@ -4925,7 +5023,7 @@ async function ipMeta_(){
   try{
     const m=await API.meta();
     if(m&&Array.isArray(m.areas)&&Array.isArray(m.year_months)){
-      S.meta=m; if(m.slugs){ SLUG.area=m.slugs.areas||SLUG.area; SLUG.dept=m.slugs.departments||SLUG.dept; }
+      S.meta=metaOrder_(m); if(m.slugs){ SLUG.area=m.slugs.areas||SLUG.area; SLUG.dept=m.slugs.departments||SLUG.dept; }
       if(UPBAR_T8) renderUpBar_(UPBAR_T8,S.meta);
     }
     return m;
@@ -5857,19 +5955,20 @@ function detectMode(){
 function snapLabelNow(){ const s=S.snaps.find(x=>x.snapshot===S.snap); return s?snapText_(s.label):""; }
 
 function renderViewerGate(){
+  storeHide_(); storeWarm_();
   $("page").style.background="";
   hdrSet_("viewer");   // 題（PDCA（ヒッスル）｜店舗閲覧）は上の帯の札に（2026-11-02）
   const p=loadPref_();
   if(p.area && S.meta.areas.includes(p.area)) S.area=p.area;
-  if(p.dept && (S.meta.departments.includes(p.dept)||p.dept===VPLAN_ALL||isAll_(p.dept))) S.dept=p.dept;
+  if(p.dept && (S.meta.departments.includes(p.dept)||p.dept===VPLAN_ALL||isAll_(p.dept))) S.dept=p.dept; else S.dept=ALL_DEPT;
   const restored=!!(p.area||p.dept||p.storeSlug);
   const areaSel=`<select id="vArea" onchange="vGateArea(this.value)">`+S.meta.areas.map(a=>`<option value="${esc(a)}" ${a===S.area?"selected":""}>${esc(a)}</option>`).join("")+`</select>`;
   const deptSel=`<select id="vDept" onchange="vGateCheck()"><option value="">部門を選択</option>`+vDeptOpts_(S.dept)+`</select>`;
   $("app").innerHTML=
-    `<div class="gate-wrap"><div class="card"><div class="chead"><div class="cico">\uD83C\uDFEA</div><h3>店舗と部門を選んでください${q_("自分の店の PDCA とエリアの合計が見られます。部門の画面には、その部門の計画の単品も出ます。店長の方は、自分の店の A・PD を書けます。入った後も選び直せます。","見られる物")}</h3>`+
+    `<div class="gate-wrap"><div class="card"><div class="chead"><div class="cico">\uD83C\uDFEA</div><h3>店舗と部門を選んでください${q_("<b>うちの店</b>: 今月の着地・すること・年間計画<br><b>実績の表</b>: 自分の店の PDCA・エリアの合計・計画の単品（店長の方は、自分の店の A・PD を書けます）<br>入った後は、上の釦で替えられます。","見られる物")}</h3>`+
     `</div>`+
     `<div class="cbody"><div class="gate-selects"><span class="gs"><span class="lb">エリア：</span>${areaSel}</span><span class="gs"><span class="lb">店舗：</span><select id="vStore" onchange="vGateCheck()"><option value="">読み込み中\u2026</option></select></span><span class="gs"><span class="lb">部門：</span>${deptSel}</span></div>`+
-    `<div style="margin-top:10px"><button class="btn primary" style="width:100%;padding:10px" id="vEnterBtn" onclick="vEnter()" disabled>\uD83D\uDD0E 自店舗のPDCAを開く</button>`+
+    `<div style="margin-top:10px"><button class="btn primary" style="width:100%;padding:10px" id="vEnterBtn" onclick="vEnter()" disabled>\uD83C\uDFEA うちの店を開く</button>`+
     (restored?`<p class="hint" style="color:#166534">前回のお店・部門を復元しました。このままでよければ開いてください。</p>`:"")+`</div></div></div></div>`;
   vGateArea(S.area);
 }
@@ -5883,15 +5982,21 @@ async function vGateArea(area){
   }
   vGateCheck();
 }
-function vGateCheck(){ const b=$("vEnterBtn"); if(b) b.disabled=!($("vStore")&&$("vStore").value&&$("vDept")&&$("vDept").value); }
+function vGateCheck(){
+  const b=$("vEnterBtn"); if(!b) return;
+  const st=$("vStore")?$("vStore").value:"", d=$("vDept")?$("vDept").value:"";
+  b.disabled=!(st&&d); b.textContent=st.startsWith("__")||d===VPLAN_ALL?"\uD83D\uDD0E 実績の表を開く":"\uD83C\uDFEA うちの店を開く";
+}
 function vEnter(){
   const slug=$("vStore").value, dept=$("vDept").value; if(!slug||!dept) return;
   savePref_({area:S.area,storeSlug:slug,dept:dept});   // 次回の入室で復元
-  S.storeTab=slug; S.dept=dept; S.entered=true; catxLoad_(); S.uke=!!loadPref_().uke; renderViewerApp();   // 中分類・表の中身は、本部用と同じくこの PC に覚えた物から
+  S.storeTab=slug; S.dept=dept; S.entered=true; catxLoad_(); S.uke=!!loadPref_().uke;
+  if(vCan_()&&dept!==VPLAN_ALL){ $("app").innerHTML=""; storeShow_(); } else renderViewerApp();   // お店を1つ選んだら「うちの店」から（計画の単品を選んだ人は、その表から）。中分類・表の中身は、本部用と同じくこの PC に覚えた物から
 }
 function vBackToGate(){ S.entered=false; renderViewerGate(); }
 
 async function renderViewerApp(){
+  S.vs=false; vSegDraw_();
   $("page").style.background="";
   hdrSet_("viewer");
   const store=S.stores.find(x=>x.slug===S.storeTab), on=beeEnd_($("vbody"));   // 前の待ち（エリアを替えた）を引き継ぐ
@@ -5916,7 +6021,7 @@ async function vLoadSnaps(){
   catch(e){ S.snaps=[]; S.snap=""; }
   const sel=$("vSnap"); if(sel){ sel.innerHTML=S.snaps.length?S.snaps.map(o=>`<option value="${esc(o.snapshot)}">${esc(snapText_(o.label))}</option>`).join(""):`<option>\u2014</option>`; if(S.snap) sel.value=S.snap; }
 }
-function vRenderSheetBtn(){ const b=$("vSheetBox"); if(b) b.innerHTML=`<button class="hb" onclick="printViewer_()" title="表示中の自店舗PDCAを印刷します（閲覧・印刷専用・書き込み不可）">🖨 印刷する</button>`; }
+function vRenderSheetBtn(){ const b=$("vSheetBox"); if(b) b.innerHTML=`<button class="hb" onclick="printViewer_()" title="表示中の自店舗PDCAを印刷します（閲覧・印刷専用・書き込み不可）">🖨<span class="bt"> 印刷する</span></button>`; }
 function nowStamp_(){ const d=new Date(),p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
 function vScopeLabel_(){ if(S.storeTab==="__area__")return "エリア合計"; if(S.storeTab==="__all__")return "全店"; const s=S.stores.find(x=>x.slug===S.storeTab); return s?s.short:""; }
 function printViewer_(){ const t=$("printTitle"); if(t) t.innerHTML=`<div class="ptitle">PDCA（ヒッスル） ${esc(S.area)}／${esc(vScopeLabel_())}／${esc(vDeptFull_())}${ukeHere_()&&S.uke?"／受払":""}</div><div class="psub">${esc(snapLabelNow())} ／ 印刷日時 ${esc(nowStamp_())} ／ 閲覧・印刷用（書き込み不可）</div>`; window.print(); }
@@ -5931,15 +6036,15 @@ async function vChangeSnap(v){ S.snap=v; beeWait_($("vbody"),"お店の表を読
    live＝店を1つ選んだときの自店の欄（12-18a）: 本部と同じ部品（drawComments）で出す＝窓口が書けると返した人（名簿の店長＝自店）はその場で書ける。ほかは見るだけ。
    全部門のときは店全体の欄（店全体の行と、店長が始めた課題） */
 async function viewerApd_(store,plan,live){
-  const dept=isAll_(S.dept)?CMT_WIDE:S.dept;
+  const dept=isAll_(S.dept)?CMT_WIDE:S.dept, my=VP.seq;
   const r=await loadPlace_({ym:S.ym,snap8:s8(S.snap),snap:S.snap,area:S.area,store:store,dept:dept},PDCA_LOOKBACK+1,plan?Object.assign({plan:1},smarecoFresh_()||{}):null);
   if(plan) vplanAccept_(r.plan||null,S.dept,r.rows);
-  if(live&&store){ r.viewer=true; PL=r; return `<div id="cpanel"></div>`; }
+  if(live&&store){ r.viewer=true; if(my===VP.seq) PL=r; return `<div id="cpanel"></div>`; }
   const P={a:"A",pd:"PD"}, v=pdcaWeek_(r.rows,P,r.weeks.map(w=>w.snap8),r.x);
   return cmTableHtml_(v,P,{edA:false,edPD:false,res:false,labels:SEC_SETS["商品部詳細"],badges:false,tb:false,dept:dept})+cmTailHtml_(v,r,false);
 }
 async function vRenderBody(){
-  const b=$("vbody"); if(!b) return; beeWait_(b,"お店の表を読んでいます…");   // 店・部門・年月を替えた時から続く待ちは1つ（2つ作らない）
+  const b=$("vbody"); if(!b) return; vSegDraw_(); beeWait_(b,"お店の表を読んでいます…");   // 店・部門・年月を替えた時から続く待ちは1つ（2つ作らない）
   const seq=++VP.seq; VP.blk=null; if(PL&&PL.viewer) PL=null; VT.seq++;
   if(CXP.open) catClose_(false);
   cxReset_(); vCatDraw_(); vToolsDraw_();   // 中分類の釦・表の上の1行（表の中身・凡例・速報の注意）は本部と同じ部品
@@ -5956,8 +6061,8 @@ async function vRenderBody(){
   const tbl=async st=>`<div class="vtbl" data-vt="${esc(st)}">${await vTblHtml_(st)}</div>`;
   // A・PD: 部門＝その部門の欄（店全体の行も出る）／全部門＝店を1つ選んでいれば店全体の欄と部門の近道・エリア合計と全店は部門の近道
   const apd=(store,plan,live)=>all?(live&&store?viewerApd_(store,false,true).then(h=>h+`<div style="margin-top:8px">${allDeptNote_()}</div>`):Promise.resolve(allDeptNote_())):viewerApd_(store,plan,live);
-  const areaHtml=async()=>{ const t=await tbl("__total__"), a=await apd(""); return section(`エリア合計（${S.area}／${dl}）`,"a",S.area,t+`<div style="margin-top:10px"></div>`+a); };
-  const storeHtml=async(st,plan,live)=>{ const t=await tbl(st.slug), a=await apd(st.full,plan,live); return section(`${all?"自店舗・全部門":"自店舗・自部門"}（${st.short}／${dl}）`,"s",st.short,t+`<div style="margin-top:10px"></div>`+a); };
+  const areaHtml=async()=>{ const [t,a]=await Promise.all([tbl("__total__"),apd("")]); return section(`エリア合計（${S.area}／${dl}）`,"a",S.area,t+`<div style="margin-top:10px"></div>`+a); };
+  const storeHtml=async(st,plan,live)=>{ const [t,a]=await Promise.all([tbl(st.slug),apd(st.full,plan,live)]); return section(`${all?"自店舗・全部門":"自店舗・自部門"}（${st.short}／${dl}）`,"s",st.short,t+`<div style="margin-top:10px"></div>`+a); };
   try{
     if(S.storeTab==="__area__"){ const h=await areaHtml(); if(seq!==VP.seq) return; beePut_(b,h); vAfterTables_(); }
     else if(S.storeTab==="__all__"){   // 全店: 本文の所のハチのカードに、何店目かを出す（幕は出さない＝選ぶ帯は出したまま）
@@ -5971,7 +6076,7 @@ async function vRenderBody(){
       beePut_(b,area+parts.map(p=>`<div class="page-break"></div>`+p).join("")); vAfterTables_();
     }
     else { const store=S.stores.find(x=>x.slug===S.storeTab); if(!store){ beePut_(b,nodata); return; }
-      const sh=await storeHtml(store,!all,true), ah=await areaHtml(); if(seq!==VP.seq) return;
+      const sp=storeHtml(store,!all,true); if(all) await sp; const [sh,ah]=await Promise.all([sp,areaHtml()]); if(seq!==VP.seq) return;
       beePut_(b,sh+(all?"":`<div id="vplanBox"></div>`)+ah); if(PL&&PL.viewer) drawComments(); if(!all) vplanDraw_(); vAfterTables_(); }
   }catch(e){ if(seq!==VP.seq) return; beeFail_(b,e,()=>vRenderBody()); }
 }
@@ -6388,6 +6493,7 @@ async function wkLoadLand_(){
 }
 /* エリアの順は正の表（_共通 の 店の並び の store_order.csv）のエリアの順。店の並びの写しの道具はエリアだけの並びを数えないので、ここは手で合わせる */
 const WK_LAND_AREA_ORDER=["首都圏","北関東","北東北","宮城","山形"];
+function metaOrder_(m){ if(m&&Array.isArray(m.areas)) m.areas=wkLandAreaSort_(m.areas); return m; }   // 選ぶ欄・全エリアの計のエリアの並び
 function wkLandAreaSort_(a){ const ix=x=>{ const i=WK_LAND_AREA_ORDER.indexOf(x); return i<0?99:i; }; return a.slice().sort((x,y)=>ix(x)-ix(y)); }
 function wkLandArea_(area){ return (WK.L&&(WK.L.areas||[]).find(a=>a.area===area))||null; }
 /* k="g"＝粗利の行（12-23b・2026-12-23 PO「粗利も足す」）。作る側が行の g に、売上と同じ形で入れる（店×部門は予算と前年だけ＝ずれが大きいので着地を出さない）。sL・sB＝売上の着地と予算（粗利率の分母） */
