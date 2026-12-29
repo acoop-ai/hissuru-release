@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>うちの店（ヒッスル）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../mitsubachi.css?v=s3">
+<link rel="stylesheet" href="../popwin.css?v=s3">
+<link rel="stylesheet" href="store.css?v=s3">
+</head>
+<body>
+<div class="bar2" id="bar">
+  <button type="button" class="hb sidebtn" id="menu" aria-controls="nav" aria-label="目次" title="目次">☰</button>
+  <button type="button" class="hb" id="back" title="ひとつ前に見ていた所へ戻る">← 戻る</button>
+  <button type="button" class="hb" id="totop" title="いちばん上へ">↑ TOP</button>
+  <select id="store" aria-label="お店"></select>
+  <span class="upto" id="upto"></span>
+  <button type="button" class="hb sp" id="print">印刷</button>
+</div>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="目次"></nav>
+  <div class="col"><p class="pt" id="pt"></p><main id="main"></main><footer>生成物の作成にAIを利用しています。</footer></div>
+</div>
+<div class="fh" id="fh" aria-hidden="true" hidden></div>
+<script src="../mitsubachi.js?v=s3"></script>
+<script src="../popwin.js?v=s3"></script>
+<script src="../plan/alloc_core.js?v=s3"></script>
+<script src="land.js?v=s3"></script>
+<script src="store.js?v=s3"></script>
+</body>
+</html>
