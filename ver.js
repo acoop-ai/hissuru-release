@@ -1,1 +1,1 @@
-window.__hissuruVer&&window.__hissuruVer("web-2026-12-29a");
+window.__hissuruVer&&window.__hissuruVer("web-2026-12-30a");

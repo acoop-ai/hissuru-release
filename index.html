@@ -6,7 +6,9 @@
      万一XSSが通っても盗んだデータを外部へ送れない状態を作る。script/frameはGoogleログインを壊さぬよう寛容に。 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://accounts.google.com https://apis.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
 <title>ヒッスル（PDCA）</title>
-<script>/* 店舗用の入口は、スマホでも字を縮めずに出す（見分けは detectMode と同じ） */(function(){ try{ var q=new URLSearchParams(location.search); if(q.get("plan")===null&&q.get("mode")==="viewer"){ var m=document.createElement("meta"); m.name="viewport"; m.content="width=device-width,initial-scale=1"; document.head.appendChild(m); } }catch(e){} })();</script>
+<script>/* 店舗用の入口と年間計画は、スマホでも字を縮めずに出す（見分けは detectMode と同じ）。本部用の実績の表は、縮めて全体を出す（width=980 は、指定が無いときの幅と同じ） */
+function phoneFit_(on){ let m=document.querySelector('meta[name="viewport"]'); if(!m){ if(!on) return; m=document.createElement("meta"); m.name="viewport"; } const c=on?"width=device-width,initial-scale=1":"width=980"; if(m.content!==c) m.content=c; if(!m.isConnected) document.head.appendChild(m); }
+(function(){ try{ const q=new URLSearchParams(location.search); if(q.get("plan")===null&&(q.get("mode")==="viewer"||q.get("sys")==="plan")) phoneFit_(true); }catch(e){} })();</script>
 <!-- home-icon -->
 <link rel="icon" href="home/tab.svg?v=473b3678" type="image/svg+xml" data-home="tab.svg">
 <link rel="apple-touch-icon" href="home/icon-180.png?v=473b3678" data-home="icon-180.png">
@@ -922,7 +924,7 @@
 <body>
 <header>
   <span class="logo">AC</span>
-  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"></span><span class="bname"><span class="build">build web-2026-12-29a</span></span></div></div>
+  <div class="brand"><h1>ヒッスル</h1><div class="bsub"><span class="hmode" id="hdrMode"></span><span class="bname"><span class="build">build web-2026-12-30a</span></span></div></div>
   <div class="sysseg" id="sysSeg" role="group" aria-label="実績と年間計画の切り替え" hidden><button type="button" data-sys="act" onclick="sysGo_(false)">実績</button><button type="button" data-sys="plan" onclick="sysGo_(true)">年間計画</button></div>
   <div class="sysseg" id="vSeg" role="group" aria-label="うちの店と実績の表の切り替え" hidden><button type="button" data-v="store" onclick="vGo_(true)">うちの店</button><button type="button" data-v="table" onclick="vGo_(false)">実績の表</button></div>
   <span class="hsp"></span>
@@ -3246,6 +3248,7 @@ function sysGo_(on){
   S.plan=on; if(!on) renderGate(); else sysShow_();
 }
 function sysShow_(){
+  if(detectMode()==="hq") phoneFit_(!!S.plan);
   const on=!!S.plan&&sysCan_(), seg=$("sysSeg"); if(seg){ seg.hidden=!sysCan_(); seg.querySelectorAll("button").forEach(b=>{ const x=(b.dataset.sys==="plan")===on; b.classList.toggle("on",x); b.setAttribute("aria-pressed",String(x)); }); }
   document.body.classList.toggle("sysplan",on); $("planBox").hidden=!on;
   if(!on) return;
@@ -4395,7 +4398,7 @@ function histLand_(o){
    計画実行システムの単品の行の「💬 PDCA」から ?plan=<年度|全社かエリア|単品のコード> で開く（品名・部門は #n=…&d=…・字として出すだけ）。
    12-18a: 単品ごとに書く欄はやめた（PO 12/17「店長が書きたいのは単品の PDCA ではない」）。前の単品ごとの A・PD は店×部門の流れへ写した。
    この画面は、流れの行のうち、この単品の印（📋）の付いた行を、場所（全体〈エリア合計〉→ 店＝共通の並びの順）ごとに見せるだけ。読むのは開いたときの1回（getPlanPlace）。 */
-const PLAN_BACK_URL="https://acoop-ai.github.io/keikaku-release/";   // 来た所（計画）へ戻る札の行き先。決まった1つ（URL の値では替えない）
+const PLAN_BACK_URL="?sys=plan";   // 計画へ戻る札の行き先＝ヒッスルの年間計画。決まった1つ（URL の値では替えない）
 const PLAN={key:"",info:{n:"",d:""},data:null,by:{},short:{},area:{},t0:0,ready:false};
 function planKeyOfUrl_(){
   try{ const k=new URLSearchParams(location.search).get("plan")||""; return /^\d{4}\|[^|\s]{1,20}\|[0-9A-Za-z]{1,20}$/.test(k)?k:""; }catch(e){ return ""; }
@@ -4425,7 +4428,7 @@ function planShell_(){
   return `<div class="navbar pnav" id="planNav">`+
     `<button type="button" class="btn back" id="pBack" onclick="planBack_()" title="ひとつ前の画面へ戻ります">← ひとつ前に戻る</button>`+
     `<button type="button" class="btn" id="pTop" onclick="planTop_()" title="いちばん上へ">↑ TOP</button>`+
-    `<a class="btn pfrom" id="pFrom" href="${esc(PLAN_BACK_URL)}" title="計画実行システム（上位単品の年間販売計画）へ戻ります">← 計画へ戻る</a>`+
+    `<a class="btn pfrom" id="pFrom" href="${esc(PLAN_BACK_URL)}" title="年間計画へ戻ります">← 計画へ戻る</a>`+
     `<button type="button" class="btn pmenu" id="pMenu" onclick="planMenu_()" aria-expanded="false" aria-controls="planSide">☰ 場所</button>`+
     `<div class="crumbs" id="pCrumbs"><span class="ctx">計画の単品の A・PD</span></div></div>`+
     `<div class="plan" id="planApp"><nav class="pside" id="planSide" aria-label="場所（全体と店）"></nav><section id="planMain" aria-live="polite"></section></div>`;
